@@ -1,7 +1,7 @@
 # Milestones
 - [x] M00 Research and dependency audit
 - [x] M01 Project foundation and CI
-- [ ] M02 Movement and maps
+- [x] M02 Movement and maps
 - [ ] M03 Action combat and enemy AI
 - [ ] M04 Predator, Sage and skills
 - [ ] M05 Character art pipeline
@@ -17,7 +17,7 @@
 
 ## Review status
 
-Surya approved the [M00 recommendations](../../docs/m00/README.md) and authorized M01. [M01](../../docs/m01/README.md) is implemented for review. M02 requires separate approval.
+Surya authorized M02 after the [M01 foundation](../../docs/m01/README.md). [M02 movement and maps](../../docs/m02/README.md) is ready for review. M03 requires separate approval.
 
 - [ ] Research — revisit the 29 blocked URLs in [links.csv](../../docs/m00/links.csv) and log redirects, titles and applicable terms.
 - [ ] Narrative — verify early absorption, Sage, Gluttony, mimicry and resistance timing with licensed episode/time or edition/page evidence. Check volume 5 boundary and the two Geld identities.

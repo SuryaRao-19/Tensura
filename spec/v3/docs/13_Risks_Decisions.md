@@ -18,3 +18,7 @@ Date | decision | alternatives | reason | owner approval | affected files.
 Surya approved the M00 recommendations. Use the existing checkout, Godot 4.7.2, Dialogue Manager 4.3.0, GUT 9.7.1 and native simulation boundaries. Active tool pins live in dependencies.lock.json. Original V3 candidates and M00 observations remain historical snapshots. This approval does not clear third-party art, canon references or release rights. Track those separately in TASKS.md.
 
 M01 engineering choices for review — isolate the GUT CLI and sample dialogue from release files, use a generated local catalog, and make checkpoint safety opt-in. M01 accepts only the initial prologue state. Future milestones must extend validation and migration before adding unlocks. The initial title vista is noncanonical and pending art review.
+
+## 2026-12-20 · M02
+
+Surya authorized movement and maps. Use a separate cave survey scene to exercise c1 without skipping the eventual campaign prologue or granting skills. Use the approved one-way prologue link and preserve the Veldora pact gate. Session anchors and noncanon echo stones remain distinct from campaign progression. The four original atlases and the V3-based slime study are private prototypes pending review. Keep the remaining 20 map definitions and all later unlocks gated. See docs/m02 for traversal evidence and limitations.

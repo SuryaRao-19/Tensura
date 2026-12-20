@@ -1,0 +1,192 @@
+python3 -u tools/ci.py --export
+== version ==
+exit 0
+4.7.2.stable.official.ed1daf0bf
+== kit ==
+exit 0
+== planning ==
+exit 0
+== first-import ==
+exit 0
+== second-import ==
+exit 0
+== boot ==
+exit 0
+== cave-boot ==
+exit 0
+== tests ==
+exit 0
+Totals
+------
+Scripts               3
+Tests                24
+Passing Tests        24
+Asserts             220
+Time              6.35s
+
+
+---- All tests passed! ----
+== runner-negative-control ==
+exit 1 (expected failure)
+== release-import ==
+exit 0
+== windows-export ==
+exit 0
+== packed-boot ==
+exit 0
+d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562 TempestOrigins.exe
+552dabf5afff8268f9e5860a82032b436ede483d50e26d36ba5c38e4340bf5cb TempestOrigins.pck
+M02 gate passed
+
+Planning data checks passed; no game runtime tested.
+test_asset_coverage (__main__.Planning.test_asset_coverage) ... ok
+test_chapter_order (__main__.Planning.test_chapter_order) ... ok
+test_feature_retention (__main__.Planning.test_feature_retention) ... ok
+test_kit_and_prompts (__main__.Planning.test_kit_and_prompts) ... ok
+test_link_coverage_and_pins (__main__.Planning.test_link_coverage_and_pins) ... ok
+test_map_contract (__main__.Planning.test_map_contract) ... ok
+test_progressive_reachability (__main__.Planning.test_progressive_reachability) ... ok
+test_skill_seed (__main__.Planning.test_skill_seed) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.006s
+
+OK
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+---  GUT  ---
+[INFO]:  using [/tmp/tempest-ci-q6qdtg7a/profile/data/godot/app_userdata/Tempest Origins] for temporary output.
+Godot version:  4.7.2
+GUT version:  9.7.1
+
+
+res://tests/test_foundation.gd
+* test_registry_shape_and_immutable_fields
+* test_duplicate_ids_are_atomic
+* test_dangling_portal_and_skill_rejected
+* test_invalid_entry_rejected
+* test_local_command_and_route_boundary
+* test_safe_five_slots_only
+* test_torn_write_and_explicit_recovery
+* test_newer_save_preserved
+* test_v1_migration
+* test_invalid_checkpoint_does_not_replace_primary
+* test_dialogue_branches
+* test_wrong_slot_and_invalid_json_do_not_change_state
+* test_unknown_ids_and_invalid_schema_types
+13/13 passed.
+
+
+res://tests/test_shell.gd
+* test_launch_settings_and_credits
+* test_audio_buses
+* test_settings_persistence_and_mute
+3/3 passed.
+
+
+res://tests/test_traversal.gd
+* test_real_walk_and_run_speeds
+* test_input_dead_zone_and_normalized_aim
+* test_solid_water_and_clear_bridge
+* test_graph_direction_and_gates
+* test_all_markers_reachable_and_safe
+* test_transitions_discoveries_and_return
+* test_camera_and_pause_boundary
+* test_narrow_passage_assist_under_physics
+8/8 passed.
+
+
+
+
+==============================================
+= Run Summary
+==============================================
+
+Totals
+------
+Scripts               3
+Tests                24
+Passing Tests        24
+Asserts             220
+Time              6.35s
+
+
+---- All tests passed! ----
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+---  GUT  ---
+[INFO]:  using [/tmp/tempest-ci-q6qdtg7a/profile/data/godot/app_userdata/Tempest Origins] for temporary output.
+Godot version:  4.7.2
+GUT version:  9.7.1
+
+
+res://negative.gd
+* test_failure
+    [Failed]:  M02_SENTINEL
+      at line 3
+0/1 passed.
+
+
+
+
+==============================================
+= Run Summary
+==============================================
+
+res://negative.gd
+- test_failure
+    [Failed]:  M02_SENTINEL
+          at line 3
+
+Totals
+------
+Scripts               1
+Tests                 1
+Passing Tests      none
+Failing Tests         1
+Asserts             0/1
+Time               0.4s
+
+
+---- 1 failing tests ----
+
+
+builds/logs/first-import.log:Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+builds/logs/first-import.log:[ DONE ] first_scan_filesystem
+builds/logs/first-import.log:[ DONE ] loading_editor_layout
+builds/logs/second-import.log:Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+builds/logs/second-import.log:[ DONE ] first_scan_filesystem
+builds/logs/second-import.log:[ DONE ] loading_editor_layout
+builds/logs/release-import.log:Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+builds/logs/release-import.log:[ DONE ] first_scan_filesystem
+builds/logs/release-import.log:[ DONE ] loading_editor_layout
+[  76% ] savepack | Storing File: res://assets/cavern/cave_depths.png.import
+[  77% ] savepack | Storing File: res://assets/cavern/cave_entry.png.import
+[  78% ] savepack | Storing File: res://assets/cavern/cave_pool.png.import
+[  79% ] savepack | Storing File: res://assets/cavern/veldora_chamber.png.import
+[  96% ] savepack | Storing File: res://world/exploration.gdc
+[  98% ] savepack | Storing File: res://world/maps/cave_depths.tscn.remap
+[  98% ] savepack | Storing File: res://world/maps/cave_entry.tscn.remap
+[  98% ] savepack | Storing File: res://world/maps/cave_pool.tscn.remap
+[  98% ] savepack | Storing File: res://world/maps/veldora_chamber.tscn.remap
+[  98% ] savepack | Storing File: res://world/exploration.gd.remap
+[  98% ] savepack | Storing File: res://world/exploration.tscn.remap
+[ DONE ] savepack
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Display check, groups of 16 pixels at 4x
+cave (480, 270) (1920, 1080) nonuniform 4x4 blocks: 0
+walk (480, 270) (1920, 1080) nonuniform 4x4 blocks: 0
+Network-isolated packed Linux window
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+Archive:  builds/TempestOrigins-M02-Windows.zip
+    testing: TempestOrigins.exe       OK
+    testing: TempestOrigins.pck       OK
+    testing: NOTICES.txt              OK
+No errors detected in compressed data of builds/TempestOrigins-M02-Windows.zip.
+80d51b448b32d584c538d6bc7753c4817ecd608c3ae447a9261b21e03280d836  builds/TempestOrigins-M02-Windows.zip

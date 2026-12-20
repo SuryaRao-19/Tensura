@@ -2,11 +2,13 @@
 
 Surya Rao · LucidForge Studios · Private, unofficial fan project
 
-![M01 title screen](docs/m01/title.png)
+![Storm Dragon Cave crossing](docs/m02/bridge.png)
 
-**M01 · Project foundation and CI.** The title screen, save-slot inspection, settings, credits and licenses are functional. Campaign play, maps and combat belong to later milestones. The original 304-feature backlog is intact.
+**M02 · Movement and maps.** Choose **Explore the cave** to survey four interconnected rooms. Find the four gold echo stones and set a return anchor at an aqua beacon. This private traversal preview keeps its discoveries in memory, separate from campaign slots. All 304 planned features remain tracked.
 
-[Milestone review](docs/m01/README.md) · [Board and open clearances](spec/v3/TASKS.md) · [Original specification](spec/v3/README.md) · [M00 research](docs/m00/README.md)
+Use WASD to move, Shift to run, Enter to interact and M or Esc for the map. Use arrows and Enter on menus. Controller bindings are listed in the milestone review.
+
+[Milestone review](docs/m02/README.md) · [Foundation](docs/m01/README.md) · [Board and open clearances](spec/v3/TASKS.md) · [Original specification](spec/v3/README.md) · [M00 research](docs/m00/README.md)
 
 ## Run in this cloud workspace
 

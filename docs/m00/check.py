@@ -105,7 +105,9 @@ class Planning(unittest.TestCase):
         self.assertEqual(len({a["id"] for a in assets}), len(assets))
         self.assertEqual(len(assets[:90]), 90)
         self.assertEqual({a["id"] for a in assets[90:]},
-                         {"m01_cave_vista", "m01_motes", "m01_title_lettering"})
+                         {"m01_cave_vista", "m01_motes", "m01_title_lettering",
+                          "m02_cave_entry", "m02_cave_pool", "m02_cave_depths",
+                          "m02_veldora_chamber", "m02_slime", "m02_markers"})
         for asset in assets[90:]:
             self.assertEqual(asset["status"], "private prototype")
             self.assertTrue((HERE.parents[1] / asset["source"]).is_file())

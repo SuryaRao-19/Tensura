@@ -8,3 +8,7 @@ Audited the V3 source kit and all candidate links. Added planning validation, is
 ## M01 · 2026-12-20
 
 Added Godot 4.7.2 project, seven services, local action command, validated catalog, checkpoint and settings persistence, dialogue adapter, original title scene, offline tests and clean Windows export gate. Pinned the two approved MIT add-ons. Preserved all 304 original feature rows. No campaign progression or external art introduced.
+
+## M02 · 2026-12-20
+
+Added a private survey of four authored Storm Dragon Cave rooms with 16 px terrain, walk/run input, pixel camera, water collision, slime passages, optional echoes, session anchors and gated routes. Added map navigation tests, art provenance and export checks. No campaign slots, chapter data or feature rows changed.
