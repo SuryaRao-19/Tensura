@@ -104,3 +104,8 @@ m03_strikes,drawn combat FX,game/combat/combat_effects.gd,original / private pro
 m03_cues,synthesized SFX,game/audio/combat_cues.gd,original / private project only,private prototype,pending
 m04_runes,skill icons and combat FX,game/skills/skill_art.gd,original / private project only,private prototype,pending
 m04_sage,Great Sage interface,game/ui/sage_panel.gd,original / private project only,private prototype,pending
+m05_turns_r01,directional studies,game/assets/studies/turns.png,V3 kit adaptation / private fan art,private prototype,pending
+m05_equipment_r01,gear overlay,game/assets/studies/equipment.png,V3 kit adaptation / private fan art,private prototype,pending
+m05_portraits_r01,expression atlas,game/assets/studies/portraits.png,V3 kit adaptation / private fan art,private prototype,pending
+m05_masks_r01,portrait mask,game/assets/studies/masks.png,V3 kit adaptation / private fan art,private prototype,pending
+m05_gallery_r01,review UI and aura,game/art/gallery.gd,original / private project only,private prototype,pending

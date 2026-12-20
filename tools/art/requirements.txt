@@ -1,0 +1,3 @@
+# Free authoring and CI tool only. Upstream https://github.com/python-pillow/Pillow
+# Installed MIT-CMU LICENSE SHA-256 dda12a98c1979cf3d94df1cff45d27a4cb3f04a60c76f76902ac54cac03ec0ce
+Pillow==13.0.0

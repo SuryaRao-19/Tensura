@@ -1,0 +1,1292 @@
+{
+  "version": 1,
+  "facings": [
+    "Front",
+    "Left",
+    "Back",
+    "Right"
+  ],
+  "expressions": [
+    "Neutral",
+    "Happy",
+    "Concerned",
+    "Angry",
+    "Sad"
+  ],
+  "clips": {
+    "idle": [
+      4,
+      6
+    ],
+    "walk": [
+      6,
+      10
+    ],
+    "run": [
+      6,
+      14
+    ],
+    "attack": [
+      8,
+      12
+    ],
+    "cast": [
+      6,
+      12
+    ],
+    "hurt": [
+      3,
+      12
+    ],
+    "defeat": [
+      6,
+      10
+    ]
+  },
+  "attack_active": [
+    2,
+    3
+  ],
+  "studies": [
+    {
+      "id": "rimuru_slime_cave",
+      "actor": "rimuru_slime",
+      "stage": "cave",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        24
+      ],
+      "y": 0,
+      "portrait_y": 0,
+      "gear": "",
+      "mask": false,
+      "palette": [
+        "0d1022",
+        "46bbfc",
+        "8feaff",
+        "133b9e",
+        "1960c8",
+        "248be8",
+        "3ac8ff",
+        "90f5ff",
+        "124697",
+        "5ad9ff",
+        "c0faff",
+        "dbffff",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "rimuru_human_after_shizu",
+      "actor": "rimuru_human",
+      "stage": "after_shizu",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        32,
+        48
+      ],
+      "pivot": [
+        16,
+        48
+      ],
+      "y": 24,
+      "portrait_y": 128,
+      "gear": "mask",
+      "mask": true,
+      "palette": [
+        "0d1022",
+        "a3545b",
+        "e7947e",
+        "ffc8a0",
+        "324875",
+        "5282ab",
+        "73bbe0",
+        "a2dffe",
+        "d4f7ff",
+        "11142a",
+        "1c243f",
+        "343f62",
+        "506589",
+        "4c5169",
+        "99a4c4",
+        "d6dfec",
+        "855449",
+        "c38c5d",
+        "f1ce94",
+        "853826",
+        "e78e1c",
+        "ffe164",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "veldora_sealed",
+      "actor": "veldora",
+      "stage": "sealed",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        160,
+        160
+      ],
+      "pivot": [
+        80,
+        160
+      ],
+      "y": 72,
+      "portrait_y": 256,
+      "gear": "",
+      "mask": false,
+      "palette": [
+        "0d1022",
+        "121529",
+        "232c46",
+        "3d4c6f",
+        "677da6",
+        "a9d0ea",
+        "121526",
+        "28273c",
+        "434562",
+        "777990",
+        "4c5169",
+        "99a4c4",
+        "d6dfec",
+        "965136",
+        "f1ad4a",
+        "ffe392",
+        "853826",
+        "e78e1c",
+        "ffe164",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "shizu_traveler",
+      "actor": "shizu",
+      "stage": "traveler",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        32,
+        48
+      ],
+      "pivot": [
+        16,
+        48
+      ],
+      "y": 232,
+      "portrait_y": 384,
+      "gear": "mask",
+      "mask": true,
+      "palette": [
+        "0d1022",
+        "a3545b",
+        "e7947e",
+        "ffc8a0",
+        "111323",
+        "202337",
+        "343852",
+        "515579",
+        "777aa1",
+        "4c526f",
+        "929fc2",
+        "c8d8ec",
+        "f4f4ff",
+        "4c5169",
+        "99a4c4",
+        "d6dfec",
+        "812141",
+        "da3549",
+        "ff8173",
+        "842941",
+        "e74558",
+        "ff9882",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "ranga_named",
+      "actor": "ranga",
+      "stage": "named",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        64
+      ],
+      "y": 280,
+      "portrait_y": 512,
+      "gear": "",
+      "mask": false,
+      "palette": [
+        "0d1022",
+        "121529",
+        "232c46",
+        "3d4c6f",
+        "677da6",
+        "11142a",
+        "343f62",
+        "4c5169",
+        "99a4c4",
+        "d6dfec",
+        "853826",
+        "e78e1c",
+        "ffe164",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "gobta_scout",
+      "actor": "gobta",
+      "stage": "scout",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        32,
+        48
+      ],
+      "pivot": [
+        16,
+        48
+      ],
+      "y": 344,
+      "portrait_y": 640,
+      "gear": "blade",
+      "mask": false,
+      "palette": [
+        "0d1022",
+        "244145",
+        "49765a",
+        "83ae6b",
+        "161527",
+        "2c283a",
+        "454154",
+        "67637a",
+        "938899",
+        "3c2430",
+        "653835",
+        "9b5438",
+        "c87c46",
+        "4c5169",
+        "99a4c4",
+        "d6dfec",
+        "20387c",
+        "468ee5",
+        "93e5ff",
+        "853826",
+        "e78e1c",
+        "ffe164",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "rigurd_elder",
+      "actor": "rigurd",
+      "stage": "elder",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        32,
+        48
+      ],
+      "pivot": [
+        16,
+        48
+      ],
+      "y": 392,
+      "portrait_y": 768,
+      "gear": "staff",
+      "mask": false,
+      "palette": [
+        "0d1022",
+        "263d40",
+        "52765c",
+        "8ab17a",
+        "454660",
+        "797c99",
+        "a6b4c8",
+        "d9e4ee",
+        "fffffb",
+        "3c2430",
+        "653835",
+        "9b5438",
+        "c87c46",
+        "4c5169",
+        "d6dfec",
+        "965136",
+        "f1ad4a",
+        "ffe392",
+        "853826",
+        "e78e1c",
+        "ffe164",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "rigurd_named",
+      "actor": "rigurd",
+      "stage": "named",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        32,
+        48
+      ],
+      "pivot": [
+        16,
+        48
+      ],
+      "y": 440,
+      "portrait_y": 896,
+      "gear": "sash",
+      "mask": false,
+      "palette": [
+        "0d1022",
+        "263d40",
+        "52765c",
+        "8ab17a",
+        "454660",
+        "797c99",
+        "a6b4c8",
+        "d9e4ee",
+        "fffffb",
+        "11142a",
+        "1c243f",
+        "343f62",
+        "506589",
+        "4c5169",
+        "d6dfec",
+        "965136",
+        "f1ad4a",
+        "ffe392",
+        "853826",
+        "e78e1c",
+        "ffe164",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "benimaru_ogre",
+      "actor": "benimaru",
+      "stage": "ogre",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        32,
+        48
+      ],
+      "pivot": [
+        16,
+        48
+      ],
+      "y": 488,
+      "portrait_y": 1024,
+      "gear": "katana",
+      "mask": false,
+      "palette": [
+        "0d1022",
+        "5a3746",
+        "9e5351",
+        "c47856",
+        "501935",
+        "8e2037",
+        "cf3038",
+        "f55142",
+        "3c2430",
+        "653835",
+        "9b5438",
+        "c87c46",
+        "4c5169",
+        "99a4c4",
+        "d6dfec",
+        "965136",
+        "f1ad4a",
+        "ffe392",
+        "842941",
+        "e74558",
+        "ff9882",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "benimaru_named",
+      "actor": "benimaru",
+      "stage": "named",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        32,
+        48
+      ],
+      "pivot": [
+        16,
+        48
+      ],
+      "y": 536,
+      "portrait_y": 1152,
+      "gear": "katana",
+      "mask": false,
+      "palette": [
+        "0d1022",
+        "a3545b",
+        "e7947e",
+        "ffc8a0",
+        "501935",
+        "8e2037",
+        "cf3038",
+        "f55142",
+        "ff9170",
+        "451c36",
+        "882335",
+        "c5343a",
+        "f76147",
+        "4c5169",
+        "99a4c4",
+        "d6dfec",
+        "965136",
+        "f1ad4a",
+        "ffe392",
+        "842941",
+        "e74558",
+        "ff9882",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "shuna_ogre",
+      "actor": "shuna",
+      "stage": "ogre",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        32,
+        48
+      ],
+      "pivot": [
+        16,
+        48
+      ],
+      "y": 584,
+      "portrait_y": 1280,
+      "gear": "sash",
+      "mask": false,
+      "palette": [
+        "0d1022",
+        "854654",
+        "c87261",
+        "f2a279",
+        "8e3959",
+        "c86885",
+        "ed93a9",
+        "ffbfcc",
+        "ffe4e4",
+        "3c2430",
+        "653835",
+        "9b5438",
+        "c87c46",
+        "4c5169",
+        "99a4c4",
+        "d6dfec",
+        "812141",
+        "da3549",
+        "ff8173",
+        "9f3973",
+        "ec72a3",
+        "ffc2df",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "shuna_named",
+      "actor": "shuna",
+      "stage": "named",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        32,
+        48
+      ],
+      "pivot": [
+        16,
+        48
+      ],
+      "y": 632,
+      "portrait_y": 1408,
+      "gear": "sash",
+      "mask": false,
+      "palette": [
+        "0d1022",
+        "a3545b",
+        "e7947e",
+        "ffc8a0",
+        "8e3959",
+        "c86885",
+        "ed93a9",
+        "ffbfcc",
+        "ffe4e4",
+        "4c526f",
+        "929fc2",
+        "c8d8ec",
+        "f4f4ff",
+        "4c5169",
+        "99a4c4",
+        "d6dfec",
+        "812141",
+        "da3549",
+        "ff8173",
+        "9f3973",
+        "ec72a3",
+        "ffc2df",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "shion_ogre",
+      "actor": "shion",
+      "stage": "ogre",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        32,
+        48
+      ],
+      "pivot": [
+        16,
+        48
+      ],
+      "y": 680,
+      "portrait_y": 1536,
+      "gear": "greatsword",
+      "mask": false,
+      "palette": [
+        "0d1022",
+        "854654",
+        "c87261",
+        "f2a279",
+        "402352",
+        "663a87",
+        "9059b5",
+        "b885de",
+        "e6b8ff",
+        "3c2430",
+        "653835",
+        "9b5438",
+        "c87c46",
+        "4c5169",
+        "99a4c4",
+        "d6dfec",
+        "965136",
+        "f1ad4a",
+        "ffe392",
+        "493783",
+        "895cda",
+        "e5b9ff",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "shion_named",
+      "actor": "shion",
+      "stage": "named",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        32,
+        48
+      ],
+      "pivot": [
+        16,
+        48
+      ],
+      "y": 728,
+      "portrait_y": 1664,
+      "gear": "greatsword",
+      "mask": false,
+      "palette": [
+        "0d1022",
+        "a3545b",
+        "e7947e",
+        "ffc8a0",
+        "402352",
+        "663a87",
+        "9059b5",
+        "b885de",
+        "e6b8ff",
+        "251b46",
+        "44316f",
+        "67439f",
+        "9769c9",
+        "4c5169",
+        "99a4c4",
+        "d6dfec",
+        "965136",
+        "f1ad4a",
+        "ffe392",
+        "493783",
+        "895cda",
+        "e5b9ff",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "souei_ogre",
+      "actor": "souei",
+      "stage": "ogre",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        32,
+        48
+      ],
+      "pivot": [
+        16,
+        48
+      ],
+      "y": 776,
+      "portrait_y": 1792,
+      "gear": "blade",
+      "mask": false,
+      "palette": [
+        "0d1022",
+        "854654",
+        "c87261",
+        "f2a279",
+        "111732",
+        "182959",
+        "294486",
+        "466cb0",
+        "86ade5",
+        "3c2430",
+        "653835",
+        "9b5438",
+        "c87c46",
+        "4c5169",
+        "99a4c4",
+        "d6dfec",
+        "20387c",
+        "468ee5",
+        "93e5ff",
+        "21549c",
+        "389ce8",
+        "8aeeff",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "souei_named",
+      "actor": "souei",
+      "stage": "named",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        32,
+        48
+      ],
+      "pivot": [
+        16,
+        48
+      ],
+      "y": 824,
+      "portrait_y": 1920,
+      "gear": "blade",
+      "mask": false,
+      "palette": [
+        "0d1022",
+        "a3545b",
+        "e7947e",
+        "ffc8a0",
+        "111732",
+        "182959",
+        "294486",
+        "466cb0",
+        "86ade5",
+        "11142a",
+        "1c243f",
+        "343f62",
+        "506589",
+        "4c5169",
+        "99a4c4",
+        "d6dfec",
+        "20387c",
+        "468ee5",
+        "93e5ff",
+        "21549c",
+        "389ce8",
+        "8aeeff",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "hakurou_ogre",
+      "actor": "hakurou",
+      "stage": "ogre",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        32,
+        48
+      ],
+      "pivot": [
+        16,
+        48
+      ],
+      "y": 872,
+      "portrait_y": 2048,
+      "gear": "katana",
+      "mask": false,
+      "palette": [
+        "0d1022",
+        "854654",
+        "c87261",
+        "f2a279",
+        "454660",
+        "797c99",
+        "a6b4c8",
+        "d9e4ee",
+        "fffffb",
+        "3c2430",
+        "653835",
+        "9b5438",
+        "c87c46",
+        "4c5169",
+        "99a4c4",
+        "d6dfec",
+        "965136",
+        "f1ad4a",
+        "ffe392",
+        "842941",
+        "e74558",
+        "ff9882",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "hakurou_named",
+      "actor": "hakurou",
+      "stage": "named",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        32,
+        48
+      ],
+      "pivot": [
+        16,
+        48
+      ],
+      "y": 920,
+      "portrait_y": 2176,
+      "gear": "katana",
+      "mask": false,
+      "palette": [
+        "0d1022",
+        "854654",
+        "c87261",
+        "f2a279",
+        "454660",
+        "797c99",
+        "a6b4c8",
+        "d9e4ee",
+        "fffffb",
+        "4c526f",
+        "929fc2",
+        "c8d8ec",
+        "f4f4ff",
+        "4c5169",
+        "99a4c4",
+        "d6dfec",
+        "965136",
+        "f1ad4a",
+        "ffe392",
+        "842941",
+        "e74558",
+        "ff9882",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "kurobe_ogre",
+      "actor": "kurobe",
+      "stage": "ogre",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        32,
+        48
+      ],
+      "pivot": [
+        16,
+        48
+      ],
+      "y": 968,
+      "portrait_y": 2304,
+      "gear": "hammer",
+      "mask": false,
+      "palette": [
+        "0d1022",
+        "5a3746",
+        "9e5351",
+        "c47856",
+        "161527",
+        "2c283a",
+        "454154",
+        "67637a",
+        "938899",
+        "3c2430",
+        "653835",
+        "9b5438",
+        "c87c46",
+        "4c5169",
+        "99a4c4",
+        "d6dfec",
+        "812141",
+        "da3549",
+        "ff8173",
+        "853826",
+        "e78e1c",
+        "ffe164",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "kurobe_named",
+      "actor": "kurobe",
+      "stage": "named",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        32,
+        48
+      ],
+      "pivot": [
+        16,
+        48
+      ],
+      "y": 1016,
+      "portrait_y": 2432,
+      "gear": "hammer",
+      "mask": false,
+      "palette": [
+        "0d1022",
+        "854654",
+        "c87261",
+        "f2a279",
+        "161527",
+        "2c283a",
+        "454154",
+        "67637a",
+        "938899",
+        "3c2430",
+        "653835",
+        "9b5438",
+        "c87c46",
+        "4c5169",
+        "99a4c4",
+        "d6dfec",
+        "812141",
+        "da3549",
+        "ff8173",
+        "853826",
+        "e78e1c",
+        "ffe164",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "kaijin_smith",
+      "actor": "kaijin",
+      "stage": "smith",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        32,
+        48
+      ],
+      "pivot": [
+        16,
+        48
+      ],
+      "y": 1064,
+      "portrait_y": 2560,
+      "gear": "hammer",
+      "mask": false,
+      "palette": [
+        "0d1022",
+        "854654",
+        "c87261",
+        "f2a279",
+        "381e2a",
+        "633236",
+        "894939",
+        "b86741",
+        "ed9b55",
+        "3c2430",
+        "653835",
+        "9b5438",
+        "c87c46",
+        "4c5169",
+        "d6dfec",
+        "965136",
+        "f1ad4a",
+        "ffe392",
+        "21549c",
+        "389ce8",
+        "8aeeff",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "gazel_king",
+      "actor": "gazel",
+      "stage": "king",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        32,
+        48
+      ],
+      "pivot": [
+        16,
+        48
+      ],
+      "y": 1112,
+      "portrait_y": 2688,
+      "gear": "cloak",
+      "mask": false,
+      "palette": [
+        "0d1022",
+        "5a3746",
+        "9e5351",
+        "c47856",
+        "111323",
+        "202337",
+        "343852",
+        "515579",
+        "777aa1",
+        "121526",
+        "28273c",
+        "434562",
+        "777990",
+        "4c5169",
+        "d6dfec",
+        "965136",
+        "f1ad4a",
+        "ffe392",
+        "853826",
+        "e78e1c",
+        "ffe164",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "gabiru_warrior",
+      "actor": "gabiru",
+      "stage": "warrior",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        32,
+        48
+      ],
+      "pivot": [
+        16,
+        48
+      ],
+      "y": 1160,
+      "portrait_y": 2816,
+      "gear": "spear",
+      "mask": false,
+      "palette": [
+        "0d1022",
+        "16404f",
+        "287977",
+        "4dafa0",
+        "183451",
+        "235865",
+        "268782",
+        "47c8ab",
+        "182040",
+        "233970",
+        "3f62a2",
+        "729cd1",
+        "4c5169",
+        "d6dfec",
+        "965136",
+        "f1ad4a",
+        "ffe392",
+        "853826",
+        "e78e1c",
+        "ffe164",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "treyni_dryad",
+      "actor": "treyni",
+      "stage": "dryad",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        32,
+        48
+      ],
+      "pivot": [
+        16,
+        48
+      ],
+      "y": 1208,
+      "portrait_y": 2944,
+      "gear": "bloom",
+      "mask": false,
+      "palette": [
+        "0d1022",
+        "a3545b",
+        "e7947e",
+        "ffc8a0",
+        "155050",
+        "268564",
+        "50b679",
+        "85df8f",
+        "c4fcad",
+        "112f3e",
+        "1b6558",
+        "33a25d",
+        "8ede72",
+        "4c5169",
+        "d6dfec",
+        "167471",
+        "38d5b4",
+        "b7ffcd",
+        "0d6068",
+        "36c596",
+        "b4ff9f",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "gelmud_majin",
+      "actor": "gelmud",
+      "stage": "majin",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        32,
+        48
+      ],
+      "pivot": [
+        16,
+        48
+      ],
+      "y": 1256,
+      "portrait_y": 3072,
+      "gear": "visor",
+      "mask": true,
+      "palette": [
+        "0d1022",
+        "252339",
+        "47405a",
+        "75627b",
+        "161527",
+        "2c283a",
+        "454154",
+        "67637a",
+        "938899",
+        "251b46",
+        "44316f",
+        "67439f",
+        "9769c9",
+        "4c5169",
+        "99a4c4",
+        "d6dfec",
+        "965136",
+        "f1ad4a",
+        "ffe392",
+        "842941",
+        "e74558",
+        "ff9882",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "geld_orc_lord",
+      "actor": "geld_orc",
+      "stage": "lord",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        96
+      ],
+      "y": 1304,
+      "portrait_y": 3200,
+      "gear": "cleaver",
+      "mask": false,
+      "palette": [
+        "0d1022",
+        "4c3340",
+        "855453",
+        "b97960",
+        "161527",
+        "2c283a",
+        "454154",
+        "121526",
+        "28273c",
+        "434562",
+        "777990",
+        "4c5169",
+        "99a4c4",
+        "d6dfec",
+        "855449",
+        "c38c5d",
+        "f1ce94",
+        "842941",
+        "e74558",
+        "ff9882",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "geld_orc_disaster",
+      "actor": "geld_orc",
+      "stage": "disaster",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        112,
+        112
+      ],
+      "pivot": [
+        56,
+        112
+      ],
+      "y": 1400,
+      "portrait_y": 3328,
+      "gear": "cleaver",
+      "mask": false,
+      "palette": [
+        "0d1022",
+        "252339",
+        "47405a",
+        "75627b",
+        "501935",
+        "8e2037",
+        "cf3038",
+        "11142a",
+        "1c243f",
+        "343f62",
+        "506589",
+        "4c5169",
+        "99a4c4",
+        "d6dfec",
+        "812141",
+        "da3549",
+        "ff8173",
+        "853826",
+        "e78e1c",
+        "ffe164",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "geld_successor_warrior",
+      "actor": "geld_successor",
+      "stage": "warrior",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        64
+      ],
+      "y": 1512,
+      "portrait_y": 3456,
+      "gear": "shield",
+      "mask": false,
+      "palette": [
+        "0d1022",
+        "4c3340",
+        "855453",
+        "b97960",
+        "381e2a",
+        "633236",
+        "894939",
+        "3c2430",
+        "653835",
+        "9b5438",
+        "c87c46",
+        "4c5169",
+        "99a4c4",
+        "d6dfec",
+        "965136",
+        "f1ad4a",
+        "ffe392",
+        "853826",
+        "e78e1c",
+        "ffe164",
+        "fffdf4"
+      ]
+    },
+    {
+      "id": "ifrit_spirit",
+      "actor": "ifrit",
+      "stage": "spirit",
+      "revision": 1,
+      "approval": "pending",
+      "frame": [
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        96
+      ],
+      "y": 1576,
+      "portrait_y": 3584,
+      "gear": "",
+      "mask": false,
+      "palette": [
+        "0d1022",
+        "641e3c",
+        "bc3436",
+        "ee6841",
+        "911536",
+        "d72b2b",
+        "ff6123",
+        "ffb425",
+        "ffec7e",
+        "481a32",
+        "852335",
+        "c9392d",
+        "f9732e",
+        "4c5169",
+        "99a4c4",
+        "d6dfec",
+        "965136",
+        "f1ad4a",
+        "ffe392",
+        "853826",
+        "e78e1c",
+        "ffe164",
+        "fffdf4"
+      ]
+    }
+  ]
+}
