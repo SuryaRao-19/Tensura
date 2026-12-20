@@ -1,0 +1,161 @@
+python3 -u tools/ci.py --export
+== version ==
+exit 0
+4.7.2.stable.official.ed1daf0bf
+== kit ==
+exit 0
+== planning ==
+exit 0
+== first-import ==
+exit 0
+== second-import ==
+exit 0
+== boot ==
+exit 0
+== tests ==
+exit 0
+Totals
+------
+Scripts               2
+Tests                16
+Passing Tests        16
+Asserts              76
+Time              1.005s
+
+
+---- All tests passed! ----
+== runner-negative-control ==
+exit 1 (expected failure)
+== release-import ==
+exit 0
+== windows-export ==
+exit 0
+== packed-boot ==
+exit 0
+d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562 TempestOrigins.exe
+4ca18c4b2e64c954668d548c7e16cc38aded5f77f522e8a8b177bb6e099c251e TempestOrigins.pck
+M01 gate passed
+
+Selected import and pack excerpts
+builds/logs/first-import.log:Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+builds/logs/first-import.log:[ DONE ] first_scan_filesystem
+builds/logs/first-import.log:[ DONE ] loading_editor_layout
+builds/logs/second-import.log:Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+builds/logs/second-import.log:[ DONE ] first_scan_filesystem
+builds/logs/second-import.log:[ DONE ] loading_editor_layout
+builds/logs/release-import.log:Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+builds/logs/release-import.log:[ DONE ] first_scan_filesystem
+builds/logs/release-import.log:[ DONE ] loading_editor_layout
+[  86% ] savepack | Storing File: res://data/catalog.json
+[  98% ] savepack | Storing File: res://assets/notices.txt
+[  98% ] savepack | Storing File: res://ui/title.tscn.remap
+[ DONE ] savepack
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Planning data checks passed; no game runtime tested.
+test_asset_coverage (__main__.Planning.test_asset_coverage) ... ok
+test_chapter_order (__main__.Planning.test_chapter_order) ... ok
+test_feature_retention (__main__.Planning.test_feature_retention) ... ok
+test_kit_and_prompts (__main__.Planning.test_kit_and_prompts) ... ok
+test_link_coverage_and_pins (__main__.Planning.test_link_coverage_and_pins) ... ok
+test_map_contract (__main__.Planning.test_map_contract) ... ok
+test_progressive_reachability (__main__.Planning.test_progressive_reachability) ... ok
+test_skill_seed (__main__.Planning.test_skill_seed) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.008s
+
+OK
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+---  GUT  ---
+[INFO]:  using [/tmp/tempest-ci-rgzz7oib/profile/data/godot/app_userdata/Tempest Origins] for temporary output.
+Godot version:  4.7.2
+GUT version:  9.7.1
+
+
+res://tests/test_foundation.gd
+* test_registry_shape_and_immutable_fields
+* test_duplicate_ids_are_atomic
+* test_dangling_portal_and_skill_rejected
+* test_invalid_entry_rejected
+* test_local_command_and_route_boundary
+* test_safe_five_slots_only
+* test_torn_write_and_explicit_recovery
+* test_newer_save_preserved
+* test_v1_migration
+* test_invalid_checkpoint_does_not_replace_primary
+* test_dialogue_branches
+* test_wrong_slot_and_invalid_json_do_not_change_state
+* test_unknown_ids_and_invalid_schema_types
+13/13 passed.
+
+
+res://tests/test_shell.gd
+* test_launch_settings_and_credits
+* test_audio_buses
+* test_settings_persistence_and_mute
+3/3 passed.
+
+
+
+
+==============================================
+= Run Summary
+==============================================
+
+Totals
+------
+Scripts               2
+Tests                16
+Passing Tests        16
+Asserts              76
+Time              1.005s
+
+
+---- All tests passed! ----
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+---  GUT  ---
+[INFO]:  using [/tmp/tempest-ci-rgzz7oib/profile/data/godot/app_userdata/Tempest Origins] for temporary output.
+Godot version:  4.7.2
+GUT version:  9.7.1
+
+
+res://negative.gd
+* test_failure
+    [Failed]:  M01_SENTINEL
+      at line 3
+0/1 passed.
+
+
+
+
+==============================================
+= Run Summary
+==============================================
+
+res://negative.gd
+- test_failure
+    [Failed]:  M01_SENTINEL
+          at line 3
+
+Totals
+------
+Scripts               1
+Tests                 1
+Passing Tests      none
+Failing Tests         1
+Asserts             0/1
+Time              0.412s
+
+
+---- 1 failing tests ----
+
+Archive:  builds/TempestOrigins-M01-Windows.zip
+    testing: TempestOrigins.exe       OK
+    testing: TempestOrigins.pck       OK
+    testing: NOTICES.txt              OK
+No errors detected in compressed data of builds/TempestOrigins-M01-Windows.zip.
+e0a6207d8b0d8ab9293665b4626f9e284ec393b45e61b2a80d8a96c3ad1db978  builds/TempestOrigins-M01-Windows.zip

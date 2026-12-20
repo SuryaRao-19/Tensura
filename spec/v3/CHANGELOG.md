@@ -4,3 +4,7 @@ Replaced turn-based design with action RPG; added canon research, character brie
 ## M00 · 2026-12-20
 
 Audited the V3 source kit and all candidate links. Added planning validation, isolated tool results, proposed pins, risks and implementation sequence in docs/m00. Registered the three concept PNGs as reference only. Original production requests and priorities retained. No game runtime, vendor add-ons or release assets added.
+
+## M01 · 2026-12-20
+
+Added Godot 4.7.2 project, seven services, local action command, validated catalog, checkpoint and settings persistence, dialogue adapter, original title scene, offline tests and clean Windows export gate. Pinned the two approved MIT add-ons. Preserved all 304 original feature rows. No campaign progression or external art introduced.

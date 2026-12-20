@@ -12,3 +12,9 @@ Date | decision | alternatives | reason | owner approval | affected files.
 | Separate introductory absorption and Sage guidance from expanded c2 loadout | Use seed unlocks literally | Preserve cave objectives and avoid assumed canon timing | Pending episode check and owner | data/skills.json, data/chapters.json |
 | Keep priorities, implement prerequisite tests, accessibility and telegraphs early | Schedule strictly by CSV priority | PRD acceptance and safe combat take precedence | Pending | data/feature_backlog.csv, prompts/M01–M13 |
 | Private, original art, review each stage before animation | Reuse mockups or external sprites | Mockups lack identifying details and release rights | Pending | data/asset_registry.csv, data/characters.json |
+
+## 2026-12-20 · M01
+
+Surya approved the M00 recommendations. Use the existing checkout, Godot 4.7.2, Dialogue Manager 4.3.0, GUT 9.7.1 and native simulation boundaries. Active tool pins live in dependencies.lock.json. Original V3 candidates and M00 observations remain historical snapshots. This approval does not clear third-party art, canon references or release rights. Track those separately in TASKS.md.
+
+M01 engineering choices for review — isolate the GUT CLI and sample dialogue from release files, use a generated local catalog, and make checkpoint safety opt-in. M01 accepts only the initial prologue state. Future milestones must extend validation and migration before adding unlocks. The initial title vista is noncanonical and pending art review.

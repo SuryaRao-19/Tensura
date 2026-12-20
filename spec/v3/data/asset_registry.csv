@@ -89,3 +89,6 @@ developer_room,map,custom / CC0 candidate,verify,missing,pending
 concept_character_concepts,concept,references/character_concepts.png,supplied brief only / rights unverified,reference only,pending
 concept_world_map,concept,references/world_map.png,supplied brief only / rights unverified,reference only,pending
 concept_hud_mockup,concept,references/hud_mockup.png,supplied brief only / rights unverified,reference only,pending
+m01_cave_vista,procedural UI,game/ui/vista.gd,original / private project only,private prototype,pending
+m01_motes,procedural UI,game/ui/motes.gd,original / private project only,private prototype,pending
+m01_title_lettering,procedural UI,game/ui/title.gd,original / private project only,private prototype,pending

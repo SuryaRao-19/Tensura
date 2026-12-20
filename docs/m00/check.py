@@ -35,11 +35,13 @@ class Planning(unittest.TestCase):
     def test_kit_and_prompts(self):
         self.assertEqual(len(manifest), 45)
         for row in manifest:
-            # The four append-only logs keep the original bytes as a prefix.
+            # Keep the original V3 prefix, allowing the milestone checkboxes to advance.
             content = (KIT / row["path"]).read_bytes()
             if row["path"] in {"TASKS.md", "CHANGELOG.md", "docs/13_Risks_Decisions.md",
                                "data/asset_registry.csv"}:
                 content = content[:int(row["bytes"])]
+            if row["path"] == "TASKS.md":
+                content = content.replace(b"- [x] M", b"- [ ] M")
             self.assertEqual(hashlib.sha256(content).hexdigest(), row["sha256"], row["path"])
         for n in range(15):
             title = f"M{n:02}"
@@ -100,7 +102,13 @@ class Planning(unittest.TestCase):
                          Counter(expected))
         self.assertEqual({a["source"] for a in assets if a["status"] == "reference only"},
                          {r["path"] for r in manifest if r["path"].endswith(".png")})
-        self.assertEqual(len(assets), 90)
+        self.assertEqual(len({a["id"] for a in assets}), len(assets))
+        self.assertEqual(len(assets[:90]), 90)
+        self.assertEqual({a["id"] for a in assets[90:]},
+                         {"m01_cave_vista", "m01_motes", "m01_title_lettering"})
+        for asset in assets[90:]:
+            self.assertEqual(asset["status"], "private prototype")
+            self.assertTrue((HERE.parents[1] / asset["source"]).is_file())
         self.assertTrue(all(a["approval"] == "pending" for a in assets))
 
     def test_skill_seed(self):
