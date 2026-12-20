@@ -1,0 +1,7 @@
+/.cache/
+/builds/
+/game/.godot/
+/game/addons/
+/game/data/catalog.json
+*.pyc
+__pycache__/

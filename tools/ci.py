@@ -1,0 +1,137 @@
+"""Offline, clean-room M01 gate. Requires the pinned Godot binary and prepared archive cache."""
+import argparse
+import hashlib
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+from prepare import LOCK, ROOT, archive, prepare
+
+
+def check(condition, message):
+    if not condition:
+        raise SystemExit(message)
+
+
+def run(label, command, *, env, cwd, expected_failure=False):
+    print(f"== {label} ==", flush=True)
+    result = subprocess.run(command, cwd=cwd, env=env, timeout=180, stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+    log = re.sub(r"\x1b\[[0-9;]*m", "", result.stdout)
+    (LOGS / (label + ".log")).write_text(log)
+    clean = not re.search(r"ERROR:|WARNING:|\d+ Orphans|crashed with signal", log)
+    ok = result.returncode == 0
+    if expected_failure:
+        ok = result.returncode != 0 and "M01_SENTINEL" in log and re.search(r"Failing Tests\s+1\b", log)
+    if not ok or not clean:
+        print(log[-3500:])
+        raise SystemExit(f"Check {label} failed. See {LOGS / (label + '.log')}")
+    print(f"exit {result.returncode}" + (" (expected failure)" if expected_failure else ""))
+    return log
+
+
+def project(tmp, release):
+    work = tmp / ("release" if release else "development")
+    excluded = [".godot", "addons", "catalog.json"]
+    if release:
+        excluded.append("tests")
+    shutil.copytree(ROOT / "game", work, ignore=shutil.ignore_patterns(*excluded))
+    if release:
+        config = work / "project.godot"
+        config.write_text("\n".join(line for line in config.read_text().splitlines()
+                                    if "res://tests/" not in line) + "\n")
+    prepare(work, release=release)
+    return work
+
+
+def pipeline(tmp, export):
+    home = tmp / "profile"
+    home.mkdir()
+    env = dict(os.environ, HOME=str(home), XDG_DATA_HOME=str(home / "data"),
+               XDG_CONFIG_HOME=str(home / "config"), XDG_CACHE_HOME=str(home / "cache"))
+    engine = os.environ.get("GODOT", "godot")
+    pin = LOCK["godot"]
+    version = run("version", [engine, "--headless", "--version"], env=env, cwd=tmp).strip()
+    check(version == pin["tag"].replace("-", ".") + ".official." + pin["commit"][:9], version)
+    print(version)
+    for name, path in [("kit", "spec/v3/tools/validate.py"), ("planning", "docs/m00/check.py")]:
+        run(name, [sys.executable, path], env=env, cwd=ROOT)
+    notices = (ROOT / "game/assets/notices.txt").read_bytes()
+    godot_text, dialogue_text = notices.split(b"\nDialogue Manager 4.3.0\n")
+    for name, body in [("godot", godot_text.split(b"\n", 1)[1]), ("dialogue_manager", dialogue_text)]:
+        check(hashlib.sha256(body).hexdigest() == LOCK[name]["license_sha256"], f"{name} notice drift")
+    game = project(tmp, release=False)
+
+    gut_license = game / "addons/gut/LICENSE.md"
+    check(hashlib.sha256(gut_license.read_bytes()).hexdigest() == LOCK["gut"]["license_sha256"],
+          "GUT license drift")
+
+    def godot(label, *args, fail=False):
+        return run(label, [engine, "--headless", *args], env=env, cwd=game, expected_failure=fail)
+
+    godot("first-import", "--import")
+    godot("second-import", "--import")
+    godot("boot", "--quit-after", "8")
+    gut = ("-s", "addons/gut/gut_cmdln.gd", "-gexit")
+    suite = godot("tests", *gut, "-gdir=res://tests", "-ginclude_subdirs")
+    total = re.search(r"^Tests\s+(\d+)$", suite, re.M)
+    passed = re.search(r"^Passing Tests\s+(\d+)$", suite, re.M)
+    check(total and passed and int(total[1]) >= 16 and total[1] == passed[1],
+          "Incomplete test run")
+    print(suite[suite.rindex("Totals"):].strip())
+    sentinel = game / "negative.gd"
+    sentinel.write_text('extends GutTest\nfunc test_failure():\n\tassert_true(false, "M01_SENTINEL")\n')
+    godot("runner-negative-control", *gut, "-gtest=res://negative.gd", fail=True)
+    if not export:
+        return
+
+    game = project(tmp, release=True)
+    templates = home / "data/godot/export_templates" / pin["tag"].replace("-", ".")
+    templates.mkdir(parents=True)
+    name = "windows_release_x86_64.exe"
+    with archive("godot", False) as z, z.open("templates/" + name) as source:
+        with (templates / name).open("wb") as target:
+            shutil.copyfileobj(source, target)
+    godot("release-import", "--import")
+    output = tmp / "output"
+    output.mkdir()
+    exe = output / "TempestOrigins.exe"
+    pck = exe.with_suffix(".pck")
+    log = godot("windows-export", "--export-release", "Windows Desktop", str(exe))
+    packed = [line for line in log.splitlines() if "Storing File:" in line]
+    check(packed and not any("addons/gut/" in line or "res://tests/" in line or
+                             "branch.dialogue" in line for line in packed), "Test content in build")
+    for path in ["data/catalog.json", "assets/notices.txt", "ui/title.tscn.remap"]:
+        check(any(path in line for line in packed), f"Missing {path}")
+    with exe.open("rb") as f:
+        check(f.read(2) == b"MZ", "Missing executable")
+        f.seek(60)
+        f.seek(int.from_bytes(f.read(4), "little"))
+        check(f.read(6) == b"PE\0\0\x64\x86", "Expected Windows x64")
+    check(pck.read_bytes().startswith(b"GDPC"), "Invalid package")
+    godot("packed-boot", "--main-pack", str(pck), "--quit-after", "8")
+    for file in [exe, pck]:
+        with file.open("rb") as stream:
+            print(hashlib.file_digest(stream, "sha256").hexdigest(), file.name)
+        shutil.copy2(file, LOGS.parent / file.name)
+    notices_file = LOGS.parent / "NOTICES.txt"
+    shutil.copy2(ROOT / "game/assets/notices.txt", notices_file)
+    with zipfile.ZipFile(LOGS.parent / "TempestOrigins-M01-Windows.zip", "w", zipfile.ZIP_DEFLATED) as z:
+        for item in [exe, pck, notices_file]:
+            z.write(item, item.name)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--export", action="store_true", help="also test and stage Windows x64")
+    args = parser.parse_args()
+    LOGS = ROOT / "builds/logs"
+    LOGS.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="tempest-ci-") as folder:
+        pipeline(Path(folder), args.export)
+    print("M01 gate passed")

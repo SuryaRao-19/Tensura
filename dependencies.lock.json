@@ -1,0 +1,32 @@
+{
+  "godot": {
+    "upstream": "https://github.com/godotengine/godot",
+    "tag": "4.7.2-stable",
+    "commit": "ed1daf0bf001b61586d9930840f2f1394092c079",
+    "license": "MIT",
+    "license_url": "https://github.com/godotengine/godot/blob/ed1daf0bf001b61586d9930840f2f1394092c079/LICENSE.txt",
+    "license_sha256": "b0435e3b3e4e55238f05f4b306f30524a1b2e20147810d436eaa554fa6855c80",
+    "archive": "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz",
+    "sha256": "f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011"
+  },
+  "dialogue_manager": {
+    "upstream": "https://github.com/nathanhoad/godot_dialogue_manager",
+    "tag": "v4.3.0",
+    "commit": "48d7f71bb4607bbba5a04ec5303ccc2713d8f9cf",
+    "license": "MIT",
+    "license_url": "https://github.com/nathanhoad/godot_dialogue_manager/blob/48d7f71bb4607bbba5a04ec5303ccc2713d8f9cf/LICENSE",
+    "license_sha256": "21c98fa971b5dd23754a5974901df83c83aaebc351c4f4db60e5615f0571ed8b",
+    "archive": "https://codeload.github.com/nathanhoad/godot_dialogue_manager/zip/48d7f71bb4607bbba5a04ec5303ccc2713d8f9cf",
+    "sha256": "0d57c151c52a6cc0f150391b126cb2936c5d7b3c87508799c7561f3e7795267e"
+  },
+  "gut": {
+    "upstream": "https://github.com/bitwes/Gut",
+    "tag": "v9.7.1",
+    "commit": "aeb5d4f3f7f0a6c9b5e178876d6c99b791fda605",
+    "license": "MIT",
+    "license_url": "https://github.com/bitwes/Gut/blob/aeb5d4f3f7f0a6c9b5e178876d6c99b791fda605/addons/gut/LICENSE.md",
+    "license_sha256": "872fea6e72319f72e4ec0aa10bd7ec535ed3124bf2718bd8e0140e9adafef917",
+    "archive": "https://codeload.github.com/bitwes/Gut/zip/aeb5d4f3f7f0a6c9b5e178876d6c99b791fda605",
+    "sha256": "840382c1f3170ad9f039f4bbbcf94c922547792ea290227ec09c7b509e899d58"
+  }
+}

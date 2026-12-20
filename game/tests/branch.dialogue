@@ -1,0 +1,7 @@
+~ start
+Archivist: Open the record?
+- Read
+    Archivist: Record opened.
+- Leave
+    Archivist: Record sealed.
+=> END

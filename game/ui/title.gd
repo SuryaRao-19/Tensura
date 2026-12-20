@@ -1,0 +1,183 @@
+extends Control
+
+const LETTERS := {
+	"T": [31, 31, 4, 4, 4, 4, 4],
+	"E": [31, 16, 16, 30, 16, 16, 31],
+	"N": [17, 25, 25, 21, 19, 19, 17],
+	"S": [15, 16, 16, 14, 1, 1, 30],
+	"U": [17, 17, 17, 17, 17, 17, 14],
+	"R": [30, 17, 17, 30, 20, 18, 17],
+	"A": [14, 17, 17, 31, 17, 17, 17],
+}
+const WHITE := Color("e7faf5")
+const GOLD := Color("ffd992")
+const TEAL := Color("75dad8")
+var page := ""
+var items: Array[Button] = []
+var panel := Control.new()
+var licenses_view: TextEdit
+
+
+func _ready() -> void:
+	add_child(panel)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_show_page("home")
+
+
+func _label(text: String, x: int, y: int, size: int, color := WHITE) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.position = Vector2(x, y)
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", color)
+	panel.add_child(label)
+	return label
+
+
+func _button(text: String, y: int, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.position = Vector2(31, y)
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.add_theme_font_size_override("font_size", 11)
+	for state: String in ["normal", "pressed", "hover", "focus", "hover_pressed"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color("18435a") if state != "normal" else Color.TRANSPARENT
+		style.border_width_left = 2
+		style.border_color = GOLD if state != "normal" else Color("21435a")
+		style.set_content_margin_all(0)
+		style.content_margin_left = 11
+		button.add_theme_stylebox_override(state, style)
+		button.add_theme_color_override("font_" + state + "_color", GOLD if state != "normal" else WHITE)
+	button.mouse_entered.connect(button.grab_focus)
+	button.pressed.connect(action)
+	panel.add_child(button)
+	button.size = Vector2(161, 20)
+	items.append(button)
+	return button
+
+
+func _show_page(next: String, selected := 0) -> void:
+	page = next
+	for child in panel.get_children():
+		panel.remove_child(child)
+		child.queue_free()
+	items.clear()
+	licenses_view = null
+	_label("L U C I D F O R G E   S T U D I O S", 31, 21, 8, TEAL)
+	_label("M01   /   PRIVATE BUILD", 31, 244, 8, Color("9bbacb"))
+	match page:
+		"home":
+			_label("T E M P E S T   O R I G I N S", 32, 89, 11, GOLD)
+			_button("Save slots", 121, _show_page.bind("slots"))
+			_button("Settings", 145, _show_page.bind("settings"))
+			_button("Credits", 169, _show_page.bind("credits"))
+			_button("Exit", 193, _show_page.bind("exit"))
+		"slots":
+			_label("Save slots", 30, 51, 18)
+			for slot in range(1, 6):
+				_label("0%d" % slot, 32, 85 + (slot - 1) * 19, 10, TEAL)
+				_label(SaveService.slot_status(slot), 63, 85 + (slot - 1) * 19, 10)
+			_label("Campaign in development", 31, 185, 10, GOLD)
+			_button("Back", 206, _back)
+		"settings":
+			_label("Settings", 30, 51, 18)
+			_label("Master volume", 31, 87, 10, TEAL)
+			_button("−              %d%%              +" % Settings.volume, 105, _volume.bind(10))
+			_button("Motion     " + ("Reduced" if Settings.reduced_motion else "Full"),
+				130, _apply.bind(Settings.volume, not Settings.reduced_motion, 1))
+			_label("Left / right to adjust volume", 31, 162, 10)
+			_button("Back", 194, _back)
+		"credits":
+			_label("Credits", 30, 51, 18)
+			_label("Created by Surya Rao", 31, 88, 12, GOLD)
+			_label("LucidForge Studios", 31, 107, 11)
+			_label("Unofficial fan project\nOriginal work by Fuse", 31, 132, 10, TEAL)
+			_button("Licenses", 174, _show_page.bind("licenses"))
+			_button("Back", 198, _back)
+		"licenses":
+			var notices := TextEdit.new()
+			licenses_view = notices
+			var backdrop := StyleBoxFlat.new()
+			backdrop.bg_color = Color("10213b")
+			backdrop.set_content_margin_all(6)
+			notices.add_theme_stylebox_override("read_only", backdrop)
+			notices.add_theme_color_override("font_readonly_color", WHITE)
+			notices.position = Vector2(30, 42)
+			notices.size = Vector2(420, 160)
+			notices.add_theme_font_size_override("font_size", 11)
+			notices.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+			notices.editable = false
+			var content := FileAccess.get_file_as_string("res://assets/notices.txt")
+			for component: Dictionary in Engine.get_copyright_info():
+				content += "\n" + component.name + "\n"
+				for part: Dictionary in component.parts:
+					content += "\n".join(part.copyright) + "\n" + part.license + "\n"
+			var licenses := Engine.get_license_info()
+			for key: String in licenses:
+				content += "\n" + key + "\n" + licenses[key] + "\n"
+			notices.text = content
+			panel.add_child(notices)
+			_button("Back", 210, _back)
+		"exit":
+			_label("Leave Tempest?", 30, 64, 17)
+			_button("Stay", 118, _back)
+			_button("Exit to desktop", 143, get_tree().quit)
+	for index in items.size():
+		items[index].focus_neighbor_top = items[index - 1].get_path()
+		items[index].focus_neighbor_bottom = items[(index + 1) % items.size()].get_path()
+	items[selected].grab_focus()
+	queue_redraw()
+
+
+func _apply(level: int, reduced: bool, selected: int) -> void:
+	if Settings.apply(level, reduced) != OK:
+		_label("Could not save settings", 31, 222, 10, GOLD)
+		return
+	_show_page("settings", selected)
+
+
+func _volume(step: int) -> void:
+	_apply(clampi(Settings.volume + step, 0, 100), Settings.reduced_motion, 0)
+
+
+func _back() -> void:
+	if page == "licenses":
+		_show_page("credits")
+	elif page == "home":
+		_show_page("exit")
+	else:
+		_show_page("home", ["slots", "settings", "credits", "exit"].find(page))
+
+
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_back()
+	elif page == "licenses" and (event.is_action_pressed("ui_up", true) or event.is_action_pressed("ui_down", true)):
+		get_viewport().set_input_as_handled()
+		licenses_view.scroll_vertical += 3 if event.is_action_pressed("ui_down", true) else -3
+	elif page == "settings" and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed and items[0].get_global_rect().has_point(event.position):
+			get_viewport().set_input_as_handled()
+			_volume(-10 if event.position.x < 111 else 10)
+	elif page == "settings" and items[0].has_focus():
+		if event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
+			get_viewport().set_input_as_handled()
+			_volume(-10 if event.is_action_pressed("ui_left") else 10)
+
+
+func _draw() -> void:
+	if page != "home":
+		return
+	for index in 7:
+		var glyph: Array = LETTERS["TENSURA"[index]]
+		for row in 7:
+			var ink := WHITE.lerp(TEAL, pow(row / 6.0, 2))
+			for column in 5:
+				if glyph[row] & (16 >> column):
+					var x := 31 + (index * 6 + column) * 5
+					var y := 45 + row * 5
+					draw_rect(Rect2i(x, y + 2, 5, 5), Color("286084"))
+					draw_rect(Rect2i(x, y, 5, 5), ink)

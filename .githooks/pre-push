@@ -1,0 +1,17 @@
+#!/bin/sh
+# Optional private, local CI. Check the exact outgoing commit without touching the working tree.
+set -eu
+root=$(git rev-parse --show-toplevel)
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+while read -r local_ref revision remote_ref previous; do
+    case "$local_ref" in refs/heads/*) ;; *) continue ;; esac
+    tree="$tmp/$revision"
+    if [ ! -d "$tree" ]; then
+        mkdir "$tree"
+        git archive --format=tar -o "$tmp/snapshot.tar" "$revision"
+        tar -xf "$tmp/snapshot.tar" -C "$tree"
+        ln -s "$root/.cache" "$tree/.cache"
+        python3 "$tree/tools/ci.py" </dev/null
+    fi
+done

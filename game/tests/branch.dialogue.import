@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dwkagfwotisb2"
+path="res://.godot/imported/branch.dialogue-840335bf3edb01634ce2fe91d4bdbac6.tres"
+
+[deps]
+
+source_file="res://tests/branch.dialogue"
+dest_files=["res://.godot/imported/branch.dialogue-840335bf3edb01634ce2fe91d4bdbac6.tres"]
+
+[params]
+
+defaults=true

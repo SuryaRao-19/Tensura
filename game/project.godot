@@ -1,0 +1,54 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Tempest Origins"
+config/description="TENSURA · A private unofficial fan project by Surya Rao, LucidForge Studios"
+config/version="0.1.0"
+run/main_scene="res://ui/title.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/bg_color=Color(0.023, 0.051, 0.105, 1)
+boot_splash/show_image=false
+
+[autoload]
+
+EventBus="*res://services/event_bus.gd"
+Registry="*res://services/registry.gd"
+GameState="*res://services/game_state.gd"
+Settings="*res://services/settings.gd"
+AudioService="*res://audio/audio_service.gd"
+SceneRouter="*res://services/scene_router.gd"
+SaveService="*res://services/save_service.gd"
+DialogueManager="*res://addons/dialogue_manager/dialogue_manager.gd"
+
+[display]
+
+window/size/viewport_width=480
+window/size/viewport_height=270
+window/size/window_width_override=960
+window/size/window_height_override=540
+window/stretch/mode="viewport"
+window/stretch/scale_mode="integer"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/dialogue_manager/plugin.cfg")
+
+[internationalization]
+
+locale/translations_pot_files=PackedStringArray("res://tests/branch.dialogue")
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=0
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+2d/snap/snap_2d_transforms_to_pixel=true
