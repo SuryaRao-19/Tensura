@@ -1,0 +1,14 @@
+# Risks and decisions
+High: art consistency (owner review each character), scope (vertical slice first), canon conflicts (episode/page log), copyright (private only, no ripped assets), dependency incompatibility (pin and isolate), AI regressions (small commits/tests), save corruption (backup/migration), performance (profile actual hardware). Proposed decisions: 480×270, Godot, early Season 1, 24 maps, 180 minutes, LucidForge Studios branding, original supplementary quests. All require owner review. Several months or longer is plausible; no guaranteed timeline. Multiplayer deferred.
+## Decision log template
+Date | decision | alternatives | reason | owner approval | affected files.
+
+## M00 proposals · 2026-12-20
+
+| Decision | Alternative | Reason | Owner approval | Affected files |
+|---|---|---|---|---|
+| Godot 4.7.2 standard, Compatibility, native actor FSM | 4.8 upgrade or full template | Verified installed editor, fewer native dependencies, own combat and save boundaries | Pending | docs/m00/candidates.lock.json, future game/project.godot |
+| Dialogue Manager 4.3.0 behind adapter, GUT 9.7.1 for tests only | Dialogic alpha or native branching | Successful combined import and fixture, no competing plugin | Pending | future game/addons, narrative, tests |
+| Separate introductory absorption and Sage guidance from expanded c2 loadout | Use seed unlocks literally | Preserve cave objectives and avoid assumed canon timing | Pending episode check and owner | data/skills.json, data/chapters.json |
+| Keep priorities, implement prerequisite tests, accessibility and telegraphs early | Schedule strictly by CSV priority | PRD acceptance and safe combat take precedence | Pending | data/feature_backlog.csv, prompts/M01–M13 |
+| Private, original art, review each stage before animation | Reuse mockups or external sprites | Mockups lack identifying details and release rights | Pending | data/asset_registry.csv, data/characters.json |

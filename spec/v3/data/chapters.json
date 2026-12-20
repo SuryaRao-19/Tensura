@@ -1,0 +1,74 @@
+[
+  {
+    "id": "prologue",
+    "title": "Second Life",
+    "minutes": 5,
+    "entry_map": "modern_world",
+    "climax": "Awakening",
+    "beats": "A brief original cinematic establishes loss and new possibility; no combat tutorial before reincarnation."
+  },
+  {
+    "id": "c1",
+    "title": "Storm Dragon Cave",
+    "minutes": 20,
+    "entry_map": "cave_entry",
+    "climax": "Veldora pact",
+    "beats": "Learn movement, herbs, water attack, absorption; meet Veldora; exit after pact. Optional serpent challenge."
+  },
+  {
+    "id": "c2",
+    "title": "Forest Allies",
+    "minutes": 20,
+    "entry_map": "goblin_village",
+    "climax": "Direwolf leader",
+    "beats": "Hear village fears, scout routes, defend barricades, resolve wolf encounter and naming; recruit Ranga."
+  },
+  {
+    "id": "c3",
+    "title": "Dwargon",
+    "minutes": 25,
+    "entry_map": "dwargon_gate",
+    "climax": "Craftsmen recruitment",
+    "beats": "Travel, gather materials, help craftsmen, resolve trial through dialogue; return with workshop unlock."
+  },
+  {
+    "id": "c4",
+    "title": "Flame and Mask",
+    "minutes": 25,
+    "entry_map": "forest_camp",
+    "climax": "Ifrit",
+    "beats": "Build trust with Shizu through camp conversations; protect allies, defeat Ifrit; quiet farewell and human form unlock."
+  },
+  {
+    "id": "c5",
+    "title": "Ogre Survivors",
+    "minutes": 20,
+    "entry_map": "ogre_ruins",
+    "climax": "Ogre confrontation",
+    "beats": "Investigate ruined home, resolve mistaken hostility, name survivors, learn about invasion."
+  },
+  {
+    "id": "c6",
+    "title": "Gathering Storm",
+    "minutes": 30,
+    "entry_map": "marsh_gate",
+    "climax": "Orc general",
+    "beats": "Treyni request, alliance negotiation, rescue lizardmen, manage battlefield objectives; prepare final fight."
+  },
+  {
+    "id": "c7",
+    "title": "Orc Disaster",
+    "minutes": 25,
+    "entry_map": "battlefield",
+    "climax": "Orc Disaster",
+    "beats": "Confront escalating threat; phase battle ends in absorption and a compassionate resolution."
+  },
+  {
+    "id": "epilogue",
+    "title": "Birth of Tempest",
+    "minutes": 10,
+    "entry_map": "council",
+    "climax": "Federation",
+    "beats": "Postwar reconciliation, council, celebration, credits and free roam."
+  }
+]

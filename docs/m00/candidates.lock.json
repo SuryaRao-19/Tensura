@@ -1,0 +1,168 @@
+[
+  {
+    "upstream": "https://github.com/AbsolutionAI/godot-rpg-template",
+    "tag": null,
+    "commit": "7c48359e481e24d201392ba97a07779f1dbc38de",
+    "license": "MIT",
+    "license_url": "https://github.com/AbsolutionAI/godot-rpg-template/blob/7c48359e481e24d201392ba97a07779f1dbc38de/LICENSE",
+    "approved": false,
+    "license_sha256": "1785713d33394015aaf907b68b10e3627d4ab63efb2f154c5b0ea0d2dfe60fd2",
+    "archive": "https://codeload.github.com/AbsolutionAI/godot-rpg-template/zip/7c48359e481e24d201392ba97a07779f1dbc38de",
+    "observed_sha256": "4ccb034e6a62204e3b7aab51c7f82bdc4db5fa192da2bf7361bdd021cfa421ee"
+  },
+  {
+    "upstream": "https://github.com/LibreSprite/LibreSprite",
+    "tag": "v1.3",
+    "commit": "cdb12a323ce5ec4fce3512bc6590a90228f15bb9",
+    "license": "GPL v2",
+    "license_url": "https://github.com/LibreSprite/LibreSprite/blob/cdb12a323ce5ec4fce3512bc6590a90228f15bb9/LICENSE.txt",
+    "approved": false,
+    "license_sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+  },
+  {
+    "upstream": "https://github.com/Orama-Interactive/Pixelorama",
+    "tag": "v1.2.4",
+    "commit": "f3cb9ab2065042ba6b31beee4204221ff9006d50",
+    "license": "MIT",
+    "license_url": "https://github.com/Orama-Interactive/Pixelorama/blob/f3cb9ab2065042ba6b31beee4204221ff9006d50/LICENSE",
+    "approved": false,
+    "license_sha256": "07ddf85025568856f9b92fb7193589dd055c749c563aa9b2d4e943eb53ef61f9"
+  },
+  {
+    "upstream": "https://github.com/bitwes/Gut",
+    "tag": "v9.7.1",
+    "commit": "aeb5d4f3f7f0a6c9b5e178876d6c99b791fda605",
+    "license": "MIT",
+    "license_url": "https://github.com/bitwes/Gut/blob/aeb5d4f3f7f0a6c9b5e178876d6c99b791fda605/addons/gut/LICENSE.md",
+    "approved": false,
+    "license_sha256": "872fea6e72319f72e4ec0aa10bd7ec535ed3124bf2718bd8e0140e9adafef917",
+    "archive": "https://codeload.github.com/bitwes/Gut/zip/aeb5d4f3f7f0a6c9b5e178876d6c99b791fda605",
+    "observed_sha256": "840382c1f3170ad9f039f4bbbcf94c922547792ea290227ec09c7b509e899d58"
+  },
+  {
+    "upstream": "https://github.com/derkork/godot-statecharts",
+    "tag": "v0.22.5",
+    "commit": "76d226a3efac66a72aea825382b320c94808f409",
+    "license": "MIT",
+    "license_url": "https://github.com/derkork/godot-statecharts/blob/76d226a3efac66a72aea825382b320c94808f409/LICENSE",
+    "approved": false,
+    "license_sha256": "ff750b7a35accad94d9548e5d040da6df9b328a6eaec2918d217022bcd8276d1",
+    "archive": "https://codeload.github.com/derkork/godot-statecharts/zip/76d226a3efac66a72aea825382b320c94808f409",
+    "observed_sha256": "494edd30519d18f365d53eb4fd6f63dc5828bc9dcb2107b2897621741d38d899"
+  },
+  {
+    "upstream": "https://github.com/dialogic-godot/dialogic",
+    "tag": "2.0-alpha-20",
+    "commit": "e301e1bb5e62e6de22c6b7748c4372d0570bb4a7",
+    "license": "MIT",
+    "license_url": "https://github.com/dialogic-godot/dialogic/blob/e301e1bb5e62e6de22c6b7748c4372d0570bb4a7/LICENSE",
+    "approved": false,
+    "license_sha256": "940c176e43e3bd316b8b981df37fb5e0dbe81500a822e68dfdfb94772801f188",
+    "archive": "https://codeload.github.com/dialogic-godot/dialogic/zip/e301e1bb5e62e6de22c6b7748c4372d0570bb4a7",
+    "observed_sha256": "092c21be730ae72412b5ef3d22dfe08002df17b5058c12289d5b9bf46488eb5a"
+  },
+  {
+    "upstream": "https://github.com/godotengine/godot",
+    "tag": "4.7.2-stable",
+    "commit": "ed1daf0bf001b61586d9930840f2f1394092c079",
+    "license": "MIT",
+    "license_url": "https://github.com/godotengine/godot/blob/ed1daf0bf001b61586d9930840f2f1394092c079/LICENSE.txt",
+    "approved": false,
+    "license_sha256": "b0435e3b3e4e55238f05f4b306f30524a1b2e20147810d436eaa554fa6855c80",
+    "artifacts": [
+      {
+        "url": "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz",
+        "digest": "sha256:f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011",
+        "verified": true
+      },
+      {
+        "url": "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip",
+        "digest": "sha256:cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4",
+        "verified": true
+      },
+      {
+        "url": "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip",
+        "digest": "sha256:731980f9608d61333e5baf54a2ef17210acc7a538446c0cb9969f002aca1e953",
+        "verified": true
+      },
+      {
+        "url": "https://github.com/godotengine/godot/releases/download/4.7.2-stable/SHA512-SUMS.txt",
+        "digest": "sha256:b8bdff6704f833e7a021df16ec08e1478edd5a285c1f894929b91a7f74a5c7c0",
+        "verified": true
+      }
+    ]
+  },
+  {
+    "upstream": "https://github.com/limbonaut/limboai",
+    "tag": "v1.8.1",
+    "commit": "e45e60e976dafab7f2c15cc341ae366e4cf3352b",
+    "license": "MIT",
+    "license_url": "https://github.com/limbonaut/limboai/blob/e45e60e976dafab7f2c15cc341ae366e4cf3352b/LICENSE.md",
+    "approved": false,
+    "license_sha256": "1b2d39c48e02b683abfafa1187de21e75796cd54cd18f6f60ddf369529ee8240",
+    "artifacts": [
+      {
+        "url": "https://github.com/limbonaut/limboai/releases/download/v1.8.1/limboai%2Bv1.8.1.gdextension-4.6.zip",
+        "digest": "sha256:0910411f8dbc0da8920f6c8bbbb6397c347cd9f2f193942468a702dfb11d5f0e",
+        "verified": true
+      }
+    ]
+  },
+  {
+    "upstream": "https://github.com/mapeditor/tiled",
+    "tag": "v1.12.2",
+    "commit": "1fd984638f9898af920103799bcd68b467287295",
+    "license": "GPL editor + mixed",
+    "license_url": "https://github.com/mapeditor/tiled/blob/1fd984638f9898af920103799bcd68b467287295/COPYING",
+    "approved": false,
+    "license_sha256": "e18e839116ec0da1d50bd71a942509b31a07d00bd25529e9f8340c43b83a636f"
+  },
+  {
+    "upstream": "https://github.com/nathanhoad/godot_dialogue_manager",
+    "tag": "v4.3.0",
+    "commit": "48d7f71bb4607bbba5a04ec5303ccc2713d8f9cf",
+    "license": "MIT",
+    "license_url": "https://github.com/nathanhoad/godot_dialogue_manager/blob/48d7f71bb4607bbba5a04ec5303ccc2713d8f9cf/LICENSE",
+    "approved": false,
+    "license_sha256": "21c98fa971b5dd23754a5974901df83c83aaebc351c4f4db60e5615f0571ed8b",
+    "archive": "https://codeload.github.com/nathanhoad/godot_dialogue_manager/zip/48d7f71bb4607bbba5a04ec5303ccc2713d8f9cf",
+    "observed_sha256": "0d57c151c52a6cc0f150391b126cb2936c5d7b3c87508799c7561f3e7795267e"
+  },
+  {
+    "upstream": "https://github.com/pixel-boy/NinjaAdventure",
+    "tag": null,
+    "commit": "6ac78232d5aedcc85ce5f27d060ea92366f7c24a",
+    "license": "unresolved",
+    "license_url": null,
+    "approved": false
+  },
+  {
+    "upstream": "https://github.com/theantihero/godot-2d-rpg",
+    "tag": null,
+    "commit": "072a7b9c944f0df6698b93999362d8e9f058cf48",
+    "license": "MIT",
+    "license_url": "https://github.com/theantihero/godot-2d-rpg/blob/072a7b9c944f0df6698b93999362d8e9f058cf48/LICENSE",
+    "approved": false,
+    "license_sha256": "6001a791fd25240f5b3a875926323a2f708e865c7b549bb6ae35c0390fdba216",
+    "archive": "https://codeload.github.com/theantihero/godot-2d-rpg/zip/072a7b9c944f0df6698b93999362d8e9f058cf48",
+    "observed_sha256": "8b1503b626d1a8e85ab84bb482c78429a109cf0430894c493c99029aa16bda96"
+  },
+  {
+    "upstream": "https://github.com/audacity/audacity",
+    "tag": "Audacity-4.0.2",
+    "commit": "7472497768314bcd4c641ef6dc91e366d92b2fcc",
+    "license": "GPL v3",
+    "license_url": "https://github.com/audacity/audacity/blob/7472497768314bcd4c641ef6dc91e366d92b2fcc/LICENSE.txt",
+    "approved": false,
+    "license_sha256": "1580ffb4a0c6bbb716324c645682964120eae418b9a1c51842cda140343cb139"
+  },
+  {
+    "upstream": "https://github.com/LMMS/lmms",
+    "tag": "v1.2.2",
+    "commit": "94363be152f526edba4e884264d891f1361cf54b",
+    "license": "GPL v2",
+    "license_url": "https://github.com/LMMS/lmms/blob/94363be152f526edba4e884264d891f1361cf54b/LICENSE.txt",
+    "approved": false,
+    "license_sha256": "ab15fd526bd8dd18a9e77ebc139656bf4d33e97fc7238cd11bf60e2b9b8666c6"
+  }
+]

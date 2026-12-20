@@ -1,0 +1,91 @@
+id,type,source,license,status,approval
+rimuru_slime_sprite_sheet,sprite_sheet,custom to create,fan adaptation; private only,missing,pending
+rimuru_slime_portrait,portrait,custom to create,fan adaptation; private only,missing,pending
+rimuru_slime_reference_sheet,reference_sheet,custom to create,fan adaptation; private only,missing,pending
+rimuru_human_sprite_sheet,sprite_sheet,custom to create,fan adaptation; private only,missing,pending
+rimuru_human_portrait,portrait,custom to create,fan adaptation; private only,missing,pending
+rimuru_human_reference_sheet,reference_sheet,custom to create,fan adaptation; private only,missing,pending
+veldora_sprite_sheet,sprite_sheet,custom to create,fan adaptation; private only,missing,pending
+veldora_portrait,portrait,custom to create,fan adaptation; private only,missing,pending
+veldora_reference_sheet,reference_sheet,custom to create,fan adaptation; private only,missing,pending
+shizu_sprite_sheet,sprite_sheet,custom to create,fan adaptation; private only,missing,pending
+shizu_portrait,portrait,custom to create,fan adaptation; private only,missing,pending
+shizu_reference_sheet,reference_sheet,custom to create,fan adaptation; private only,missing,pending
+ranga_sprite_sheet,sprite_sheet,custom to create,fan adaptation; private only,missing,pending
+ranga_portrait,portrait,custom to create,fan adaptation; private only,missing,pending
+ranga_reference_sheet,reference_sheet,custom to create,fan adaptation; private only,missing,pending
+gobta_sprite_sheet,sprite_sheet,custom to create,fan adaptation; private only,missing,pending
+gobta_portrait,portrait,custom to create,fan adaptation; private only,missing,pending
+gobta_reference_sheet,reference_sheet,custom to create,fan adaptation; private only,missing,pending
+rigurd_sprite_sheet,sprite_sheet,custom to create,fan adaptation; private only,missing,pending
+rigurd_portrait,portrait,custom to create,fan adaptation; private only,missing,pending
+rigurd_reference_sheet,reference_sheet,custom to create,fan adaptation; private only,missing,pending
+benimaru_sprite_sheet,sprite_sheet,custom to create,fan adaptation; private only,missing,pending
+benimaru_portrait,portrait,custom to create,fan adaptation; private only,missing,pending
+benimaru_reference_sheet,reference_sheet,custom to create,fan adaptation; private only,missing,pending
+shuna_sprite_sheet,sprite_sheet,custom to create,fan adaptation; private only,missing,pending
+shuna_portrait,portrait,custom to create,fan adaptation; private only,missing,pending
+shuna_reference_sheet,reference_sheet,custom to create,fan adaptation; private only,missing,pending
+shion_sprite_sheet,sprite_sheet,custom to create,fan adaptation; private only,missing,pending
+shion_portrait,portrait,custom to create,fan adaptation; private only,missing,pending
+shion_reference_sheet,reference_sheet,custom to create,fan adaptation; private only,missing,pending
+souei_sprite_sheet,sprite_sheet,custom to create,fan adaptation; private only,missing,pending
+souei_portrait,portrait,custom to create,fan adaptation; private only,missing,pending
+souei_reference_sheet,reference_sheet,custom to create,fan adaptation; private only,missing,pending
+hakurou_sprite_sheet,sprite_sheet,custom to create,fan adaptation; private only,missing,pending
+hakurou_portrait,portrait,custom to create,fan adaptation; private only,missing,pending
+hakurou_reference_sheet,reference_sheet,custom to create,fan adaptation; private only,missing,pending
+kurobe_sprite_sheet,sprite_sheet,custom to create,fan adaptation; private only,missing,pending
+kurobe_portrait,portrait,custom to create,fan adaptation; private only,missing,pending
+kurobe_reference_sheet,reference_sheet,custom to create,fan adaptation; private only,missing,pending
+kaijin_sprite_sheet,sprite_sheet,custom to create,fan adaptation; private only,missing,pending
+kaijin_portrait,portrait,custom to create,fan adaptation; private only,missing,pending
+kaijin_reference_sheet,reference_sheet,custom to create,fan adaptation; private only,missing,pending
+gazel_sprite_sheet,sprite_sheet,custom to create,fan adaptation; private only,missing,pending
+gazel_portrait,portrait,custom to create,fan adaptation; private only,missing,pending
+gazel_reference_sheet,reference_sheet,custom to create,fan adaptation; private only,missing,pending
+gabiru_sprite_sheet,sprite_sheet,custom to create,fan adaptation; private only,missing,pending
+gabiru_portrait,portrait,custom to create,fan adaptation; private only,missing,pending
+gabiru_reference_sheet,reference_sheet,custom to create,fan adaptation; private only,missing,pending
+treyni_sprite_sheet,sprite_sheet,custom to create,fan adaptation; private only,missing,pending
+treyni_portrait,portrait,custom to create,fan adaptation; private only,missing,pending
+treyni_reference_sheet,reference_sheet,custom to create,fan adaptation; private only,missing,pending
+gelmud_sprite_sheet,sprite_sheet,custom to create,fan adaptation; private only,missing,pending
+gelmud_portrait,portrait,custom to create,fan adaptation; private only,missing,pending
+gelmud_reference_sheet,reference_sheet,custom to create,fan adaptation; private only,missing,pending
+geld_orc_sprite_sheet,sprite_sheet,custom to create,fan adaptation; private only,missing,pending
+geld_orc_portrait,portrait,custom to create,fan adaptation; private only,missing,pending
+geld_orc_reference_sheet,reference_sheet,custom to create,fan adaptation; private only,missing,pending
+geld_successor_sprite_sheet,sprite_sheet,custom to create,fan adaptation; private only,missing,pending
+geld_successor_portrait,portrait,custom to create,fan adaptation; private only,missing,pending
+geld_successor_reference_sheet,reference_sheet,custom to create,fan adaptation; private only,missing,pending
+ifrit_sprite_sheet,sprite_sheet,custom to create,fan adaptation; private only,missing,pending
+ifrit_portrait,portrait,custom to create,fan adaptation; private only,missing,pending
+ifrit_reference_sheet,reference_sheet,custom to create,fan adaptation; private only,missing,pending
+modern_world,map,custom / CC0 candidate,verify,missing,pending
+cave_entry,map,custom / CC0 candidate,verify,missing,pending
+cave_pool,map,custom / CC0 candidate,verify,missing,pending
+cave_depths,map,custom / CC0 candidate,verify,missing,pending
+veldora_chamber,map,custom / CC0 candidate,verify,missing,pending
+jura_path,map,custom / CC0 candidate,verify,missing,pending
+goblin_village,map,custom / CC0 candidate,verify,missing,pending
+wolf_glade,map,custom / CC0 candidate,verify,missing,pending
+trade_road,map,custom / CC0 candidate,verify,missing,pending
+dwargon_gate,map,custom / CC0 candidate,verify,missing,pending
+dwargon_market,map,custom / CC0 candidate,verify,missing,pending
+smithy,map,custom / CC0 candidate,verify,missing,pending
+forest_camp,map,custom / CC0 candidate,verify,missing,pending
+ifrit_arena,map,custom / CC0 candidate,verify,missing,pending
+ogre_ruins,map,custom / CC0 candidate,verify,missing,pending
+training_ground,map,custom / CC0 candidate,verify,missing,pending
+marsh_gate,map,custom / CC0 candidate,verify,missing,pending
+lizard_camp,map,custom / CC0 candidate,verify,missing,pending
+marsh_crossing,map,custom / CC0 candidate,verify,missing,pending
+battlefield,map,custom / CC0 candidate,verify,missing,pending
+orc_arena,map,custom / CC0 candidate,verify,missing,pending
+council,map,custom / CC0 candidate,verify,missing,pending
+secret_grove,map,custom / CC0 candidate,verify,missing,pending
+developer_room,map,custom / CC0 candidate,verify,missing,pending
+concept_character_concepts,concept,references/character_concepts.png,supplied brief only / rights unverified,reference only,pending
+concept_world_map,concept,references/world_map.png,supplied brief only / rights unverified,reference only,pending
+concept_hud_mockup,concept,references/hud_mockup.png,supplied brief only / rights unverified,reference only,pending

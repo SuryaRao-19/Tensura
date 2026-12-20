@@ -1,0 +1,559 @@
+{
+  "tile_size": 16,
+  "maps": [
+    {
+      "id": "modern_world",
+      "chapter": "prologue",
+      "width_tiles": 24,
+      "height_tiles": 16,
+      "scene": "res://world/maps/modern_world.tscn",
+      "spawn": "entry",
+      "layers": [
+        "ground",
+        "decoration",
+        "collision",
+        "above",
+        "lighting",
+        "triggers"
+      ]
+    },
+    {
+      "id": "cave_entry",
+      "chapter": "c1",
+      "width_tiles": 48,
+      "height_tiles": 32,
+      "scene": "res://world/maps/cave_entry.tscn",
+      "spawn": "entry",
+      "layers": [
+        "ground",
+        "decoration",
+        "collision",
+        "above",
+        "lighting",
+        "triggers"
+      ]
+    },
+    {
+      "id": "cave_pool",
+      "chapter": "c1",
+      "width_tiles": 48,
+      "height_tiles": 32,
+      "scene": "res://world/maps/cave_pool.tscn",
+      "spawn": "entry",
+      "layers": [
+        "ground",
+        "decoration",
+        "collision",
+        "above",
+        "lighting",
+        "triggers"
+      ]
+    },
+    {
+      "id": "cave_depths",
+      "chapter": "c1",
+      "width_tiles": 64,
+      "height_tiles": 40,
+      "scene": "res://world/maps/cave_depths.tscn",
+      "spawn": "entry",
+      "layers": [
+        "ground",
+        "decoration",
+        "collision",
+        "above",
+        "lighting",
+        "triggers"
+      ]
+    },
+    {
+      "id": "veldora_chamber",
+      "chapter": "c1",
+      "width_tiles": 40,
+      "height_tiles": 32,
+      "scene": "res://world/maps/veldora_chamber.tscn",
+      "spawn": "entry",
+      "layers": [
+        "ground",
+        "decoration",
+        "collision",
+        "above",
+        "lighting",
+        "triggers"
+      ]
+    },
+    {
+      "id": "jura_path",
+      "chapter": "c2",
+      "width_tiles": 64,
+      "height_tiles": 48,
+      "scene": "res://world/maps/jura_path.tscn",
+      "spawn": "entry",
+      "layers": [
+        "ground",
+        "decoration",
+        "collision",
+        "above",
+        "lighting",
+        "triggers"
+      ]
+    },
+    {
+      "id": "goblin_village",
+      "chapter": "c2",
+      "width_tiles": 64,
+      "height_tiles": 48,
+      "scene": "res://world/maps/goblin_village.tscn",
+      "spawn": "entry",
+      "layers": [
+        "ground",
+        "decoration",
+        "collision",
+        "above",
+        "lighting",
+        "triggers"
+      ]
+    },
+    {
+      "id": "wolf_glade",
+      "chapter": "c2",
+      "width_tiles": 48,
+      "height_tiles": 40,
+      "scene": "res://world/maps/wolf_glade.tscn",
+      "spawn": "entry",
+      "layers": [
+        "ground",
+        "decoration",
+        "collision",
+        "above",
+        "lighting",
+        "triggers"
+      ]
+    },
+    {
+      "id": "trade_road",
+      "chapter": "c3",
+      "width_tiles": 64,
+      "height_tiles": 40,
+      "scene": "res://world/maps/trade_road.tscn",
+      "spawn": "entry",
+      "layers": [
+        "ground",
+        "decoration",
+        "collision",
+        "above",
+        "lighting",
+        "triggers"
+      ]
+    },
+    {
+      "id": "dwargon_gate",
+      "chapter": "c3",
+      "width_tiles": 48,
+      "height_tiles": 32,
+      "scene": "res://world/maps/dwargon_gate.tscn",
+      "spawn": "entry",
+      "layers": [
+        "ground",
+        "decoration",
+        "collision",
+        "above",
+        "lighting",
+        "triggers"
+      ]
+    },
+    {
+      "id": "dwargon_market",
+      "chapter": "c3",
+      "width_tiles": 64,
+      "height_tiles": 48,
+      "scene": "res://world/maps/dwargon_market.tscn",
+      "spawn": "entry",
+      "layers": [
+        "ground",
+        "decoration",
+        "collision",
+        "above",
+        "lighting",
+        "triggers"
+      ]
+    },
+    {
+      "id": "smithy",
+      "chapter": "c3",
+      "width_tiles": 24,
+      "height_tiles": 20,
+      "scene": "res://world/maps/smithy.tscn",
+      "spawn": "entry",
+      "layers": [
+        "ground",
+        "decoration",
+        "collision",
+        "above",
+        "lighting",
+        "triggers"
+      ]
+    },
+    {
+      "id": "forest_camp",
+      "chapter": "c4",
+      "width_tiles": 48,
+      "height_tiles": 32,
+      "scene": "res://world/maps/forest_camp.tscn",
+      "spawn": "entry",
+      "layers": [
+        "ground",
+        "decoration",
+        "collision",
+        "above",
+        "lighting",
+        "triggers"
+      ]
+    },
+    {
+      "id": "ifrit_arena",
+      "chapter": "c4",
+      "width_tiles": 40,
+      "height_tiles": 32,
+      "scene": "res://world/maps/ifrit_arena.tscn",
+      "spawn": "entry",
+      "layers": [
+        "ground",
+        "decoration",
+        "collision",
+        "above",
+        "lighting",
+        "triggers"
+      ]
+    },
+    {
+      "id": "ogre_ruins",
+      "chapter": "c5",
+      "width_tiles": 64,
+      "height_tiles": 48,
+      "scene": "res://world/maps/ogre_ruins.tscn",
+      "spawn": "entry",
+      "layers": [
+        "ground",
+        "decoration",
+        "collision",
+        "above",
+        "lighting",
+        "triggers"
+      ]
+    },
+    {
+      "id": "training_ground",
+      "chapter": "c5",
+      "width_tiles": 32,
+      "height_tiles": 24,
+      "scene": "res://world/maps/training_ground.tscn",
+      "spawn": "entry",
+      "layers": [
+        "ground",
+        "decoration",
+        "collision",
+        "above",
+        "lighting",
+        "triggers"
+      ]
+    },
+    {
+      "id": "marsh_gate",
+      "chapter": "c6",
+      "width_tiles": 64,
+      "height_tiles": 48,
+      "scene": "res://world/maps/marsh_gate.tscn",
+      "spawn": "entry",
+      "layers": [
+        "ground",
+        "decoration",
+        "collision",
+        "above",
+        "lighting",
+        "triggers"
+      ]
+    },
+    {
+      "id": "lizard_camp",
+      "chapter": "c6",
+      "width_tiles": 48,
+      "height_tiles": 32,
+      "scene": "res://world/maps/lizard_camp.tscn",
+      "spawn": "entry",
+      "layers": [
+        "ground",
+        "decoration",
+        "collision",
+        "above",
+        "lighting",
+        "triggers"
+      ]
+    },
+    {
+      "id": "marsh_crossing",
+      "chapter": "c6",
+      "width_tiles": 64,
+      "height_tiles": 48,
+      "scene": "res://world/maps/marsh_crossing.tscn",
+      "spawn": "entry",
+      "layers": [
+        "ground",
+        "decoration",
+        "collision",
+        "above",
+        "lighting",
+        "triggers"
+      ]
+    },
+    {
+      "id": "battlefield",
+      "chapter": "c7",
+      "width_tiles": 80,
+      "height_tiles": 56,
+      "scene": "res://world/maps/battlefield.tscn",
+      "spawn": "entry",
+      "layers": [
+        "ground",
+        "decoration",
+        "collision",
+        "above",
+        "lighting",
+        "triggers"
+      ]
+    },
+    {
+      "id": "orc_arena",
+      "chapter": "c7",
+      "width_tiles": 48,
+      "height_tiles": 40,
+      "scene": "res://world/maps/orc_arena.tscn",
+      "spawn": "entry",
+      "layers": [
+        "ground",
+        "decoration",
+        "collision",
+        "above",
+        "lighting",
+        "triggers"
+      ]
+    },
+    {
+      "id": "council",
+      "chapter": "epilogue",
+      "width_tiles": 32,
+      "height_tiles": 24,
+      "scene": "res://world/maps/council.tscn",
+      "spawn": "entry",
+      "layers": [
+        "ground",
+        "decoration",
+        "collision",
+        "above",
+        "lighting",
+        "triggers"
+      ]
+    },
+    {
+      "id": "secret_grove",
+      "chapter": "c5",
+      "width_tiles": 40,
+      "height_tiles": 32,
+      "scene": "res://world/maps/secret_grove.tscn",
+      "spawn": "entry",
+      "layers": [
+        "ground",
+        "decoration",
+        "collision",
+        "above",
+        "lighting",
+        "triggers"
+      ]
+    },
+    {
+      "id": "developer_room",
+      "chapter": "epilogue",
+      "width_tiles": 24,
+      "height_tiles": 20,
+      "scene": "res://world/maps/developer_room.tscn",
+      "spawn": "entry",
+      "layers": [
+        "ground",
+        "decoration",
+        "collision",
+        "above",
+        "lighting",
+        "triggers"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "a": "modern_world",
+      "b": "cave_entry",
+      "bidirectional": false,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    },
+    {
+      "a": "cave_entry",
+      "b": "cave_pool",
+      "bidirectional": true,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    },
+    {
+      "a": "cave_pool",
+      "b": "cave_depths",
+      "bidirectional": true,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    },
+    {
+      "a": "cave_depths",
+      "b": "veldora_chamber",
+      "bidirectional": true,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    },
+    {
+      "a": "veldora_chamber",
+      "b": "jura_path",
+      "bidirectional": true,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    },
+    {
+      "a": "jura_path",
+      "b": "goblin_village",
+      "bidirectional": true,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    },
+    {
+      "a": "goblin_village",
+      "b": "wolf_glade",
+      "bidirectional": true,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    },
+    {
+      "a": "wolf_glade",
+      "b": "trade_road",
+      "bidirectional": true,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    },
+    {
+      "a": "trade_road",
+      "b": "dwargon_gate",
+      "bidirectional": true,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    },
+    {
+      "a": "dwargon_gate",
+      "b": "dwargon_market",
+      "bidirectional": true,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    },
+    {
+      "a": "dwargon_market",
+      "b": "smithy",
+      "bidirectional": true,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    },
+    {
+      "a": "smithy",
+      "b": "forest_camp",
+      "bidirectional": true,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    },
+    {
+      "a": "forest_camp",
+      "b": "ifrit_arena",
+      "bidirectional": true,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    },
+    {
+      "a": "ifrit_arena",
+      "b": "ogre_ruins",
+      "bidirectional": true,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    },
+    {
+      "a": "ogre_ruins",
+      "b": "training_ground",
+      "bidirectional": true,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    },
+    {
+      "a": "training_ground",
+      "b": "marsh_gate",
+      "bidirectional": true,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    },
+    {
+      "a": "marsh_gate",
+      "b": "lizard_camp",
+      "bidirectional": true,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    },
+    {
+      "a": "lizard_camp",
+      "b": "marsh_crossing",
+      "bidirectional": true,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    },
+    {
+      "a": "marsh_crossing",
+      "b": "battlefield",
+      "bidirectional": true,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    },
+    {
+      "a": "battlefield",
+      "b": "orc_arena",
+      "bidirectional": true,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    },
+    {
+      "a": "orc_arena",
+      "b": "council",
+      "bidirectional": true,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    },
+    {
+      "a": "goblin_village",
+      "b": "training_ground",
+      "bidirectional": true,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    },
+    {
+      "a": "goblin_village",
+      "b": "council",
+      "bidirectional": true,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    },
+    {
+      "a": "jura_path",
+      "b": "secret_grove",
+      "bidirectional": true,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    },
+    {
+      "a": "council",
+      "b": "developer_room",
+      "bidirectional": true,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    },
+    {
+      "a": "goblin_village",
+      "b": "trade_road",
+      "bidirectional": true,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    },
+    {
+      "a": "goblin_village",
+      "b": "forest_camp",
+      "bidirectional": true,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    },
+    {
+      "a": "goblin_village",
+      "b": "marsh_gate",
+      "bidirectional": true,
+      "gate": "destination chapter unlocked; return route always open after unlock"
+    }
+  ]
+}

@@ -1,0 +1,305 @@
+id,category,feature,priority,status,acceptance
+01-01,Combat,directional attacks,P0,planned,directional attacks works in game; relevant automated or manual test recorded; no placeholder UI
+01-02,Combat,light combo,P0,planned,light combo works in game; relevant automated or manual test recorded; no placeholder UI
+01-03,Combat,heavy attack,P0,planned,heavy attack works in game; relevant automated or manual test recorded; no placeholder UI
+01-04,Combat,charge,P0,planned,charge works in game; relevant automated or manual test recorded; no placeholder UI
+01-05,Combat,dodge,P0,planned,dodge works in game; relevant automated or manual test recorded; no placeholder UI
+01-06,Combat,perfect dodge,P1,planned,perfect dodge works in game; relevant automated or manual test recorded; no placeholder UI
+01-07,Combat,block,P1,planned,block works in game; relevant automated or manual test recorded; no placeholder UI
+01-08,Combat,parry,P1,planned,parry works in game; relevant automated or manual test recorded; no placeholder UI
+01-09,Combat,counter,P1,planned,counter works in game; relevant automated or manual test recorded; no placeholder UI
+01-10,Combat,stagger,P1,planned,stagger works in game; relevant automated or manual test recorded; no placeholder UI
+01-11,Combat,guard break,P1,planned,guard break works in game; relevant automated or manual test recorded; no placeholder UI
+01-12,Combat,crit,P1,planned,crit works in game; relevant automated or manual test recorded; no placeholder UI
+01-13,Combat,elements,P1,planned,elements works in game; relevant automated or manual test recorded; no placeholder UI
+01-14,Combat,weakness,P1,planned,weakness works in game; relevant automated or manual test recorded; no placeholder UI
+01-15,Combat,status,P1,planned,status works in game; relevant automated or manual test recorded; no placeholder UI
+01-16,Combat,knockback,P2,planned,knockback works in game; relevant automated or manual test recorded; no placeholder UI
+01-17,Combat,hitstop,P2,planned,hitstop works in game; relevant automated or manual test recorded; no placeholder UI
+01-18,Combat,shake,P2,planned,shake works in game; relevant automated or manual test recorded; no placeholder UI
+01-19,Combat,damage numbers,P2,planned,damage numbers works in game; relevant automated or manual test recorded; no placeholder UI
+01-20,Combat,telegraphs,P2,planned,telegraphs works in game; relevant automated or manual test recorded; no placeholder UI
+01-21,Combat,destructibles,P2,planned,destructibles works in game; relevant automated or manual test recorded; no placeholder UI
+01-22,Combat,environment damage,P2,planned,environment damage works in game; relevant automated or manual test recorded; no placeholder UI
+01-23,Combat,skill combos,P2,planned,skill combos works in game; relevant automated or manual test recorded; no placeholder UI
+01-24,Combat,companion combos,P2,planned,companion combos works in game; relevant automated or manual test recorded; no placeholder UI
+01-25,Combat,ultimate framework,P2,planned,ultimate framework works in game; relevant automated or manual test recorded; no placeholder UI
+01-26,Combat,boss phases,P2,planned,boss phases works in game; relevant automated or manual test recorded; no placeholder UI
+01-27,Combat,difficulty,P2,planned,difficulty works in game; relevant automated or manual test recorded; no placeholder UI
+01-28,Combat,lock-on,P2,planned,lock-on works in game; relevant automated or manual test recorded; no placeholder UI
+01-29,Combat,training,P2,planned,training works in game; relevant automated or manual test recorded; no placeholder UI
+02-01,Skills,Predator,P0,planned,Predator works in game; relevant automated or manual test recorded; no placeholder UI
+02-02,Skills,Great Sage,P0,planned,Great Sage works in game; relevant automated or manual test recorded; no placeholder UI
+02-03,Skills,absorption,P0,planned,absorption works in game; relevant automated or manual test recorded; no placeholder UI
+02-04,Skills,skill tree,P0,planned,skill tree works in game; relevant automated or manual test recorded; no placeholder UI
+02-05,Skills,synthesis,P0,planned,synthesis works in game; relevant automated or manual test recorded; no placeholder UI
+02-06,Skills,evolution,P1,planned,evolution works in game; relevant automated or manual test recorded; no placeholder UI
+02-07,Skills,mastery,P1,planned,mastery works in game; relevant automated or manual test recorded; no placeholder UI
+02-08,Skills,passives,P1,planned,passives works in game; relevant automated or manual test recorded; no placeholder UI
+02-09,Skills,actives,P1,planned,actives works in game; relevant automated or manual test recorded; no placeholder UI
+02-10,Skills,unique skills,P1,planned,unique skills works in game; relevant automated or manual test recorded; no placeholder UI
+02-11,Skills,ultimate framework,P1,planned,ultimate framework works in game; relevant automated or manual test recorded; no placeholder UI
+02-12,Skills,elemental magic,P1,planned,elemental magic works in game; relevant automated or manual test recorded; no placeholder UI
+02-13,Skills,resistance,P1,planned,resistance works in game; relevant automated or manual test recorded; no placeholder UI
+02-14,Skills,mimicry,P1,planned,mimicry works in game; relevant automated or manual test recorded; no placeholder UI
+02-15,Skills,forms,P1,planned,forms works in game; relevant automated or manual test recorded; no placeholder UI
+02-16,Skills,loadouts,P2,planned,loadouts works in game; relevant automated or manual test recorded; no placeholder UI
+02-17,Skills,presets,P2,planned,presets works in game; relevant automated or manual test recorded; no placeholder UI
+02-18,Skills,cooldowns,P2,planned,cooldowns works in game; relevant automated or manual test recorded; no placeholder UI
+02-19,Skills,mana,P2,planned,mana works in game; relevant automated or manual test recorded; no placeholder UI
+02-20,Skills,experimentation,P2,planned,experimentation works in game; relevant automated or manual test recorded; no placeholder UI
+02-21,Skills,hidden skills,P2,planned,hidden skills works in game; relevant automated or manual test recorded; no placeholder UI
+02-22,Skills,rare discoveries,P2,planned,rare discoveries works in game; relevant automated or manual test recorded; no placeholder UI
+02-23,Skills,milestones,P2,planned,milestones works in game; relevant automated or manual test recorded; no placeholder UI
+02-24,Skills,encyclopedia,P2,planned,encyclopedia works in game; relevant automated or manual test recorded; no placeholder UI
+02-25,Skills,respec,P2,planned,respec works in game; relevant automated or manual test recorded; no placeholder UI
+03-01,World,regions,P0,planned,regions works in game; relevant automated or manual test recorded; no placeholder UI
+03-02,World,semi-open maps,P0,planned,semi-open maps works in game; relevant automated or manual test recorded; no placeholder UI
+03-03,World,secret passages,P0,planned,secret passages works in game; relevant automated or manual test recorded; no placeholder UI
+03-04,World,caves,P0,planned,caves works in game; relevant automated or manual test recorded; no placeholder UI
+03-05,World,dungeons,P0,planned,dungeons works in game; relevant automated or manual test recorded; no placeholder UI
+03-06,World,chests,P1,planned,chests works in game; relevant automated or manual test recorded; no placeholder UI
+03-07,World,fast travel,P1,planned,fast travel works in game; relevant automated or manual test recorded; no placeholder UI
+03-08,World,map,P1,planned,map works in game; relevant automated or manual test recorded; no placeholder UI
+03-09,World,minimap,P1,planned,minimap works in game; relevant automated or manual test recorded; no placeholder UI
+03-10,World,weather,P1,planned,weather works in game; relevant automated or manual test recorded; no placeholder UI
+03-11,World,day night,P1,planned,day night works in game; relevant automated or manual test recorded; no placeholder UI
+03-12,World,puzzles,P1,planned,puzzles works in game; relevant automated or manual test recorded; no placeholder UI
+03-13,World,form traversal,P1,planned,form traversal works in game; relevant automated or manual test recorded; no placeholder UI
+03-14,World,gathering,P1,planned,gathering works in game; relevant automated or manual test recorded; no placeholder UI
+03-15,World,rare monsters,P1,planned,rare monsters works in game; relevant automated or manual test recorded; no placeholder UI
+03-16,World,regional populations,P2,planned,regional populations works in game; relevant automated or manual test recorded; no placeholder UI
+03-17,World,landmarks,P2,planned,landmarks works in game; relevant automated or manual test recorded; no placeholder UI
+03-18,World,environment lore,P2,planned,environment lore works in game; relevant automated or manual test recorded; no placeholder UI
+03-19,World,NPC schedules,P2,planned,NPC schedules works in game; relevant automated or manual test recorded; no placeholder UI
+03-20,World,chapter changes,P2,planned,chapter changes works in game; relevant automated or manual test recorded; no placeholder UI
+03-21,World,mount,P2,planned,mount works in game; relevant automated or manual test recorded; no placeholder UI
+03-22,World,fishing,P2,planned,fishing works in game; relevant automated or manual test recorded; no placeholder UI
+03-23,World,hidden merchants,P2,planned,hidden merchants works in game; relevant automated or manual test recorded; no placeholder UI
+03-24,World,collectibles,P2,planned,collectibles works in game; relevant automated or manual test recorded; no placeholder UI
+03-25,World,free roam,P2,planned,free roam works in game; relevant automated or manual test recorded; no placeholder UI
+04-01,Narrative,canon campaign,P0,planned,canon campaign works in game; relevant automated or manual test recorded; no placeholder UI
+04-02,Narrative,side quests,P0,planned,side quests works in game; relevant automated or manual test recorded; no placeholder UI
+04-03,Narrative,cutscenes,P0,planned,cutscenes works in game; relevant automated or manual test recorded; no placeholder UI
+04-04,Narrative,emotional scenes,P0,planned,emotional scenes works in game; relevant automated or manual test recorded; no placeholder UI
+04-05,Narrative,dialogue,P0,planned,dialogue works in game; relevant automated or manual test recorded; no placeholder UI
+04-06,Narrative,choices,P1,planned,choices works in game; relevant automated or manual test recorded; no placeholder UI
+04-07,Narrative,optional talks,P1,planned,optional talks works in game; relevant automated or manual test recorded; no placeholder UI
+04-08,Narrative,relationships,P1,planned,relationships works in game; relevant automated or manual test recorded; no placeholder UI
+04-09,Narrative,backstories,P1,planned,backstories works in game; relevant automated or manual test recorded; no placeholder UI
+04-10,Narrative,flashbacks,P1,planned,flashbacks works in game; relevant automated or manual test recorded; no placeholder UI
+04-11,Narrative,recaps,P1,planned,recaps works in game; relevant automated or manual test recorded; no placeholder UI
+04-12,Narrative,journal,P1,planned,journal works in game; relevant automated or manual test recorded; no placeholder UI
+04-13,Narrative,lore,P1,planned,lore works in game; relevant automated or manual test recorded; no placeholder UI
+04-14,Narrative,consequences,P1,planned,consequences works in game; relevant automated or manual test recorded; no placeholder UI
+04-15,Narrative,optional scenes,P1,planned,optional scenes works in game; relevant automated or manual test recorded; no placeholder UI
+04-16,Narrative,context dialogue,P2,planned,context dialogue works in game; relevant automated or manual test recorded; no placeholder UI
+04-17,Narrative,form reactions,P2,planned,form reactions works in game; relevant automated or manual test recorded; no placeholder UI
+04-18,Narrative,chapter endings,P2,planned,chapter endings works in game; relevant automated or manual test recorded; no placeholder UI
+04-19,Narrative,postcredits,P2,planned,postcredits works in game; relevant automated or manual test recorded; no placeholder UI
+04-20,Narrative,expansion hooks,P2,planned,expansion hooks works in game; relevant automated or manual test recorded; no placeholder UI
+05-01,Customization,slime,P0,planned,slime works in game; relevant automated or manual test recorded; no placeholder UI
+05-02,Customization,human,P0,planned,human works in game; relevant automated or manual test recorded; no placeholder UI
+05-03,Customization,wolf,P0,planned,wolf works in game; relevant automated or manual test recorded; no placeholder UI
+05-04,Customization,extra forms,P0,planned,extra forms works in game; relevant automated or manual test recorded; no placeholder UI
+05-05,Customization,outfits,P0,planned,outfits works in game; relevant automated or manual test recorded; no placeholder UI
+05-06,Customization,mask,P1,planned,mask works in game; relevant automated or manual test recorded; no placeholder UI
+05-07,Customization,cloaks,P1,planned,cloaks works in game; relevant automated or manual test recorded; no placeholder UI
+05-08,Customization,accessories,P1,planned,accessories works in game; relevant automated or manual test recorded; no placeholder UI
+05-09,Customization,weapon skins,P1,planned,weapon skins works in game; relevant automated or manual test recorded; no placeholder UI
+05-10,Customization,auras,P1,planned,auras works in game; relevant automated or manual test recorded; no placeholder UI
+05-11,Customization,loadouts,P1,planned,loadouts works in game; relevant automated or manual test recorded; no placeholder UI
+05-12,Customization,presets,P1,planned,presets works in game; relevant automated or manual test recorded; no placeholder UI
+05-13,Customization,stats,P1,planned,stats works in game; relevant automated or manual test recorded; no placeholder UI
+05-14,Customization,builds,P1,planned,builds works in game; relevant automated or manual test recorded; no placeholder UI
+05-15,Customization,dyes,P1,planned,dyes works in game; relevant automated or manual test recorded; no placeholder UI
+05-16,Customization,profile,P2,planned,profile works in game; relevant automated or manual test recorded; no placeholder UI
+05-17,Customization,titles,P2,planned,titles works in game; relevant automated or manual test recorded; no placeholder UI
+05-18,Customization,unlock outfits,P2,planned,unlock outfits works in game; relevant automated or manual test recorded; no placeholder UI
+05-19,Customization,form effects,P2,planned,form effects works in game; relevant automated or manual test recorded; no placeholder UI
+05-20,Customization,achievement cosmetics,P2,planned,achievement cosmetics works in game; relevant automated or manual test recorded; no placeholder UI
+06-01,Companions,recruit,P0,planned,recruit works in game; relevant automated or manual test recorded; no placeholder UI
+06-02,Companions,select,P0,planned,select works in game; relevant automated or manual test recorded; no placeholder UI
+06-03,Companions,AI,P0,planned,AI works in game; relevant automated or manual test recorded; no placeholder UI
+06-04,Companions,combat,P0,planned,combat works in game; relevant automated or manual test recorded; no placeholder UI
+06-05,Companions,commands,P0,planned,commands works in game; relevant automated or manual test recorded; no placeholder UI
+06-06,Companions,abilities,P1,planned,abilities works in game; relevant automated or manual test recorded; no placeholder UI
+06-07,Companions,combos,P1,planned,combos works in game; relevant automated or manual test recorded; no placeholder UI
+06-08,Companions,progression,P1,planned,progression works in game; relevant automated or manual test recorded; no placeholder UI
+06-09,Companions,equipment,P1,planned,equipment works in game; relevant automated or manual test recorded; no placeholder UI
+06-10,Companions,relationships,P1,planned,relationships works in game; relevant automated or manual test recorded; no placeholder UI
+06-11,Companions,quests,P1,planned,quests works in game; relevant automated or manual test recorded; no placeholder UI
+06-12,Companions,talks,P1,planned,talks works in game; relevant automated or manual test recorded; no placeholder UI
+06-13,Companions,mount,P1,planned,mount works in game; relevant automated or manual test recorded; no placeholder UI
+06-14,Companions,rescue,P1,planned,rescue works in game; relevant automated or manual test recorded; no placeholder UI
+06-15,Companions,presets,P1,planned,presets works in game; relevant automated or manual test recorded; no placeholder UI
+07-01,Settlement,progression,P0,planned,progression works in game; relevant automated or manual test recorded; no placeholder UI
+07-02,Settlement,buildings,P0,planned,buildings works in game; relevant automated or manual test recorded; no placeholder UI
+07-03,Settlement,population,P0,planned,population works in game; relevant automated or manual test recorded; no placeholder UI
+07-04,Settlement,recruit,P0,planned,recruit works in game; relevant automated or manual test recorded; no placeholder UI
+07-05,Settlement,resources,P0,planned,resources works in game; relevant automated or manual test recorded; no placeholder UI
+07-06,Settlement,smithy,P1,planned,smithy works in game; relevant automated or manual test recorded; no placeholder UI
+07-07,Settlement,research,P1,planned,research works in game; relevant automated or manual test recorded; no placeholder UI
+07-08,Settlement,training,P1,planned,training works in game; relevant automated or manual test recorded; no placeholder UI
+07-09,Settlement,market,P1,planned,market works in game; relevant automated or manual test recorded; no placeholder UI
+07-10,Settlement,council,P1,planned,council works in game; relevant automated or manual test recorded; no placeholder UI
+07-11,Settlement,residence,P1,planned,residence works in game; relevant automated or manual test recorded; no placeholder UI
+07-12,Settlement,tavern,P1,planned,tavern works in game; relevant automated or manual test recorded; no placeholder UI
+07-13,Settlement,farm,P1,planned,farm works in game; relevant automated or manual test recorded; no placeholder UI
+07-14,Settlement,trade,P1,planned,trade works in game; relevant automated or manual test recorded; no placeholder UI
+07-15,Settlement,reputation,P1,planned,reputation works in game; relevant automated or manual test recorded; no placeholder UI
+07-16,Settlement,defense,P2,planned,defense works in game; relevant automated or manual test recorded; no placeholder UI
+07-17,Settlement,jobs,P2,planned,jobs works in game; relevant automated or manual test recorded; no placeholder UI
+07-18,Settlement,decorations,P2,planned,decorations works in game; relevant automated or manual test recorded; no placeholder UI
+07-19,Settlement,housing,P2,planned,housing works in game; relevant automated or manual test recorded; no placeholder UI
+07-20,Settlement,festivals,P2,planned,festivals works in game; relevant automated or manual test recorded; no placeholder UI
+07-21,Settlement,alliances,P2,planned,alliances works in game; relevant automated or manual test recorded; no placeholder UI
+07-22,Settlement,diplomacy,P2,planned,diplomacy works in game; relevant automated or manual test recorded; no placeholder UI
+07-23,Settlement,production,P2,planned,production works in game; relevant automated or manual test recorded; no placeholder UI
+07-24,Settlement,stats,P2,planned,stats works in game; relevant automated or manual test recorded; no placeholder UI
+07-25,Settlement,visual evolution,P2,planned,visual evolution works in game; relevant automated or manual test recorded; no placeholder UI
+08-01,Inventory,inventory,P0,planned,inventory works in game; relevant automated or manual test recorded; no placeholder UI
+08-02,Inventory,categories,P0,planned,categories works in game; relevant automated or manual test recorded; no placeholder UI
+08-03,Inventory,rarity,P0,planned,rarity works in game; relevant automated or manual test recorded; no placeholder UI
+08-04,Inventory,equipment,P0,planned,equipment works in game; relevant automated or manual test recorded; no placeholder UI
+08-05,Inventory,weapon craft,P0,planned,weapon craft works in game; relevant automated or manual test recorded; no placeholder UI
+08-06,Inventory,armor craft,P1,planned,armor craft works in game; relevant automated or manual test recorded; no placeholder UI
+08-07,Inventory,potions,P1,planned,potions works in game; relevant automated or manual test recorded; no placeholder UI
+08-08,Inventory,gathering,P1,planned,gathering works in game; relevant automated or manual test recorded; no placeholder UI
+08-09,Inventory,upgrades,P1,planned,upgrades works in game; relevant automated or manual test recorded; no placeholder UI
+08-10,Inventory,enchant,P1,planned,enchant works in game; relevant automated or manual test recorded; no placeholder UI
+08-11,Inventory,compare,P1,planned,compare works in game; relevant automated or manual test recorded; no placeholder UI
+08-12,Inventory,merchants,P1,planned,merchants works in game; relevant automated or manual test recorded; no placeholder UI
+08-13,Inventory,buy sell,P1,planned,buy sell works in game; relevant automated or manual test recorded; no placeholder UI
+08-14,Inventory,regional resources,P1,planned,regional resources works in game; relevant automated or manual test recorded; no placeholder UI
+08-15,Inventory,storage,P1,planned,storage works in game; relevant automated or manual test recorded; no placeholder UI
+08-16,Inventory,quick items,P2,planned,quick items works in game; relevant automated or manual test recorded; no placeholder UI
+08-17,Inventory,loot,P2,planned,loot works in game; relevant automated or manual test recorded; no placeholder UI
+08-18,Inventory,recipes,P2,planned,recipes works in game; relevant automated or manual test recorded; no placeholder UI
+08-19,Inventory,sort,P2,planned,sort works in game; relevant automated or manual test recorded; no placeholder UI
+08-20,Inventory,story gear,P2,planned,story gear works in game; relevant automated or manual test recorded; no placeholder UI
+09-01,Enemies,FSM,P0,planned,FSM works in game; relevant automated or manual test recorded; no placeholder UI
+09-02,Enemies,patrol,P0,planned,patrol works in game; relevant automated or manual test recorded; no placeholder UI
+09-03,Enemies,detection,P0,planned,detection works in game; relevant automated or manual test recorded; no placeholder UI
+09-04,Enemies,pursuit,P0,planned,pursuit works in game; relevant automated or manual test recorded; no placeholder UI
+09-05,Enemies,retreat,P0,planned,retreat works in game; relevant automated or manual test recorded; no placeholder UI
+09-06,Enemies,group AI,P1,planned,group AI works in game; relevant automated or manual test recorded; no placeholder UI
+09-07,Enemies,ranged,P1,planned,ranged works in game; relevant automated or manual test recorded; no placeholder UI
+09-08,Enemies,defensive,P1,planned,defensive works in game; relevant automated or manual test recorded; no placeholder UI
+09-09,Enemies,summoner,P1,planned,summoner works in game; relevant automated or manual test recorded; no placeholder UI
+09-10,Enemies,elite,P1,planned,elite works in game; relevant automated or manual test recorded; no placeholder UI
+09-11,Enemies,phases,P1,planned,phases works in game; relevant automated or manual test recorded; no placeholder UI
+09-12,Enemies,mechanics,P1,planned,mechanics works in game; relevant automated or manual test recorded; no placeholder UI
+09-13,Enemies,adaptive attacks,P1,planned,adaptive attacks works in game; relevant automated or manual test recorded; no placeholder UI
+09-14,Enemies,resistances,P1,planned,resistances works in game; relevant automated or manual test recorded; no placeholder UI
+09-15,Enemies,variants,P1,planned,variants works in game; relevant automated or manual test recorded; no placeholder UI
+09-16,Enemies,reinforcements,P2,planned,reinforcements works in game; relevant automated or manual test recorded; no placeholder UI
+09-17,Enemies,miniboss,P2,planned,miniboss works in game; relevant automated or manual test recorded; no placeholder UI
+09-18,Enemies,bestiary,P2,planned,bestiary works in game; relevant automated or manual test recorded; no placeholder UI
+09-19,Enemies,absorption,P2,planned,absorption works in game; relevant automated or manual test recorded; no placeholder UI
+09-20,Enemies,rematches,P2,planned,rematches works in game; relevant automated or manual test recorded; no placeholder UI
+10-01,Graphics,accurate sprites,P0,planned,accurate sprites works in game; relevant automated or manual test recorded; no placeholder UI
+10-02,Graphics,portraits,P0,planned,portraits works in game; relevant automated or manual test recorded; no placeholder UI
+10-03,Graphics,expressions,P0,planned,expressions works in game; relevant automated or manual test recorded; no placeholder UI
+10-04,Graphics,lights,P0,planned,lights works in game; relevant automated or manual test recorded; no placeholder UI
+10-05,Graphics,shadows,P0,planned,shadows works in game; relevant automated or manual test recorded; no placeholder UI
+10-06,Graphics,bloom,P1,planned,bloom works in game; relevant automated or manual test recorded; no placeholder UI
+10-07,Graphics,reflections,P1,planned,reflections works in game; relevant automated or manual test recorded; no placeholder UI
+10-08,Graphics,water,P1,planned,water works in game; relevant automated or manual test recorded; no placeholder UI
+10-09,Graphics,wind,P1,planned,wind works in game; relevant automated or manual test recorded; no placeholder UI
+10-10,Graphics,weather,P1,planned,weather works in game; relevant automated or manual test recorded; no placeholder UI
+10-11,Graphics,parallax,P1,planned,parallax works in game; relevant automated or manual test recorded; no placeholder UI
+10-12,Graphics,environment animation,P1,planned,environment animation works in game; relevant automated or manual test recorded; no placeholder UI
+10-13,Graphics,magic effects,P1,planned,magic effects works in game; relevant automated or manual test recorded; no placeholder UI
+10-14,Graphics,cinematic camera,P1,planned,cinematic camera works in game; relevant automated or manual test recorded; no placeholder UI
+10-15,Graphics,zoom,P1,planned,zoom works in game; relevant automated or manual test recorded; no placeholder UI
+10-16,Graphics,transitions,P2,planned,transitions works in game; relevant automated or manual test recorded; no placeholder UI
+10-17,Graphics,title,P2,planned,title works in game; relevant automated or manual test recorded; no placeholder UI
+10-18,Graphics,loading,P2,planned,loading works in game; relevant automated or manual test recorded; no placeholder UI
+10-19,Graphics,CRT,P2,planned,CRT works in game; relevant automated or manual test recorded; no placeholder UI
+10-20,Graphics,GBA filter,P2,planned,GBA filter works in game; relevant automated or manual test recorded; no placeholder UI
+10-21,Graphics,pixel perfect,P2,planned,pixel perfect works in game; relevant automated or manual test recorded; no placeholder UI
+10-22,Graphics,distortion,P2,planned,distortion works in game; relevant automated or manual test recorded; no placeholder UI
+10-23,Graphics,boss intro,P2,planned,boss intro works in game; relevant automated or manual test recorded; no placeholder UI
+10-24,Graphics,form cinematic,P2,planned,form cinematic works in game; relevant automated or manual test recorded; no placeholder UI
+10-25,Graphics,skill effects,P2,planned,skill effects works in game; relevant automated or manual test recorded; no placeholder UI
+11-01,Audio,original music,P0,planned,original music works in game; relevant automated or manual test recorded; no placeholder UI
+11-02,Audio,regional music,P0,planned,regional music works in game; relevant automated or manual test recorded; no placeholder UI
+11-03,Audio,combat music,P0,planned,combat music works in game; relevant automated or manual test recorded; no placeholder UI
+11-04,Audio,boss music,P0,planned,boss music works in game; relevant automated or manual test recorded; no placeholder UI
+11-05,Audio,transitions,P0,planned,transitions works in game; relevant automated or manual test recorded; no placeholder UI
+11-06,Audio,ambience,P1,planned,ambience works in game; relevant automated or manual test recorded; no placeholder UI
+11-07,Audio,character SFX,P1,planned,character SFX works in game; relevant automated or manual test recorded; no placeholder UI
+11-08,Audio,footsteps,P1,planned,footsteps works in game; relevant automated or manual test recorded; no placeholder UI
+11-09,Audio,magic SFX,P1,planned,magic SFX works in game; relevant automated or manual test recorded; no placeholder UI
+11-10,Audio,Sage tone,P1,planned,Sage tone works in game; relevant automated or manual test recorded; no placeholder UI
+11-11,Audio,UI SFX,P1,planned,UI SFX works in game; relevant automated or manual test recorded; no placeholder UI
+11-12,Audio,weather audio,P1,planned,weather audio works in game; relevant automated or manual test recorded; no placeholder UI
+11-13,Audio,positional audio,P1,planned,positional audio works in game; relevant automated or manual test recorded; no placeholder UI
+11-14,Audio,volume,P1,planned,volume works in game; relevant automated or manual test recorded; no placeholder UI
+11-15,Audio,gallery,P1,planned,gallery works in game; relevant automated or manual test recorded; no placeholder UI
+12-01,UI,title,P0,planned,title works in game; relevant automated or manual test recorded; no placeholder UI
+12-02,UI,continue,P0,planned,continue works in game; relevant automated or manual test recorded; no placeholder UI
+12-03,UI,slots,P0,planned,slots works in game; relevant automated or manual test recorded; no placeholder UI
+12-04,UI,status,P0,planned,status works in game; relevant automated or manual test recorded; no placeholder UI
+12-05,UI,skill tree,P0,planned,skill tree works in game; relevant automated or manual test recorded; no placeholder UI
+12-06,UI,wheel,P1,planned,wheel works in game; relevant automated or manual test recorded; no placeholder UI
+12-07,UI,equipment,P1,planned,equipment works in game; relevant automated or manual test recorded; no placeholder UI
+12-08,UI,journal,P1,planned,journal works in game; relevant automated or manual test recorded; no placeholder UI
+12-09,UI,map,P1,planned,map works in game; relevant automated or manual test recorded; no placeholder UI
+12-10,UI,minimap,P1,planned,minimap works in game; relevant automated or manual test recorded; no placeholder UI
+12-11,UI,Sage,P1,planned,Sage works in game; relevant automated or manual test recorded; no placeholder UI
+12-12,UI,bestiary,P1,planned,bestiary works in game; relevant automated or manual test recorded; no placeholder UI
+12-13,UI,character archive,P1,planned,character archive works in game; relevant automated or manual test recorded; no placeholder UI
+12-14,UI,achievements,P1,planned,achievements works in game; relevant automated or manual test recorded; no placeholder UI
+12-15,UI,controller,P1,planned,controller works in game; relevant automated or manual test recorded; no placeholder UI
+12-16,UI,remap,P2,planned,remap works in game; relevant automated or manual test recorded; no placeholder UI
+12-17,UI,resolution,P2,planned,resolution works in game; relevant automated or manual test recorded; no placeholder UI
+12-18,UI,fullscreen,P2,planned,fullscreen works in game; relevant automated or manual test recorded; no placeholder UI
+12-19,UI,difficulty,P2,planned,difficulty works in game; relevant automated or manual test recorded; no placeholder UI
+12-20,UI,text speed,P2,planned,text speed works in game; relevant automated or manual test recorded; no placeholder UI
+12-21,UI,history,P2,planned,history works in game; relevant automated or manual test recorded; no placeholder UI
+12-22,UI,skip,P2,planned,skip works in game; relevant automated or manual test recorded; no placeholder UI
+12-23,UI,shake toggle,P2,planned,shake toggle works in game; relevant automated or manual test recorded; no placeholder UI
+12-24,UI,reduced flashes,P2,planned,reduced flashes works in game; relevant automated or manual test recorded; no placeholder UI
+12-25,UI,color access,P2,planned,color access works in game; relevant automated or manual test recorded; no placeholder UI
+13-01,Endgame,free roam,P1,planned,free roam works in game; relevant automated or manual test recorded; no placeholder UI
+13-02,Endgame,NG+,P1,planned,NG+ works in game; relevant automated or manual test recorded; no placeholder UI
+13-03,Endgame,boss rush,P1,planned,boss rush works in game; relevant automated or manual test recorded; no placeholder UI
+13-04,Endgame,survival,P1,planned,survival works in game; relevant automated or manual test recorded; no placeholder UI
+13-05,Endgame,challenge dungeon,P1,planned,challenge dungeon works in game; relevant automated or manual test recorded; no placeholder UI
+13-06,Endgame,rare loot,P1,planned,rare loot works in game; relevant automated or manual test recorded; no placeholder UI
+13-07,Endgame,hidden achievements,P1,planned,hidden achievements works in game; relevant automated or manual test recorded; no placeholder UI
+13-08,Endgame,secret boss,P1,planned,secret boss works in game; relevant automated or manual test recorded; no placeholder UI
+13-09,Endgame,completion,P1,planned,completion works in game; relevant automated or manual test recorded; no placeholder UI
+13-10,Endgame,difficulty,P1,planned,difficulty works in game; relevant automated or manual test recorded; no placeholder UI
+13-11,Endgame,ratings,P1,planned,ratings works in game; relevant automated or manual test recorded; no placeholder UI
+13-12,Endgame,timer,P1,planned,timer works in game; relevant automated or manual test recorded; no placeholder UI
+13-13,Endgame,modifiers,P1,planned,modifiers works in game; relevant automated or manual test recorded; no placeholder UI
+13-14,Endgame,rewards,P1,planned,rewards works in game; relevant automated or manual test recorded; no placeholder UI
+13-15,Endgame,expansion,P1,planned,expansion works in game; relevant automated or manual test recorded; no placeholder UI
+14-01,Engineering,modules,P0,planned,modules works in game; relevant automated or manual test recorded; no placeholder UI
+14-02,Engineering,components,P0,planned,components works in game; relevant automated or manual test recorded; no placeholder UI
+14-03,Engineering,skill data,P0,planned,skill data works in game; relevant automated or manual test recorded; no placeholder UI
+14-04,Engineering,enemy data,P0,planned,enemy data works in game; relevant automated or manual test recorded; no placeholder UI
+14-05,Engineering,quest data,P0,planned,quest data works in game; relevant automated or manual test recorded; no placeholder UI
+14-06,Engineering,events,P1,planned,events works in game; relevant automated or manual test recorded; no placeholder UI
+14-07,Engineering,FSM,P1,planned,FSM works in game; relevant automated or manual test recorded; no placeholder UI
+14-08,Engineering,behavior trees,P1,planned,behavior trees works in game; relevant automated or manual test recorded; no placeholder UI
+14-09,Engineering,pooling,P1,planned,pooling works in game; relevant automated or manual test recorded; no placeholder UI
+14-10,Engineering,async load,P1,planned,async load works in game; relevant automated or manual test recorded; no placeholder UI
+14-11,Engineering,migration,P1,planned,migration works in game; relevant automated or manual test recorded; no placeholder UI
+14-12,Engineering,backups,P1,planned,backups works in game; relevant automated or manual test recorded; no placeholder UI
+14-13,Engineering,logs,P1,planned,logs works in game; relevant automated or manual test recorded; no placeholder UI
+14-14,Engineering,debug console,P1,planned,debug console works in game; relevant automated or manual test recorded; no placeholder UI
+14-15,Engineering,tools,P1,planned,tools works in game; relevant automated or manual test recorded; no placeholder UI
+14-16,Engineering,unit tests,P2,planned,unit tests works in game; relevant automated or manual test recorded; no placeholder UI
+14-17,Engineering,integration tests,P2,planned,integration tests works in game; relevant automated or manual test recorded; no placeholder UI
+14-18,Engineering,profiling,P2,planned,profiling works in game; relevant automated or manual test recorded; no placeholder UI
+14-19,Engineering,git,P2,planned,git works in game; relevant automated or manual test recorded; no placeholder UI
+14-20,Engineering,builds,P2,planned,builds works in game; relevant automated or manual test recorded; no placeholder UI
+14-21,Engineering,lock dependencies,P2,planned,lock dependencies works in game; relevant automated or manual test recorded; no placeholder UI
+14-22,Engineering,asset validation,P2,planned,asset validation works in game; relevant automated or manual test recorded; no placeholder UI
+14-23,Engineering,localization,P2,planned,localization works in game; relevant automated or manual test recorded; no placeholder UI
+14-24,Engineering,mod data,P2,planned,mod data works in game; relevant automated or manual test recorded; no placeholder UI
+14-25,Engineering,network boundaries,P2,planned,network boundaries works in game; relevant automated or manual test recorded; no placeholder UI

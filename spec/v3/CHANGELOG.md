@@ -1,0 +1,6 @@
+# V3
+Replaced turn-based design with action RPG; added canon research, character briefs, world graph, feature backlog, dependency manifest, visual mockups and milestone prompts. No game code implemented.
+
+## M00 · 2026-12-20
+
+Audited the V3 source kit and all candidate links. Added planning validation, isolated tool results, proposed pins, risks and implementation sequence in docs/m00. Registered the three concept PNGs as reference only. Original production requests and priorities retained. No game runtime, vendor add-ons or release assets added.

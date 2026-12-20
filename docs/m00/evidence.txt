@@ -1,0 +1,136 @@
+$ git --version
+git version 2.56.1
+exit 0
+$ python3 --version
+Python 3.12.14
+exit 0
+$ godot --headless --version
+4.7.2.stable.official.ed1daf0bf
+exit 0
+$ sha256sum /usr/local/bin/godot
+8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e  /usr/local/bin/godot
+exit 0
+$ python3 spec/v3/tools/validate.py
+Planning data checks passed; no game runtime tested.
+exit 0
+$ python3 docs/m00/check.py
+test_asset_coverage (__main__.Planning.test_asset_coverage) ... ok
+test_chapter_order (__main__.Planning.test_chapter_order) ... ok
+test_feature_retention (__main__.Planning.test_feature_retention) ... ok
+test_kit_and_prompts (__main__.Planning.test_kit_and_prompts) ... ok
+test_link_coverage_and_pins (__main__.Planning.test_link_coverage_and_pins) ... ok
+test_map_contract (__main__.Planning.test_map_contract) ... ok
+test_progressive_reachability (__main__.Planning.test_progressive_reachability) ... ok
+test_skill_seed (__main__.Planning.test_skill_seed) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.012s
+
+OK
+exit 0
+
+Sandbox excerpts, ANSI removed. All directories temporary.
+Candidate / stage / exit / ERROR line count
+50 AbsolutionAI, 53 GUT, 54 Statecharts, 55 Dialogic, 57 LimboAI, 59 Dialogue Manager, 61 theantihero
+native import 0 0
+53 import 0 0
+native reimport 0 0
+53 reimport 0 0
+59 import 0 0
+50 import 0 0
+59 reimport 0 0
+50 reimport 0 0
+50 run 0 0
+61 import 134 5
+54 import 0 0
+61 reimport 134 5
+61 run 0 2
+54 reimport 0 0
+55 import 0 0
+55 reimport 0 0
+57 import 0 0
+57 reimport 0 0
+dual import 0 0
+dual reimport 0 0
+gut 0
+pair import 0 0
+pair reimport 0 0
+tests 0
+fixture 0
+final 0
+disabled 0
+restored 134
+dialogue_manager 0
+tile_bit_tools 134
+dual and pair tests before fixture repair are superseded. Disabled/restored refer to 61 editor plugins.
+native import
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+[ DONE ] first_scan_filesystem
+[ DONE ] loading_editor_layout
+50 level
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+55 reimport
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+61 import
+ERROR: Failed loading resource: res://addons/dialogue_manager/assets/icon.svg.
+ERROR: Failed loading resource: res://addons/dialogue_manager/assets/update.svg.
+ERROR: Failed loading resource: res://addons/dialogue_manager/assets/icon.svg.
+SCRIPT ERROR: Invalid operands 'Nil' and 'float' in operator '*'.
+ERROR: Failed loading resource: res://addons/tile_bit_tools/controls/icons/tile_bit_tools_16.svg.
+handle_crash: Program crashed with signal 11
+61 run
+ERROR: Locale cannot be an empty string.
+[0] _ready (res://scripts/start_screen.gd:17)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+tile_bit_tools import
+ERROR: Failed loading resource: res://addons/tile_bit_tools/controls/icons/tile_bit_tools_16.svg.
+handle_crash: Program crashed with signal 11
+53 tests
+SCRIPT ERROR: Parse Error: Could not find base class "GutInternalTester".
+Passing Tests        34
+dual tests
+ERROR: Attempt to open script 'res://test/resources/doubler_test_objects/double_me.gd' resulted in error 'File not found'.
+ERROR: Failed loading resource: res://test/resources/doubler_test_objects/double_me.gd.
+pair import
+[  95% ] _update_scan_actions | probe.dialogue
+[   0% ] reimport | probe.dialogue
+pair final
+Godot version:  4.7.2
+GUT version:  9.7.1
+Scripts              13
+Tests                61
+Passing Tests        61
+Asserts             159
+Time              0.458s
+---- All tests passed! ----
+
+Initial export using a disposable editor home
+win export
+ERROR: BUG: File queued for import, but can't be imported, importer for type 'dialogue_manager' not found.
+Final release probe, same isolated editor home across import/export, no GUT
+import1 0
+export1 0
+import2 0
+export2 0
+pack1 0
+pack2 0
+release export1
+[  97% ] savepack | Storing File: res://.godot/imported/probe.dialogue-17f8426a6c549aa64dcdbb2a26cf3011.tres
+[  98% ] savepack | Storing File: res://.godot/exported/133200997/export-891f870b7f40bb6b5cce826090f95c2a-probe.scn
+release play1
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+$ file /tmp/box/release/src/probe1.exe
+/tmp/box/release/src/probe1.exe: PE32+ executable for MS Windows 5.02 (GUI), x86-64 (stripped to external PDB), 12 sections
+exit 0
+d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562 probe1.exe
+2ba28ede8d68fd970250ad27fff4c2663867358b5cffda85c42feb384b3d003d probe1.pck
+release export2
+[  97% ] savepack | Storing File: res://.godot/imported/probe.dialogue-17f8426a6c549aa64dcdbb2a26cf3011.tres
+[  98% ] savepack | Storing File: res://.godot/exported/133200997/export-891f870b7f40bb6b5cce826090f95c2a-probe.scn
+release play2
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+$ file /tmp/box/release/src/probe2.exe
+/tmp/box/release/src/probe2.exe: PE32+ executable for MS Windows 5.02 (GUI), x86-64 (stripped to external PDB), 12 sections
+exit 0
+d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562 probe2.exe
+2ba28ede8d68fd970250ad27fff4c2663867358b5cffda85c42feb384b3d003d probe2.pck

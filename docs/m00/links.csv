@@ -1,0 +1,43 @@
+url,source,result
+https://docs.godotengine.org/,data/dependencies.json | docs/11_Dependencies.md,proxy CONNECT 403
+https://github.com/AbsolutionAI/godot-rpg-template,data/dependencies.json | docs/11_Dependencies.md,HTTP 200
+https://github.com/LibreSprite/LibreSprite,data/dependencies.json | docs/11_Dependencies.md,HTTP 200
+https://github.com/Orama-Interactive/Pixelorama,data/dependencies.json | docs/11_Dependencies.md,HTTP 200
+https://github.com/bitwes/Gut,data/dependencies.json | docs/11_Dependencies.md,HTTP 200
+https://github.com/derkork/godot-statecharts,data/dependencies.json | docs/11_Dependencies.md,HTTP 200
+https://github.com/dialogic-godot/dialogic,data/dependencies.json | docs/11_Dependencies.md,HTTP 200
+https://github.com/gdquest,data/dependencies.json | docs/11_Dependencies.md,HTTP 200
+https://github.com/godotengine/godot,data/dependencies.json | docs/11_Dependencies.md,HTTP 200
+https://github.com/limbonaut/limboai,data/dependencies.json | docs/11_Dependencies.md,HTTP 200
+https://github.com/mapeditor/tiled,data/dependencies.json | docs/11_Dependencies.md,HTTP 200
+https://github.com/nathanhoad/godot_dialogue_manager,data/dependencies.json | docs/11_Dependencies.md,HTTP 200
+https://github.com/pixel-boy/NinjaAdventure,data/dependencies.json | docs/11_Dependencies.md,HTTP 200
+https://github.com/theantihero/godot-2d-rpg,data/dependencies.json | docs/11_Dependencies.md,HTTP 200
+https://kenney.nl/assets,data/dependencies.json | docs/11_Dependencies.md,proxy CONNECT 403
+https://kodansha.us/series/that-time-i-got-reincarnated-as-a-slime/,docs/02_Canon.md,proxy CONNECT 403
+https://lmms.io/,data/dependencies.json | docs/11_Dependencies.md,proxy CONNECT 403
+https://opengameart.org/,data/dependencies.json | docs/11_Dependencies.md,proxy CONNECT 403
+https://pixel-boy.itch.io/ninja-adventure-asset-pack,data/dependencies.json | docs/11_Dependencies.md,proxy CONNECT 403
+https://www.audacityteam.org/,data/dependencies.json | docs/11_Dependencies.md,proxy CONNECT 403
+https://www.primevideo.com/detail/0OD4QN4CRHXLXUNQO2DM6DGEVH,docs/02_Canon.md,proxy CONNECT 403
+https://www.ten-sura.com/character/benimaru,data/characters.json,proxy CONNECT 403
+https://www.ten-sura.com/character/gabiru,data/characters.json,proxy CONNECT 403
+https://www.ten-sura.com/character/gazel,data/characters.json,proxy CONNECT 403
+https://www.ten-sura.com/character/geld,data/characters.json,proxy CONNECT 403
+https://www.ten-sura.com/character/gelmud,data/characters.json,proxy CONNECT 403
+https://www.ten-sura.com/character/gobta,data/characters.json,proxy CONNECT 403
+https://www.ten-sura.com/character/hakurou,data/characters.json,proxy CONNECT 403
+https://www.ten-sura.com/character/ifrit,data/characters.json,proxy CONNECT 403
+https://www.ten-sura.com/character/kaijin,data/characters.json,proxy CONNECT 403
+https://www.ten-sura.com/character/kurobe,data/characters.json,proxy CONNECT 403
+https://www.ten-sura.com/character/ranga,data/characters.json,proxy CONNECT 403
+https://www.ten-sura.com/character/rigurd,data/characters.json,proxy CONNECT 403
+https://www.ten-sura.com/character/rimuru,data/characters.json | docs/02_Canon.md,proxy CONNECT 403
+https://www.ten-sura.com/character/shion,data/characters.json | docs/02_Canon.md,proxy CONNECT 403
+https://www.ten-sura.com/character/shizu,data/characters.json,proxy CONNECT 403
+https://www.ten-sura.com/character/shuna,data/characters.json,proxy CONNECT 403
+https://www.ten-sura.com/character/souei,data/characters.json,proxy CONNECT 403
+https://www.ten-sura.com/character/treyni,data/characters.json,proxy CONNECT 403
+https://www.ten-sura.com/character/veldora,data/characters.json | docs/02_Canon.md,proxy CONNECT 403
+https://yenpress.com/titles/9781975301101-that-time-i-got-reincarnated-as-a-slime-vol-1-light-novel,docs/02_Canon.md,proxy CONNECT 403
+https://yenpress.com/titles/9781975301118-that-time-i-got-reincarnated-as-a-slime-vol-2-light-novel,docs/02_Canon.md,proxy CONNECT 403

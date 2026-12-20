@@ -1,0 +1,3 @@
+# Preserve byte hashes of the mixed LF/CRLF V3 planning snapshot on Windows.
+spec/v3/** -text
+spec/v3/data/*.csv whitespace=cr-at-eol
