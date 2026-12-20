@@ -2,13 +2,13 @@
 
 Surya Rao · LucidForge Studios · Private, unofficial fan project
 
-![Storm Dragon Cave crossing](docs/m02/bridge.png)
+![Serpent trial attack warning](docs/m03/trial.png)
 
-**M02 · Movement and maps.** Choose **Explore the cave** to survey four interconnected rooms. Find the four gold echo stones and set a return anchor at an aqua beacon. This private traversal preview keeps its discoveries in memory, separate from campaign slots. All 304 planned features remain tracked.
+**M03 · Action combat and enemy AI.** Choose **Explore the cave** to fight beetles and spiders, collect four echoes and set a return anchor. Choose **Serpent trial** for a replayable three-phase fight. Both are private training sessions. They leave campaign slots and story unlocks untouched. All 304 planned features remain tracked.
 
-Use WASD to move, Shift to run, Enter to interact and M or Esc for the map. Use arrows and Enter on menus. Controller bindings are listed in the milestone review.
+Move with WASD and run with Shift. Tap J to chain strikes, hold and release K to charge, press Space to dodge, and hold L to guard. Tab locks onto an enemy. Enter interacts. M opens the map, where Tab opens the field guide. Change difficulty and combat keys under Settings.
 
-[Milestone review](docs/m02/README.md) · [Foundation](docs/m01/README.md) · [Board and open clearances](spec/v3/TASKS.md) · [Original specification](spec/v3/README.md) · [M00 research](docs/m00/README.md)
+[M03 controls, tests and review](docs/m03/README.md) · [Cave survey](docs/m02/README.md) · [Foundation](docs/m01/README.md) · [Board and open clearances](spec/v3/TASKS.md) · [Original specification](spec/v3/README.md) · [M00 research](docs/m00/README.md)
 
 ## Run in this cloud workspace
 

@@ -1,0 +1,250 @@
+python3 tools/ci.py --export
+== version ==
+exit 0
+4.7.2.stable.official.ed1daf0bf
+== kit ==
+exit 0
+== planning ==
+exit 0
+== first-import ==
+exit 0
+== second-import ==
+exit 0
+== boot ==
+exit 0
+== cave-boot ==
+exit 0
+== trial-boot ==
+exit 0
+== tests ==
+exit 0
+Totals
+------
+Scripts               4
+Tests                41
+Passing Tests        41
+Asserts             341
+Time              9.547s
+
+
+---- All tests passed! ----
+== combat-30 ==
+exit 0
+== combat-60 ==
+exit 0
+== runner-negative-control ==
+exit 1 (expected failure)
+== release-import ==
+exit 0
+== windows-export ==
+exit 0
+== packed-boot ==
+exit 0
+== packed-trial ==
+exit 0
+d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562 TempestOrigins.exe
+a3a7638ec4612549759ac92f13db396105d085f392290539218f9251f84eaaaa TempestOrigins.pck
+M03 gate passed
+
+== planning ==
+test_asset_coverage (__main__.Planning.test_asset_coverage) ... ok
+test_chapter_order (__main__.Planning.test_chapter_order) ... ok
+test_feature_retention (__main__.Planning.test_feature_retention) ... ok
+test_kit_and_prompts (__main__.Planning.test_kit_and_prompts) ... ok
+test_link_coverage_and_pins (__main__.Planning.test_link_coverage_and_pins) ... ok
+test_map_contract (__main__.Planning.test_map_contract) ... ok
+test_progressive_reachability (__main__.Planning.test_progressive_reachability) ... ok
+test_skill_seed (__main__.Planning.test_skill_seed) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.007s
+
+OK
+
+== tests ==
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+---  GUT  ---
+Godot version:  4.7.2
+GUT version:  9.7.1
+
+
+res://tests/test_combat.gd
+* test_direction_and_one_claim_per_target
+* test_three_hit_chain_and_buffer
+* test_expired_buffer_and_recovery_cancel
+* test_dodge_boundaries_and_cooldown
+* test_30_and_60_physics_dashes_agree
+* test_heavy_release_parry_counter_block_and_guard_break
+* test_damage_and_status_expiry
+* test_stick_and_gamepad_button_focus
+* test_boss_phase_once_clear_hazards_and_victory
+* test_defeat_reload_anchor_preserves_discoveries
+* test_spawns_safe_and_water_blocks_swing
+* test_telegraphs_and_difficulty
+* test_patrol_aggro_web_and_stagger
+* test_serpent_lunge_has_a_safe_lane_and_leaves_poison
+* test_hitstop_is_local_and_lock_clears_on_death
+* test_elite_calls_one_hatchling_and_shard_can_only_heal_once
+* test_key_remap_rejects_conflicts_and_survives_reload
+17/17 passed.
+
+
+res://tests/test_foundation.gd
+* test_registry_shape_and_immutable_fields
+* test_duplicate_ids_are_atomic
+* test_dangling_portal_and_skill_rejected
+* test_invalid_entry_rejected
+* test_local_command_and_route_boundary
+* test_safe_five_slots_only
+* test_torn_write_and_explicit_recovery
+* test_newer_save_preserved
+* test_v1_migration
+* test_invalid_checkpoint_does_not_replace_primary
+* test_dialogue_branches
+* test_wrong_slot_and_invalid_json_do_not_change_state
+* test_unknown_ids_and_invalid_schema_types
+13/13 passed.
+
+
+res://tests/test_shell.gd
+* test_launch_settings_and_credits
+* test_audio_buses
+* test_settings_persistence_and_mute
+3/3 passed.
+
+
+res://tests/test_traversal.gd
+* test_real_walk_and_run_speeds
+* test_input_dead_zone_and_normalized_aim
+* test_solid_water_and_clear_bridge
+* test_graph_direction_and_gates
+* test_all_markers_reachable_and_safe
+* test_transitions_discoveries_and_return
+* test_camera_and_pause_boundary
+* test_narrow_passage_assist_under_physics
+8/8 passed.
+
+
+
+
+==============================================
+= Run Summary
+==============================================
+
+Totals
+------
+Scripts               4
+Tests                41
+Passing Tests        41
+Asserts             341
+Time              9.547s
+
+
+---- All tests passed! ----
+
+
+== combat-30 ==
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+---  GUT  ---
+Godot version:  4.7.2
+GUT version:  9.7.1
+
+
+res://tests/test_combat.gd
+* test_direction_and_one_claim_per_target
+* test_three_hit_chain_and_buffer
+* test_expired_buffer_and_recovery_cancel
+* test_dodge_boundaries_and_cooldown
+* test_30_and_60_physics_dashes_agree
+* test_heavy_release_parry_counter_block_and_guard_break
+* test_damage_and_status_expiry
+* test_stick_and_gamepad_button_focus
+* test_boss_phase_once_clear_hazards_and_victory
+* test_defeat_reload_anchor_preserves_discoveries
+* test_spawns_safe_and_water_blocks_swing
+* test_telegraphs_and_difficulty
+* test_patrol_aggro_web_and_stagger
+* test_serpent_lunge_has_a_safe_lane_and_leaves_poison
+* test_hitstop_is_local_and_lock_clears_on_death
+* test_elite_calls_one_hatchling_and_shard_can_only_heal_once
+* test_key_remap_rejects_conflicts_and_survives_reload
+17/17 passed.
+
+
+
+
+==============================================
+= Run Summary
+==============================================
+
+Totals
+------
+Scripts               1
+Tests                17
+Passing Tests        17
+Asserts             121
+Time              3.751s
+
+
+---- All tests passed! ----
+
+
+== combat-60 ==
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+---  GUT  ---
+Godot version:  4.7.2
+GUT version:  9.7.1
+
+
+res://tests/test_combat.gd
+* test_direction_and_one_claim_per_target
+* test_three_hit_chain_and_buffer
+* test_expired_buffer_and_recovery_cancel
+* test_dodge_boundaries_and_cooldown
+* test_30_and_60_physics_dashes_agree
+* test_heavy_release_parry_counter_block_and_guard_break
+* test_damage_and_status_expiry
+* test_stick_and_gamepad_button_focus
+* test_boss_phase_once_clear_hazards_and_victory
+* test_defeat_reload_anchor_preserves_discoveries
+* test_spawns_safe_and_water_blocks_swing
+* test_telegraphs_and_difficulty
+* test_patrol_aggro_web_and_stagger
+* test_serpent_lunge_has_a_safe_lane_and_leaves_poison
+* test_hitstop_is_local_and_lock_clears_on_death
+* test_elite_calls_one_hatchling_and_shard_can_only_heal_once
+* test_key_remap_rejects_conflicts_and_survives_reload
+17/17 passed.
+
+
+
+
+==============================================
+= Run Summary
+==============================================
+
+Totals
+------
+Scripts               1
+Tests                17
+Passing Tests        17
+Asserts             121
+Time              3.872s
+
+
+---- All tests passed! ----
+
+
+Archive:  builds/TempestOrigins-M03-Windows.zip
+    testing: TempestOrigins.exe       OK
+    testing: TempestOrigins.pck       OK
+    testing: NOTICES.txt              OK
+No errors detected in compressed data of builds/TempestOrigins-M03-Windows.zip.
+6159af9868a8f780716de33dfc9e97eb0fc0657c1fbf965c1f4cb6fddfe16523  builds/TempestOrigins-M03-Windows.zip
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)

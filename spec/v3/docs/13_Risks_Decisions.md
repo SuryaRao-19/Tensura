@@ -22,3 +22,9 @@ M01 engineering choices for review — isolate the GUT CLI and sample dialogue f
 ## 2026-12-20 · M02
 
 Surya authorized movement and maps. Use a separate cave survey scene to exercise c1 without skipping the eventual campaign prologue or granting skills. Use the approved one-way prologue link and preserve the Veldora pact gate. Session anchors and noncanon echo stones remain distinct from campaign progression. The four original atlases and the V3-based slime study are private prototypes pending review. Keep the remaining 20 map definitions and all later unlocks gated. See docs/m02 for traversal evidence and limitations.
+
+## 2026-12-20 · M03
+
+Keep the serpent in a replayable training arena accessed through the title. This lets the owner judge timing and difficulty before deciding on chapter placement. Keep the Sealed Chamber peaceful. Retain survey discoveries on defeat and reset transient foes and hazards on room entry. Never grant campaign skills, loot or quest flags in a trial. Proposed tuning and art remain subject to review.
+
+Use one physics timeline per strike to drive the active window, drawn arc and victim set. Keep cooldowns running during the local 40 ms visual hold. Prototype enemies and sounds are original, offline and registered for replacement or approval. Keep the existing dependency lock. See docs/m03 for test coverage and balance concerns.

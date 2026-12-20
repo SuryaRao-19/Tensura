@@ -12,3 +12,7 @@ Added Godot 4.7.2 project, seven services, local action command, validated catal
 ## M02 · 2026-12-20
 
 Added a private survey of four authored Storm Dragon Cave rooms with 16 px terrain, walk/run input, pixel camera, water collision, slime passages, optional echoes, session anchors and gated routes. Added map navigation tests, art provenance and export checks. No campaign slots, chapter data or feature rows changed.
+
+## M03 · 2026-12-20
+
+Added real-time strikes, dodge, defense, counters, status effects, damage feedback and a field guide to the cave survey. Introduced patrolling beetles, ranged spiders, an elite with a hatchling and a separate three-phase serpent trial. Added difficulty and combat key settings, original temporary visuals and synthesized cues. Added 17 combat tests, two frame-rate runs and release package checks. Preserved all 304 feature rows and existing canon and licensing review tasks.

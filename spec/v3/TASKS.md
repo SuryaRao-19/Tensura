@@ -2,7 +2,7 @@
 - [x] M00 Research and dependency audit
 - [x] M01 Project foundation and CI
 - [x] M02 Movement and maps
-- [ ] M03 Action combat and enemy AI
+- [x] M03 Action combat and enemy AI
 - [ ] M04 Predator, Sage and skills
 - [ ] M05 Character art pipeline
 - [ ] M06 Playable chapter 1 vertical slice
@@ -17,8 +17,10 @@
 
 ## Review status
 
-Surya authorized M02 after the [M01 foundation](../../docs/m01/README.md). [M02 movement and maps](../../docs/m02/README.md) is ready for review. M03 requires separate approval.
+[M03 combat and enemy AI](../../docs/m03/README.md) is ready for owner review. M04 Predator, Sage and skills awaits separate approval.
 
+- [ ] Balance — compare sustained light attacks with parry and charged strategies on Normal and Hard. Check serpent lane visibility along arena walls and enemy pathfinding near gaps.
+- [ ] Combat follow-up — integrate elements and skills (01-13/14, 01-23, 01-25) with M04 and later unlocks, companion combos (01-24) with M07 and expanded bestiary coverage (09-18) as enemies ship.
 - [ ] Research — revisit the 29 blocked URLs in [links.csv](../../docs/m00/links.csv) and log redirects, titles and applicable terms.
 - [ ] Narrative — verify early absorption, Sage, Gluttony, mimicry and resistance timing with licensed episode/time or edition/page evidence. Check volume 5 boundary and the two Geld identities.
 - [ ] Art — collect early-stage model references, owner approval and revisions before animation. The three V3 PNGs remain reference only.
