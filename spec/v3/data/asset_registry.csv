@@ -102,3 +102,5 @@ m03_serpent_pit,16px arena atlas,game/assets/cavern/serpent_pit.png,original / p
 m03_foes,drawn enemies,game/combat/enemy_art.gd,original / private project only,private prototype,pending
 m03_strikes,drawn combat FX,game/combat/combat_effects.gd,original / private project only,private prototype,pending
 m03_cues,synthesized SFX,game/audio/combat_cues.gd,original / private project only,private prototype,pending
+m04_runes,skill icons and combat FX,game/skills/skill_art.gd,original / private project only,private prototype,pending
+m04_sage,Great Sage interface,game/ui/sage_panel.gd,original / private project only,private prototype,pending

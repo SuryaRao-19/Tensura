@@ -104,3 +104,47 @@ func slot_status(slot: int) -> String:
 	if not _decode(file + ".bak", slot).is_empty():
 		return "Backup available"
 	return "Unreadable" if FileAccess.file_exists(file) else "Empty"
+
+
+# Separate from the five campaign slots. Only noncanon training recipes persist.
+func read_research(file := "") -> Dictionary:
+	if file == "":
+		file = directory.path_join("training.json")
+	if not FileAccess.file_exists(file):
+		return {"recipes":[]}
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(file)) != OK or not json.data is Dictionary:
+		return {}
+	var data: Dictionary = json.data
+	if data.get("version") != 1 or not data.get("recipes") is Array:
+		return {}
+	var unique := []
+	for id: Variant in data.recipes:
+		if not id is String or not SkillBook.RECIPES.has(id) or id in unique:
+			return {}
+		unique.append(id)
+	return {"recipes":unique}
+
+
+func record_recipe(id: String) -> bool:
+	var current := read_research()
+	if not current.has("recipes") or id in current.recipes or not SkillBook.RECIPES.has(id):
+		return false
+	current.recipes.append(id)
+	if DirAccess.make_dir_recursive_absolute(directory) != OK:
+		return false
+	var file := directory.path_join("training.json")
+	var temp := file + ".tmp"
+	var out := FileAccess.open(temp, FileAccess.WRITE)
+	if not out:
+		return false
+	out.store_string(JSON.stringify({"version":1, "recipes":current.recipes}))
+	out.close()
+	if read_research(temp) != current:
+		return false
+	if FileAccess.file_exists(file):
+		if DirAccess.copy_absolute(file, file + ".bak.tmp") != OK or read_research(file+".bak.tmp").is_empty():
+			return false
+		if DirAccess.rename_absolute(file+".bak.tmp", file+".bak") != OK:
+			return false
+	return DirAccess.rename_absolute(temp, file) == OK

@@ -8,6 +8,7 @@ var battle: Encounter
 
 
 func _draw() -> void:
+	SkillArt.effects(self, battle.skills)
 	var p := battle.player.position
 	var hero := battle.hero
 	for shard in battle.shards:

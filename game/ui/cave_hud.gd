@@ -5,6 +5,7 @@ const GOLD := Color("ffda86")
 const AQUA := Color("7bffdf")
 const PANEL := Color("091425ee")
 const WHITE := Color("edf9ff")
+var bindings: SkillInput
 var battle: Encounter
 var room: CaveMap
 var player: CaveExplorer
@@ -97,26 +98,34 @@ func _draw() -> void:
 			label(161, 149, "A    Retry      B    Title" if controller else "Enter    Retry      Esc    Title", AQUA, 11)
 			text = "Trial resets on retry" if battle.boss else "Return to " + checkpoint if checkpoint else "Return to anchor"
 		if text.is_empty():
-			text = "X  Strike    Y  Charge    B  Dodge    LB  Guard    Back  Map" if controller else "%s  Strike    %s  Charge    %s  Dodge    %s  Guard    M  Map" % [Settings.key_label("light"), Settings.key_label("heavy"), Settings.key_label("dodge"), Settings.key_label("guard")]
-		var w := ceili(ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x) + 18
-		draw_rect(Rect2i((480-w)/2, 241, w, 20), PANEL)
-		label((480-w)/2+9, 255, text, WHITE if hint.is_empty() else GOLD)
+			text = "L3   Great Sage      Down   Predator      Back   Map" if controller else (
+				bindings.label("sage")+"   Great Sage      "+bindings.label("absorb")+"   Predator      M   Map")
+		var w := ceili(ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x) + 16
+		draw_rect(Rect2i((480-w)/2,220,w,16), PANEL)
+		label((480-w)/2+8,232,text,WHITE if hint.is_empty() else GOLD,9)
+		_skill_slots()
 	if fade > 0:
 		draw_rect(Rect2i(0, 0, 480, 270), Color(0.04, 0.07, 0.14, fade))
 
 
 func _bars() -> void:
 	var hero := battle.hero
-	draw_rect(Rect2i(9,41,143,18), PANEL)
+	draw_rect(Rect2i(9,41,143,29), PANEL)
 	draw_rect(Rect2i(18,44,94,5), Color("512844"))
 	draw_rect(Rect2i(18,44,roundi(0.94*hero.hp),5), Color("ff8383"))
 	draw_rect(Rect2i(18,52,roundi(94*(1-hero.cooldown/HeroCombat.COOLDOWN)),2), AQUA)
-	label(120,53,str(hero.hp), WHITE, 9)
+	label(120,52,str(hero.hp), WHITE, 9)
+	draw_rect(Rect2i(18,59,94,5),Color("213563"))
+	draw_rect(Rect2i(18,59,roundi(battle.skills.book.mp*2.35),5),Color("75adff"))
+	label(120,65,str(int(battle.skills.book.mp)),Color("acd9ff"),9)
 	if hero.poisoned > 0 or hero.slow > 0:
-		draw_rect(Rect2i(9,59,70,16), PANEL)
-		label(18,71, "POISON" if hero.poisoned > 0 else "WEBBED", GOLD, 9)
+		draw_rect(Rect2i(9,70,70,16), PANEL)
+		label(18,82, "POISON" if hero.poisoned > 0 else "WEBBED", GOLD, 9)
 	if battle.boss:
 		var boss := battle.boss
+		for i in 3:
+			var color := GOLD if i < battle.skills.book.charge_sources.size() else Color("364565")
+			draw_rect(Rect2i(204+i*35,40,31,3),color)
 		draw_rect(Rect2i(165,8,182,32), PANEL)
 		label(174,21,"PIT SERPENT", GOLD, 9)
 		label(291,21,"Phase %d" % boss.phase, WHITE, 9)
@@ -140,3 +149,24 @@ func _field_guide() -> void:
 	label(35, 215, "Time a guard or dodge just before impact for a critical counter.", GOLD)
 	label(35, 232, "Break green crystals to restore up to 15 HP.")
 	label(35, 252, "B    Back" if controller else "Esc    Back", AQUA)
+
+
+func _skill_slots() -> void:
+	var book := battle.skills.book
+	for i in 4:
+		var id: String = book.active[i]
+		var x := 130+i*56
+		draw_rect(Rect2i(x,238,52,25),PANEL)
+		var key: String = ["RT X","RT Y","RT A","RT B"][i] if controller else bindings.label("slot%d"%i)
+		label(x+5,254,key,AQUA,8 if controller else 10)
+		if id == "":
+			label(x+33,254,"–",Color("7288a1"))
+		elif book.cooldowns.has(id):
+			label(x+29,254,"%.1f"%book.cooldowns[id],GOLD,9)
+		else:
+			SkillArt.glyph(self,Vector2(x+33,246),id)
+		if id != "":
+			var enough := book.mp >= maxi(4,Registry.lookup("skills",id).field("mp"))
+			draw_rect(Rect2i(x,261,52,2),Color(SkillRunner.COLORS[id]) if enough else Color("844e65"))
+	if battle.skills.barrier > 0:
+		label(156,54,"Shield %d"%battle.skills.barrier,AQUA,9)

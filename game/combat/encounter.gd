@@ -10,6 +10,7 @@ const GROUPS := {
 var room: CaveMap
 var player: CaveExplorer
 var cues := CombatCues.new()
+var skills := SkillRunner.new()
 var hero := HeroCombat.new()
 var foes: Array[CaveEnemy] = []
 var boss: CaveEnemy
@@ -24,6 +25,7 @@ var draw_layer := CombatEffects.new()
 
 
 func setup(map: CaveMap, actor: CaveExplorer, difficulty: int) -> void:
+	skills.battle = self
 	room = map
 	player = actor
 	level = difficulty
@@ -93,6 +95,10 @@ func step(move: ActionCommand, delta: float, guard: bool) -> void:
 		if label.life <= 0:
 			labels.erase(label)
 	shake = maxf(0, shake - delta)
+	skills.tick(delta)
+	if won:
+		draw_layer.queue_redraw()
+		return
 	var health := hero.hp
 	var previous_dash := hero.dash_left
 	var previous_sequence := hero.sequence
@@ -155,27 +161,43 @@ func _resolve(attack: Strike) -> void:
 	for foe in foes:
 		if not attack.overlaps(foe.position - player.position, foe.radius) or not clear_path(player.position, foe.position):
 			continue
-		var phase := foe.phase
-		var amount := foe.hit(attack)
-		if not amount:
-			continue
-		cues.play("impact")
-		hero.hitstop = 0.04
-		shake = 0.07 if attack.heavy else 0.035
-		EventBus.damage_applied.emit(&"player", foe.uid, amount)
-		note(foe.position, ("Crit! " if attack.critical else "") + str(amount))
-		if foe.hp == 0:
-			EventBus.enemy_defeated.emit(foe.uid)
-			if foe.boss:
-				hazards.clear()
-				won = true
-		elif phase != foe.phase:
+		resolve_hit(foe, attack)
+
+
+func resolve_hit(foe: CaveEnemy, attack: Strike) -> bool:
+	var original := attack.power
+	if attack.skill_id == "":
+		attack.power += skills.book.bonus(2)
+	var phase := foe.phase
+	var amount := foe.hit(attack)
+	attack.power = original
+	if not amount:
+		return false
+	cues.play("impact")
+	hero.hitstop = 0.04
+	shake = 0.07 if attack.heavy else 0.035
+	EventBus.damage_applied.emit(&"player", foe.uid, amount)
+	note(foe.position, ("Crit! " if attack.critical else "") + str(amount))
+	if foe.hp == 0:
+		hero.hp = mini(100, hero.hp + 2*skills.book.bonus(5))
+		EventBus.enemy_defeated.emit(foe.uid)
+		if foe.boss:
 			hazards.clear()
-			note(foe.position + Vector2(-18, -20), "Phase %d" % foe.phase, Color("ffc59a"))
+			won = true
+	elif phase != foe.phase:
+		hazards.clear()
+		note(foe.position + Vector2(-18, -20), "Phase %d" % foe.phase, Color("ffc59a"))
+	return true
 
 
 func _receive(foe: CaveEnemy, amount: int, at: Vector2, heavy := false, status := "") -> void:
 	var before := hero.hp
+	if hero.grace <= Strike.EPS and hero.dash_left <= HeroCombat.DODGE - HeroCombat.IMMUNE + Strike.EPS and not (
+			hero.guarding and hero.guard_time < HeroCombat.PARRY - Strike.EPS):
+		amount = skills.mitigate(amount)
+		if amount == 0:
+			note(player.position, "Barrier", Color("91fff2"))
+			return
 	var result := hero.receive(amount, at - player.position, heavy, status)
 	if result.is_empty():
 		return

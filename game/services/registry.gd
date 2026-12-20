@@ -59,6 +59,17 @@ func load_catalog(source: Variant) -> String:
 	for skill: Dictionary in source.skills:
 		if not staged.chapters.has(skill.get("unlock_chapter")) or skill.get("effect_id") != skill.id:
 			return "Invalid skill: " + skill.id
+		if skill.get("kind") not in ["active", "unique"] or not skill.get("name") is String:
+			return "Invalid skill metadata: " + skill.id
+		for field: String in ["mp", "power", "cooldown_seconds"]:
+			var value: Variant = skill.get(field)
+			if not (value is float or value is int) or not is_finite(value) or value < 0:
+				return "Invalid skill balance: " + skill.id
+		if skill.mp > 12 or skill.mp != floor(skill.mp) or skill.cooldown_seconds <= 0:
+			return "Invalid skill cost: " + skill.id
+	for id: String in SkillRunner.NOTES:
+		if not staged.skills.has(id) or staged.skills[id].field("kind") != "active":
+			return "Missing playable skill: " + id
 	for actor: Dictionary in source.characters:
 		if not staged.chapters.has(actor.get("first_chapter")):
 			return "Invalid character: " + actor.id

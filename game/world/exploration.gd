@@ -11,6 +11,9 @@ var player := CaveExplorer.new()
 var camera := Camera2D.new()
 var focus_point := Vector2.ZERO
 var hud := CaveHud.new()
+var book: SkillBook
+var sage := SagePanel.new()
+var bindings := SkillInput.new()
 var found := {}
 var anchor := "cave_entry"
 var anchor_mark := "E"
@@ -22,13 +25,19 @@ var changing := false
 func _ready() -> void:
 	BattleInput.bind()
 	CaveExplorer.bind_inputs()
+	book = SkillBook.new(trial)
 	if trial:
+		book.restore_recipes(SaveService.read_research().get("recipes", []))
 		anchor = "serpent_pit"
 		anchor_name = "Trial entrance"
 	add_child(camera)
 	var canvas := CanvasLayer.new()
 	add_child(canvas)
 	canvas.add_child(hud)
+	canvas.add_child(sage)
+	sage.hide()
+	sage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud.bindings = bindings
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_enter(anchor)
 
@@ -58,6 +67,10 @@ func _enter(id: String, recall := false) -> void:
 	battle = Encounter.new()
 	battle.setup(room, player, Settings.difficulty)
 	battle.hero.hp = health
+	battle.skills.book = book
+	if recall:
+		book.mp = 40
+		book.charge_sources.clear()
 	hud.battle = battle
 	hud.checkpoint = anchor_name
 	hud.show_room(room, player)
@@ -76,7 +89,7 @@ func _follow(delta: float, snap := false) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if changing or hud.selection >= 0 or battle.hero.hp <= 0 or battle.won:
+	if changing or sage.visible or hud.selection >= 0 or battle.hero.hp <= 0 or battle.won:
 		return
 	var command := CaveExplorer.read_command()
 	if command.direction.x == 0 and command.direction.y != 0:
@@ -89,6 +102,8 @@ func _physics_process(delta: float) -> void:
 		var prompt: String = {"+": "Set return anchor", "*": "Read echo stone",
 			">": "East passage", "<": "West passage"}.get(mark, "")
 		hud.hint = "" if prompt.is_empty() else ("A    " if hud.controller else "Enter    ") + prompt
+		if battle.skills.prey():
+			hud.hint = ("Down" if hud.controller else bindings.label("absorb")) + "    Predator"
 	hud.queue_redraw()
 
 
@@ -109,6 +124,27 @@ func _input(event: InputEvent) -> void:
 		elif cancel:
 			SceneRouter.go(&"title")
 		return
+	var skill := bindings.read(event)
+	if sage.visible:
+		sage.controller = hud.controller
+		sage.handle(event,cancel,skill == "sage")
+		get_viewport().set_input_as_handled()
+		return
+	if hud.selection < 0 and skill != "":
+		if skill == "sage":
+			battle.hero.pending = null
+			camera.offset = Vector2.ZERO
+			sage.open(battle,found,bindings,hud.controller)
+		elif skill == "absorb":
+			_message(battle.skills.consume())
+		elif skill == "form":
+			_message(battle.skills.switch_form())
+		else:
+			_message(battle.skills.cast(int(skill.right(1)),BattleInput.right_stick()))
+			message_time = 2.4 if hud.hint.begins_with("Tempest Burst ready") else 0.85
+		hud.queue_redraw()
+		get_viewport().set_input_as_handled()
+		return
 	if hud.selection >= 0 and (hud.guide or event.is_action_pressed("target")):
 		if cancel or event.is_action_pressed("map"):
 			hud.guide = false
@@ -117,6 +153,8 @@ func _input(event: InputEvent) -> void:
 		hud.queue_redraw()
 		return
 	if hud.selection < 0:
+		if battle.skills.recovery > 0 and (event.is_action_pressed("light") or event.is_action_pressed("heavy")):
+			return
 		for action: StringName in [&"dodge", &"light", &"heavy", &"target"]:
 			if event.is_action_pressed(action):
 				var aim := BattleInput.right_stick()

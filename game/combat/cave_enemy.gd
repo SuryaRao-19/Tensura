@@ -21,6 +21,11 @@ var push := Vector2.ZERO
 var aggro := false
 var elite := false
 var summoned := false
+var absorbed := false
+var bound := 0.0
+var soaked := 0.0
+var venom_time := 0.0
+var venom_hits := 0
 var facing := -1
 var damage_scale: float
 var radius := 9.0
@@ -59,7 +64,7 @@ func hit(attack: Strike) -> int:
 	if mode in [Mode.TRANSITION, Mode.DEAD] or not attack.claim(uid, &"cave"):
 		return 0
 	var shell := kind == "beetle" and mode == Mode.CHASE and not attack.heavy
-	var amount := Strike.damage(attack.power, 5, 1.0, 70 if shell else 8,
+	var amount := Strike.damage(attack.power, 5 if attack.skill_id == "" else 0, 1.0, 70 if shell else 8,
 		1.25 if kind == "beetle" and attack.heavy else 1.0, 1.6 if attack.critical else 1.0)
 	var before := hp
 	hp = maxi(0, hp - amount)
@@ -71,6 +76,9 @@ func hit(attack: Strike) -> int:
 		hide()
 	elif boss and phase < 3 and hp * 100 <= maximum * (70 if phase == 1 else 35):
 		phase += 1
+		venom_hits = 0
+		bound = 0
+		soaked = 0
 		timer = 1.0
 		mode = Mode.TRANSITION
 		strike = null

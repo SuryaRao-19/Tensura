@@ -7,15 +7,15 @@ const DEAD_ZONE := 0.22
 var facing := Vector2.DOWN
 var stride := 0.0
 var moving := false
+var collider := CollisionShape2D.new()
 
 
 func _ready() -> void:
 	motion_mode = MOTION_MODE_FLOATING
-	var shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
 	circle.radius = 6
-	shape.shape = circle
-	add_child(shape)
+	collider.shape = circle
+	add_child(collider)
 
 
 static func bind_inputs() -> void:

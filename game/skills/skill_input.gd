@@ -1,0 +1,38 @@
+class_name SkillInput
+extends RefCounted
+
+const DEFAULTS := {"slot0":KEY_Q,"slot1":KEY_E,"slot2":KEY_R,"slot3":KEY_F,
+	"absorb":KEY_G,"sage":KEY_T,"form":KEY_C}
+const PAD := [JOY_BUTTON_X,JOY_BUTTON_Y,JOY_BUTTON_A,JOY_BUTTON_B]
+var keys := DEFAULTS.duplicate()
+
+
+func _init() -> void:
+	# Preserve existing M03 remaps. Display the replacement wherever it is used.
+	for action: String in keys:
+		if keys[action] in Settings.keys.values():
+			for code in range(KEY_1, KEY_9+1):
+				if not code in keys.values() and not code in Settings.keys.values():
+					keys[action] = code
+					break
+
+
+func label(action: String) -> String:
+	return OS.get_keycode_string(keys[action])
+
+
+func read(event: InputEvent) -> String:
+	if event is InputEventKey and event.pressed and not event.echo:
+		for action: String in keys:
+			if event.physical_keycode == keys[action]:
+				return action
+	if event is InputEventJoypadButton and event.pressed:
+		if event.button_index == JOY_BUTTON_LEFT_STICK:
+			return "sage"
+		if event.button_index == JOY_BUTTON_DPAD_DOWN:
+			return "absorb"
+		if event.button_index == JOY_BUTTON_DPAD_UP:
+			return "form"
+		if event.button_index in PAD and Input.get_joy_axis(event.device, JOY_AXIS_TRIGGER_RIGHT) > 0.45:
+			return "slot%d" % PAD.find(event.button_index)
+	return ""

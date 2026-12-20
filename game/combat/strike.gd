@@ -20,6 +20,7 @@ var phase := Phase.WINDUP
 var victims := {}
 var serial: int
 var critical := false
+var skill_id := ""
 
 
 func _init(id: int, team: StringName, aim: Vector2, frames: Vector3, strength: int, radius: float, charged := false) -> void:
