@@ -2,6 +2,7 @@ extends Node
 ## Never promote orphaned temp files. Recovery from a backup is always explicit.
 
 const SLOTS := 5
+var active_slot := 0
 var directory := "user://saves"
 
 
@@ -30,14 +31,13 @@ func _decode(file: String, slot: int) -> Dictionary:
 	var map := Registry.lookup("maps", data.map_id)
 	if not map or not Registry.lookup("chapters", data.chapter_id) or data.spawn_id != map.field("spawn"):
 		return {}
-	# Until M02+ provides reviewed routes and progression, accept only the initial checkpoint.
-	if data.chapter_id != "prologue" or data.map_id != "modern_world" or data.companion != "":
+	if data.companion != "":
 		return {}
 	for key: String in ["skills", "forms"]:
-		if not data.get(key) is Array or not data[key].is_empty():
+		if not data.get(key) is Array:
 			return {}
 	for key: String in ["inventory", "quests", "flags", "buildings", "relationships", "cooldowns", "equipment"]:
-		if not data.get(key) is Dictionary or not data[key].is_empty():
+		if not data.get(key) is Dictionary:
 			return {}
 	if not data.get("player") is Dictionary or data.player.size() != 3:
 		return {}
@@ -48,6 +48,13 @@ func _decode(file: String, slot: int) -> Dictionary:
 			return {}
 	if data.player.level != 1 or data.player.hp < 1 or data.player.hp > 100 or data.player.mp > 40:
 		return {}
+	if data.chapter_id == "c1":
+		return data if ChapterRecord.valid(data) else {}
+	if data.chapter_id != "prologue" or data.map_id != "modern_world":
+		return {}
+	for key in ["skills","forms","inventory","quests","flags","buildings","relationships","cooldowns","equipment"]:
+		if not data[key].is_empty():
+			return {}
 	return data
 
 
@@ -99,8 +106,13 @@ func load_slot(slot: int, from_backup := false) -> Error:
 
 func slot_status(slot: int) -> String:
 	var file := path(slot)
-	if not _decode(file, slot).is_empty():
-		return "Prologue"
+	var data := _decode(file,slot)
+	if not data.is_empty():
+		if data.chapter_id == "prologue":
+			return "Prologue"
+		if data.flags.has("exit"):
+			return "Chapter clear"
+		return ["Entrance","Mirror Pool","Echo Depths","Chamber"][ChapterRecord.MAPS.find(data.map_id)]
 	if not _decode(file + ".bak", slot).is_empty():
 		return "Backup available"
 	return "Unreadable" if FileAccess.file_exists(file) else "Empty"
@@ -148,3 +160,52 @@ func record_recipe(id: String) -> bool:
 		if DirAccess.rename_absolute(file+".bak.tmp", file+".bak") != OK:
 			return false
 	return DirAccess.rename_absolute(temp, file) == OK
+
+
+func latest() -> int:
+	var recent := 0
+	var stamp := -1
+	for slot in range(1,SLOTS+1):
+		var file := path(slot)
+		if not _decode(file,slot).is_empty() and FileAccess.get_modified_time(file) > stamp:
+			stamp = FileAccess.get_modified_time(file)
+			recent = slot
+	return recent
+
+
+func begin(slot: int) -> Error:
+	if slot < 1 or slot > SLOTS or slot_status(slot) != "Empty":
+		return ERR_ALREADY_EXISTS
+	return checkpoint(slot,GameState.initial())
+
+
+func checkpoint(slot: int, next: Dictionary) -> Error:
+	var previous := GameState.state
+	GameState.state = next
+	GameState.checkpoint_safe = true
+	var error := store(slot)
+	GameState.checkpoint_safe = false
+	if error != OK:
+		GameState.state = previous
+	else:
+		active_slot = slot
+	return error
+
+
+func resume_slot(slot: int, recover := false) -> Error:
+	if recover:
+		if slot_status(slot) != "Backup available":
+			return ERR_INVALID_PARAMETER
+		# Explicit recovery leaves the backup intact and preserves the damaged file.
+		var file := path(slot)
+		var backup := _decode(file+".bak",slot)
+		if backup.is_empty() or _write_verified(file+".tmp",backup,slot) != OK:
+			return ERR_FILE_CANT_WRITE
+		if FileAccess.file_exists(file) and DirAccess.copy_absolute(file,file+".damaged."+str(Time.get_ticks_usec())) != OK:
+			return ERR_FILE_CANT_WRITE
+		if DirAccess.rename_absolute(file+".tmp",file) != OK:
+			return ERR_FILE_CANT_WRITE
+	var error := load_slot(slot)
+	if error == OK:
+		active_slot = slot
+	return error
