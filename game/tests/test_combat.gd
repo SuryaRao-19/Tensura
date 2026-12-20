@@ -18,6 +18,11 @@ func _active(power := 12) -> Strike:
 	return strike
 
 
+func _pool(foe: CaveEnemy) -> Dictionary:
+	# A redraw can occur before the asynchronous room transfer clears hazards.
+	return {"source": foe, "pos": foe.position, "v": Vector2.ZERO, "life": 2.3, "amount": 7}
+
+
 func _scene(trial := true) -> Node2D:
 	var scene := preload("res://world/exploration.tscn").instantiate()
 	scene.trial = trial
@@ -162,7 +167,7 @@ func test_boss_phase_once_clear_hazards_and_victory() -> void:
 	scene.player.position = boss.position - Vector2(28,0)
 	var state := GameState.state.duplicate(true)
 	for threshold: int in [70,35]:
-		fight.hazards.append({})
+		fight.hazards.append(_pool(boss))
 		boss.hp = int(boss.maximum * threshold / 100) + 1
 		fight._resolve(_active())
 		assert_eq(boss.phase, 2 if threshold == 70 else 3)
@@ -183,7 +188,7 @@ func test_defeat_reload_anchor_preserves_discoveries() -> void:
 	scene.player.position = scene.room.points["+"]
 	scene.interact()
 	scene.battle.hero.receive(120, Vector2.RIGHT)
-	scene.battle.hazards.append({})
+	scene.battle.hazards.append(_pool(scene.battle.foes[0]))
 	scene._physics_process(DT)
 	assert_eq(scene.battle.hero.hp, 0)
 	await scene._transfer(scene.anchor, true)
