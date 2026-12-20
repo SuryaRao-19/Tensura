@@ -28,3 +28,9 @@ Surya authorized movement and maps. Use a separate cave survey scene to exercise
 Keep the serpent in a replayable training arena accessed through the title. This lets the owner judge timing and difficulty before deciding on chapter placement. Keep the Sealed Chamber peaceful. Retain survey discoveries on defeat and reset transient foes and hazards on room entry. Never grant campaign skills, loot or quest flags in a trial. Proposed tuning and art remain subject to review.
 
 Use one physics timeline per strike to drive the active window, drawn arc and victim set. Keep cooldowns running during the local 40 ms visual hold. Prototype enemies and sounds are original, offline and registered for replacement or approval. Keep the existing dependency lock. See docs/m03 for test coverage and balance concerns.
+
+## 2026-12-20 · M04
+
+Surya approved M03. Keep cave absorption and guidance introductory, with five available cave effects and no campaign writes. The C2 seed for unique skills remains a balance reference pending licensed verification. Use the existing optional serpent trial as a noncanonical research space. The five synthesis names and the Tempest Burst practice sequence confer no campaign unlocks. A separate versioned training file records recipe IDs and reconstructs spent ingredients. All other practice state lasts for the session.
+
+For review, use a 25% absorption threshold, a 48 px approach, a 4 MP cost floor including Body Slam, 3 mastery gains per skill per room and 12 total, and passive expansion at 5 and 10 spent points. Slime remains the only live form. Test the post-Shizu clearance and sword rules with isolated fixtures. Keep wolf, extra forms and unresolved resistance timing sealed. Preserve all earlier licensing and canon questions. See docs/m04 for controls and evidence.

@@ -16,3 +16,7 @@ Added a private survey of four authored Storm Dragon Cave rooms with 16 px terra
 ## M03 · 2026-12-20
 
 Added real-time strikes, dodge, defense, counters, status effects, damage feedback and a field guide to the cave survey. Introduced patrolling beetles, ranged spiders, an elite with a hatchling and a separate three-phase serpent trial. Added difficulty and combat key settings, original temporary visuals and synthesized cues. Added 17 combat tests, two frame-rate runs and release package checks. Preserved all 304 feature rows and existing canon and licensing review tasks.
+
+## M04 · 2026-12-20
+
+Added manual Predator absorption, offline Great Sage, four active slots, six five-rank branches, two to four passive slots, two presets and free respec. Added MP, skill cooldowns, capped mastery, elemental combinations, a trial finisher and five original synthesis recipes. A separate training record persists confirmed recipes. Added guarded form changes and collision checks without opening story forms. Registered original interface art and added 19 automated tests. All 304 feature rows, the skill seed and the dependency lock remain unchanged.

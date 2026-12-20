@@ -2,13 +2,13 @@
 
 Surya Rao · LucidForge Studios · Private, unofficial fan project
 
-![Serpent trial attack warning](docs/m03/trial.png)
+![Great Sage scanning a web spider in the cave](docs/m04/sage.png)
 
-**M03 · Action combat and enemy AI.** Choose **Explore the cave** to fight beetles and spiders, collect four echoes and set a return anchor. Choose **Serpent trial** for a replayable three-phase fight. Both are private training sessions. They leave campaign slots and story unlocks untouched. All 304 planned features remain tracked.
+**M04 · Predator, Great Sage and skills.** Choose **Explore the cave**, weaken an amber beetle and press G near its violet mark to absorb it. Press T for offline analysis, skills and builds. Choose **Serpent trial** for synthesis practice and a hidden finisher. Training recipes persist separately from campaign slots. All 304 planned features remain tracked.
 
-Move with WASD and run with Shift. Tap J to chain strikes, hold and release K to charge, press Space to dodge, and hold L to guard. Tab locks onto an enemy. Enter interacts. M opens the map, where Tab opens the field guide. Change difficulty and combat keys under Settings.
+Move with WASD, run with Shift and interact with Enter. Tap J to chain strikes, hold and release K to charge, press Space to dodge, and hold L to guard. Tab locks onto an enemy. Cast with Q, E, R and F. M opens the map. The HUD shows alternate keys when an existing remap takes priority.
 
-[M03 controls, tests and review](docs/m03/README.md) · [Cave survey](docs/m02/README.md) · [Foundation](docs/m01/README.md) · [Board and open clearances](spec/v3/TASKS.md) · [Original specification](spec/v3/README.md) · [M00 research](docs/m00/README.md)
+[M04 controls and review](docs/m04/README.md) · [Combat](docs/m03/README.md) · [Cave survey](docs/m02/README.md) · [Foundation](docs/m01/README.md) · [Board and open clearances](spec/v3/TASKS.md) · [Original specification](spec/v3/README.md) · [M00 research](docs/m00/README.md)
 
 ## Run in this cloud workspace
 
