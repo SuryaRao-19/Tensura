@@ -1,0 +1,133 @@
+M05 private review | 2026-12-20 | build from 9883a1d sources
+$ python3 tools/ci.py --export
+== version ==
+exit 0
+4.7.2.stable.official.ed1daf0bf
+== kit ==
+exit 0
+== planning ==
+exit 0
+== art-build ==
+exit 0
+21 briefs, 29 stages, 116 facings, 145 portraits
+Passed native bounds, foot line, binary alpha, palette, uniqueness and roster checks
+== art-pack ==
+exit 0
+Stage hashes, approval gates, 156 calibration cells and three rejection cases passed
+== first-import ==
+exit 0
+== second-import ==
+exit 0
+== boot ==
+exit 0
+== cave-boot ==
+exit 0
+== trial-boot ==
+exit 0
+== gallery-boot ==
+exit 0
+== tests ==
+exit 0
+Totals
+------
+Scripts               6
+Tests                68
+Passing Tests        68
+Asserts            2151
+Time              9.444s
+
+
+---- All tests passed! ----
+== combat-30 ==
+exit 0
+== combat-60 ==
+exit 0
+== runner-negative-control ==
+exit 1 (expected failure)
+== release-import ==
+exit 0
+== windows-export ==
+exit 0
+== packed-boot ==
+exit 0
+== packed-trial ==
+exit 0
+== packed-gallery ==
+exit 0
+d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562 TempestOrigins.exe
+da5bb142c8b00c10904a1259970320a75d91c5851610331224f4d72477643d22 TempestOrigins.pck
+M05 gate passed
+== planning ==
+test_asset_coverage (__main__.Planning.test_asset_coverage) ... ok
+test_chapter_order (__main__.Planning.test_chapter_order) ... ok
+test_feature_retention (__main__.Planning.test_feature_retention) ... ok
+test_kit_and_prompts (__main__.Planning.test_kit_and_prompts) ... ok
+test_link_coverage_and_pins (__main__.Planning.test_link_coverage_and_pins) ... ok
+test_map_contract (__main__.Planning.test_map_contract) ... ok
+test_progressive_reachability (__main__.Planning.test_progressive_reachability) ... ok
+test_skill_seed (__main__.Planning.test_skill_seed) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.006s
+
+OK
+== tests ==
+res://tests/test_art.gd
+8/8 passed.
+17/17 passed.
+13/13 passed.
+3/3 passed.
+19/19 passed.
+8/8 passed.
+Tests                68
+Passing Tests        68
+Asserts            2151
+Time              9.444s
+== combat-30 ==
+17/17 passed.
+Tests                17
+Passing Tests        17
+Asserts             121
+Time              2.983s
+== combat-60 ==
+17/17 passed.
+Tests                17
+Passing Tests        17
+Asserts             121
+Time              2.714s
+== Unapproved stage refusal, exit 1, no output ==
+ValueError: Owner turnaround review pending
+== ZIP checks ==
+180 ZIP entries. All 29 review boards, strips, layer composites, mask sizes and pending records passed.
+19 unique candidate URLs in review records match proxy log.
+Palette size range 13 23
+No errors detected in compressed data of builds/TempestOrigins-M05-Art.zip.
+No errors detected in compressed data of builds/TempestOrigins-M05-Windows.zip.
+ef7846a6e251b2626b5f3c041264da86fb918feb5c92ecca57624b4af893c484  builds/TempestOrigins-M05-Art.zip
+e2aeab8dde06f18998c2bbeb960d90983204a8721437dfd136e2add0dc4b6193  builds/TempestOrigins-M05-Windows.zip
+== Final interactive PCK run with unshare -Urn ==
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+== Character reference attempts, proxy denied tunnels ==
+https://www.ten-sura.com/character/benimaru <urlopen error Tunnel connection failed: 403 Forbidden>
+https://www.ten-sura.com/character/gabiru <urlopen error Tunnel connection failed: 403 Forbidden>
+https://www.ten-sura.com/character/gazel <urlopen error Tunnel connection failed: 403 Forbidden>
+https://www.ten-sura.com/character/geld <urlopen error Tunnel connection failed: 403 Forbidden>
+https://www.ten-sura.com/character/gelmud <urlopen error Tunnel connection failed: 403 Forbidden>
+https://www.ten-sura.com/character/gobta <urlopen error Tunnel connection failed: 403 Forbidden>
+https://www.ten-sura.com/character/hakurou <urlopen error Tunnel connection failed: 403 Forbidden>
+https://www.ten-sura.com/character/ifrit <urlopen error Tunnel connection failed: 403 Forbidden>
+https://www.ten-sura.com/character/kaijin <urlopen error Tunnel connection failed: 403 Forbidden>
+https://www.ten-sura.com/character/kurobe <urlopen error Tunnel connection failed: 403 Forbidden>
+https://www.ten-sura.com/character/ranga <urlopen error Tunnel connection failed: 403 Forbidden>
+https://www.ten-sura.com/character/rigurd <urlopen error Tunnel connection failed: 403 Forbidden>
+https://www.ten-sura.com/character/rimuru <urlopen error Tunnel connection failed: 403 Forbidden>
+https://www.ten-sura.com/character/shion <urlopen error Tunnel connection failed: 403 Forbidden>
+https://www.ten-sura.com/character/shizu <urlopen error Tunnel connection failed: 403 Forbidden>
+https://www.ten-sura.com/character/shuna <urlopen error Tunnel connection failed: 403 Forbidden>
+https://www.ten-sura.com/character/souei <urlopen error Tunnel connection failed: 403 Forbidden>
+https://www.ten-sura.com/character/treyni <urlopen error Tunnel connection failed: 403 Forbidden>
+https://www.ten-sura.com/character/veldora <urlopen error Tunnel connection failed: 403 Forbidden>

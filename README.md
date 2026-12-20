@@ -2,17 +2,21 @@
 
 Surya Rao · LucidForge Studios · Private, unofficial fan project
 
-![Great Sage scanning a web spider in the cave](docs/m04/sage.png)
+![Rimuru after Shizu in the private art gallery](docs/m05/human.png)
 
-**M04 · Predator, Great Sage and skills.** Choose **Explore the cave**, weaken an amber beetle and press G near its violet mark to absorb it. Press T for offline analysis, skills and builds. Choose **Serpent trial** for synthesis practice and a hidden finisher. Training recipes persist separately from campaign slots. All 304 planned features remain tracked.
+**M05 · Character art pipeline.** Open **Character art** on the title screen. Browse 29 stage studies with Left and Right. Use Up and Down to turn, Enter to change expression, G to toggle gear, S to check the silhouette and Z to check actual scale. A previews an aura and W changes supported weapon finishes. Esc returns to the title.
 
-Move with WASD, run with Shift and interact with Enter. Tap J to chain strikes, hold and release K to charge, press Space to dodge, and hold L to guard. Tab locks onto an enemy. Cast with Q, E, R and F. M opens the map. The HUD shows alternate keys when an existing remap takes priority.
+[Full lineup](docs/m05/lineup.png) · [Review guide and export instructions](docs/m05/README.md) · [Design checks](docs/m05/reviews.csv)
+
+The studies adapt the supplied private briefs and silhouette sheet. They include story spoilers. All 29 need owner review before animation and licensed Season 1 comparisons for accuracy. Gallery choices never unlock campaign forms or skills. All 304 feature rows remain tracked.
+
+For combat choose **Explore the cave** or **Serpent trial**. Move with WASD, run with Shift and interact with Enter. Tap J to chain strikes, hold and release K to charge, press Space to dodge and hold L to guard. Tab locks onto an enemy. Use G for Predator, T for Great Sage and Q, E, R and F to cast. M opens the map.
 
 [M04 controls and review](docs/m04/README.md) · [Combat](docs/m03/README.md) · [Cave survey](docs/m02/README.md) · [Foundation](docs/m01/README.md) · [Board and open clearances](spec/v3/TASKS.md) · [Original specification](spec/v3/README.md) · [M00 research](docs/m00/README.md)
 
 ## Run in this cloud workspace
 
-Use Python 3.11+ and standard Godot 4.7.2. The verified archives are cached locally. From the repository root run
+Use Python 3.11+ and standard Godot 4.7.2. The art tools and CI also use [Pillow 13.0.0](tools/art/requirements.txt), already installed here. The verified archives are cached locally. From the repository root run
 
 ```sh
 python3 tools/prepare.py

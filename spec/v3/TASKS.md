@@ -4,7 +4,7 @@
 - [x] M02 Movement and maps
 - [x] M03 Action combat and enemy AI
 - [x] M04 Predator, Sage and skills
-- [ ] M05 Character art pipeline
+- [x] M05 Character art pipeline
 - [ ] M06 Playable chapter 1 vertical slice
 - [ ] M07 Companions and customization
 - [ ] M08 Settlement and economy
@@ -17,8 +17,9 @@
 
 ## Review status
 
-Surya approved [M03](../../docs/m03/README.md). [M04 Predator, Great Sage and skills](../../docs/m04/README.md) is ready for owner review. M05 Character art pipeline awaits approval.
+Surya approved [M04](../../docs/m04/README.md). [M05 Character art pipeline](../../docs/m05/README.md) is ready for review. M06 Playable chapter 1 vertical slice awaits approval.
 
+- [ ] Character review — compare all [29 revision 01 studies](../../docs/m05/reviews.csv) against licensed Season 1 evidence. Record episode and time, stage corrections, owner decision and rights separately. Keep animation blocked for each unapproved revision.
 - [ ] Balance — compare sustained light attacks with parry and charged strategies on Normal and Hard. Check serpent lane visibility along arena walls and enemy pathfinding near gaps.
 - [ ] Progression — connect reviewed story grants and persistent campaign skill state at M06 and later milestones. Preserve all remaining skills, recipes, passives and endgame features. Verify Shizu, sword use, wolf and extra forms before enabling them. Keep trial rewards separate.
 - [ ] Combat follow-up — retest trial-only elemental chains and finisher balance (01-13/14, 01-23, 01-25) at campaign integration. Add companion combos (01-24) in M07 and extend the field guide (09-18) with each enemy group.

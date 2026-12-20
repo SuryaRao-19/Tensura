@@ -20,3 +20,7 @@ Added real-time strikes, dodge, defense, counters, status effects, damage feedba
 ## M04 · 2026-12-20
 
 Added manual Predator absorption, offline Great Sage, four active slots, six five-rank branches, two to four passive slots, two presets and free respec. Added MP, skill cooldowns, capped mastery, elemental combinations, a trial finisher and five original synthesis recipes. A separate training record persists confirmed recipes. Added guarded form changes and collision checks without opening story forms. Registered original interface art and added 19 automated tests. All 304 feature rows, the skill seed and the dependency lock remain unchanged.
+
+## M05 · 2026-12-20
+
+Added a private character gallery, editable pixel drawing sources, 29 stage studies for 21 briefs, 116 directional poses, 145 portraits, separate gear and mask layers, optional finishes and an aura preview. Added stage review records, animation export checks, strike timing tests and an offline art review bundle. Updated the combat test fixtures to supply valid hazards during asynchronous redraws. Kept all 304 planned features, campaign gates and live player art intact.
