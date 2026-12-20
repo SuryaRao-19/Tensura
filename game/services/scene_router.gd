@@ -1,6 +1,9 @@
 extends Node
 
-const ROUTES := {&"title": "res://ui/title.tscn"}
+const ROUTES := {
+	&"title": "res://ui/title.tscn",
+	&"cave": "res://world/exploration.tscn",
+}
 
 
 func go(route: StringName) -> Error:

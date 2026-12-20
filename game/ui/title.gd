@@ -66,14 +66,15 @@ func _show_page(next: String, selected := 0) -> void:
 	items.clear()
 	licenses_view = null
 	_label("L U C I D F O R G E   S T U D I O S", 31, 21, 8, TEAL)
-	_label("M01   /   PRIVATE BUILD", 31, 244, 8, Color("9bbacb"))
+	_label("M02   /   PRIVATE BUILD", 31, 244, 8, Color("9bbacb"))
 	match page:
 		"home":
 			_label("T E M P E S T   O R I G I N S", 32, 89, 11, GOLD)
-			_button("Save slots", 121, _show_page.bind("slots"))
-			_button("Settings", 145, _show_page.bind("settings"))
-			_button("Credits", 169, _show_page.bind("credits"))
-			_button("Exit", 193, _show_page.bind("exit"))
+			_button("Explore the cave", 111, SceneRouter.go.bind(&"cave"))
+			_button("Save slots", 135, _show_page.bind("slots"))
+			_button("Settings", 159, _show_page.bind("settings"))
+			_button("Credits", 183, _show_page.bind("credits"))
+			_button("Exit", 207, _show_page.bind("exit"))
 		"slots":
 			_label("Save slots", 30, 51, 18)
 			for slot in range(1, 6):
@@ -148,7 +149,7 @@ func _back() -> void:
 	elif page == "home":
 		_show_page("exit")
 	else:
-		_show_page("home", ["slots", "settings", "credits", "exit"].find(page))
+		_show_page("home", ["cave", "slots", "settings", "credits", "exit"].find(page))
 
 
 func _input(event: InputEvent) -> void:

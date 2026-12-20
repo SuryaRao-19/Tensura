@@ -2,6 +2,7 @@ extends Node
 
 const CATALOG := "res://data/catalog.json"
 var _indexes: Dictionary = {}
+var _routes: Dictionary = {}
 
 
 func _ready() -> void:
@@ -46,14 +47,29 @@ func load_catalog(source: Variant) -> String:
 	for map: Dictionary in world.maps:
 		if not staged.chapters.has(map.get("chapter")) or map.get("spawn") != "entry":
 			return "Invalid map: " + map.id
+	var routes := {}
 	for edge: Variant in world.edges:
 		if not edge is Dictionary or not staged.maps.has(edge.get("a")) or not staged.maps.has(edge.get("b")):
 			return "Dangling portal"
+		if not edge.get("bidirectional") is bool:
+			return "Invalid direction"
+		routes.get_or_add(edge.a, []).append(edge.b)
+		if edge.bidirectional:
+			routes.get_or_add(edge.b, []).append(edge.a)
 	for skill: Dictionary in source.skills:
 		if not staged.chapters.has(skill.get("unlock_chapter")) or skill.get("effect_id") != skill.id:
 			return "Invalid skill: " + skill.id
 	for actor: Dictionary in source.characters:
 		if not staged.chapters.has(actor.get("first_chapter")):
 			return "Invalid character: " + actor.id
+	_routes = routes
 	_indexes = staged
 	return ""
+
+
+func can_travel(origin: String, target: String, unlocked: Array, credits_seen := false) -> bool:
+	if not target in _routes.get(origin, []):
+		return false
+	if target == "developer_room" and not credits_seen:
+		return false
+	return lookup("maps", target).field("chapter") in unlocked

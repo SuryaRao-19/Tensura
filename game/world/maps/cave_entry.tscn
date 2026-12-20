@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/cave_map.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/cavern/cave_entry.png" id="2"]
+
+[node name="cave_entry" type="Node2D"]
+script = ExtResource("1")
+map_id = "cave_entry"
+room_name = "Cave Entrance"
+discovery = "A spring runs beneath the stone."
+west = ""
+east = "cave_pool"
+terrain = ExtResource("2")
+plan = PackedStringArray("########################",
+"#####...#####....#######",
+"###..*..####...C..######",
+"####...#####...~~...####",
+"#####g######..~~~~..C.##",
+"##C....C..###..~~~....##",
+"#....C....~~~...C..:..##",
+"#......+..~~~~....::..##",
+"#..E::::::====:::::..>##",
+"##..:.....~~~...C.....##",
+"##....C..~~~~~.....C.###",
+"###.....~~~~~....#######",
+"####..C..~~....#########",
+"######.......###########",
+"########################",
+"########################")

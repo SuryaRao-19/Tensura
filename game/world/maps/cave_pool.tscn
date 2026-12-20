@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/cave_map.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/cavern/cave_pool.png" id="2"]
+
+[node name="cave_pool" type="Node2D"]
+script = ExtResource("1")
+map_id = "cave_pool"
+room_name = "Mirror Pool"
+discovery = "Ripples converge at a single point."
+west = "cave_entry"
+east = "cave_depths"
+terrain = ExtResource("2")
+plan = PackedStringArray("########################",
+"####...#######...#######",
+"##....C..###....C....###",
+"#....~.....C.::....:..##",
+"#..~~~~....:::~~~~.::.##",
+"#..~~~~~..::~~~~~~..:>##",
+"#..C~~~~~.:~~~~~~~....##",
+"##...C.~~.=~~~C..~~...##",
+"#.<E:::..:=~~~..*.~.C.##",
+"#...C.:::.:~~~...C~...##",
+"##....~~~.+~~~~g~~~..###",
+"###..~~~~...~~~.~~...###",
+"####..~~.C.........C.###",
+"#####.........C....#####",
+"########...#############",
+"########################")

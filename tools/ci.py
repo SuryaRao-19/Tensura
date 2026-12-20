@@ -1,4 +1,4 @@
-"""Offline, clean-room M01 gate. Requires the pinned Godot binary and prepared archive cache."""
+"""Offline, clean-room M02 gate. Requires the pinned Godot binary and prepared archive cache."""
 import argparse
 import hashlib
 import os
@@ -27,7 +27,7 @@ def run(label, command, *, env, cwd, expected_failure=False):
     clean = not re.search(r"ERROR:|WARNING:|\d+ Orphans|crashed with signal", log)
     ok = result.returncode == 0
     if expected_failure:
-        ok = result.returncode != 0 and "M01_SENTINEL" in log and re.search(r"Failing Tests\s+1\b", log)
+        ok = result.returncode != 0 and "M02_SENTINEL" in log and re.search(r"Failing Tests\s+1\b", log)
     if not ok or not clean:
         print(log[-3500:])
         raise SystemExit(f"Check {label} failed. See {LOGS / (label + '.log')}")
@@ -77,15 +77,16 @@ def pipeline(tmp, export):
     godot("first-import", "--import")
     godot("second-import", "--import")
     godot("boot", "--quit-after", "8")
+    godot("cave-boot", "res://world/exploration.tscn", "--quit-after", "8")
     gut = ("-s", "addons/gut/gut_cmdln.gd", "-gexit")
     suite = godot("tests", *gut, "-gdir=res://tests", "-ginclude_subdirs")
     total = re.search(r"^Tests\s+(\d+)$", suite, re.M)
     passed = re.search(r"^Passing Tests\s+(\d+)$", suite, re.M)
-    check(total and passed and int(total[1]) >= 16 and total[1] == passed[1],
+    check(total and passed and int(total[1]) >= 24 and total[1] == passed[1],
           "Incomplete test run")
     print(suite[suite.rindex("Totals"):].strip())
     sentinel = game / "negative.gd"
-    sentinel.write_text('extends GutTest\nfunc test_failure():\n\tassert_true(false, "M01_SENTINEL")\n')
+    sentinel.write_text('extends GutTest\nfunc test_failure():\n\tassert_true(false, "M02_SENTINEL")\n')
     godot("runner-negative-control", *gut, "-gtest=res://negative.gd", fail=True)
     if not export:
         return
@@ -106,7 +107,11 @@ def pipeline(tmp, export):
     packed = [line for line in log.splitlines() if "Storing File:" in line]
     check(packed and not any("addons/gut/" in line or "res://tests/" in line or
                              "branch.dialogue" in line for line in packed), "Test content in build")
-    for path in ["data/catalog.json", "assets/notices.txt", "ui/title.tscn.remap"]:
+    required = ["data/catalog.json", "assets/notices.txt", "ui/title.tscn.remap",
+                "world/exploration.tscn.remap"]
+    for name in ("cave_entry", "cave_pool", "cave_depths", "veldora_chamber"):
+        required.extend([f"world/maps/{name}.tscn.remap", f"assets/cavern/{name}.png.import"])
+    for path in required:
         check(any(path in line for line in packed), f"Missing {path}")
     with exe.open("rb") as f:
         check(f.read(2) == b"MZ", "Missing executable")
@@ -121,7 +126,7 @@ def pipeline(tmp, export):
         shutil.copy2(file, LOGS.parent / file.name)
     notices_file = LOGS.parent / "NOTICES.txt"
     shutil.copy2(ROOT / "game/assets/notices.txt", notices_file)
-    with zipfile.ZipFile(LOGS.parent / "TempestOrigins-M01-Windows.zip", "w", zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(LOGS.parent / "TempestOrigins-M02-Windows.zip", "w", zipfile.ZIP_DEFLATED) as z:
         for item in [exe, pck, notices_file]:
             z.write(item, item.name)
 
@@ -134,4 +139,4 @@ if __name__ == "__main__":
     LOGS.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="tempest-ci-") as folder:
         pipeline(Path(folder), args.export)
-    print("M01 gate passed")
+    print("M02 gate passed")
