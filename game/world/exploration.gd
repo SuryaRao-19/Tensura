@@ -3,6 +3,8 @@ extends Node2D
 
 const ROOMS := ["cave_entry", "cave_pool", "cave_depths", "veldora_chamber"]
 const HALF_VIEW := Vector2(240, 135)
+@export var trial := false
+var battle: Encounter
 var room: CaveMap
 var effects: CaveEffects
 var player := CaveExplorer.new()
@@ -18,13 +20,17 @@ var changing := false
 
 
 func _ready() -> void:
+	BattleInput.bind()
 	CaveExplorer.bind_inputs()
+	if trial:
+		anchor = "serpent_pit"
+		anchor_name = "Trial entrance"
 	add_child(camera)
 	var canvas := CanvasLayer.new()
 	add_child(canvas)
 	canvas.add_child(hud)
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_enter("cave_entry")
+	_enter(anchor)
 
 
 func _enter(id: String, recall := false) -> void:
@@ -34,7 +40,7 @@ func _enter(id: String, recall := false) -> void:
 		room.actors.remove_child(player)
 		remove_child(room)
 		room.queue_free()
-	var scene: PackedScene = load(Registry.lookup("maps", id).field("scene"))
+	var scene: PackedScene = preload("res://world/maps/serpent_pit.tscn") if trial else load(Registry.lookup("maps", id).field("scene"))
 	room = scene.instantiate()
 	add_child(room)
 	room.actors.add_child(player)
@@ -47,6 +53,13 @@ func _enter(id: String, recall := false) -> void:
 	room.add_child(effects)
 	effects.examined = found.has(id)
 	effects.lit = anchor == id and anchor_mark == "+"
+	var health := battle.hero.hp if battle and not recall else 100
+	player.modulate = Color.WHITE
+	battle = Encounter.new()
+	battle.setup(room, player, Settings.difficulty)
+	battle.hero.hp = health
+	hud.battle = battle
+	hud.checkpoint = anchor_name
 	hud.show_room(room, player)
 	message_time = 0
 	hud.hint = ""
@@ -57,15 +70,18 @@ func _follow(delta: float, snap := false) -> void:
 	var target := player.position.clamp(HALF_VIEW, Vector2(room.size) - HALF_VIEW)
 	focus_point = target if snap or Settings.reduced_motion else focus_point.lerp(target, 1.0 - exp(-12.0 * delta))
 	camera.position = focus_point.round()
+	camera.offset = Vector2.ZERO
+	if battle.shake > 0 and not Settings.reduced_motion:
+		camera.offset.x = 1 if Engine.get_physics_frames() % 2 else -1
 
 
 func _physics_process(delta: float) -> void:
-	if changing or hud.selection >= 0:
+	if changing or hud.selection >= 0 or battle.hero.hp <= 0 or battle.won:
 		return
 	var command := CaveExplorer.read_command()
 	if command.direction.x == 0 and command.direction.y != 0:
 		command.direction = room.guide_slime(player.position, command.direction)
-	player.advance(command, delta)
+	battle.step(command, delta, Input.is_action_pressed("guard"))
 	_follow(delta)
 	message_time -= delta
 	if message_time <= 0:
@@ -83,10 +99,39 @@ func _input(event: InputEvent) -> void:
 		hud.controller = false
 	if changing:
 		return
-	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("map") or (
+	var cancel: bool = event.is_action_pressed("ui_cancel") or (
+		event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B)
+	if event.is_action_released("heavy"):
+		battle.hero.held = false
+	if battle.hero.hp <= 0 or battle.won:
+		if event.is_action_pressed("interact"):
+			_transfer(anchor, true)
+		elif cancel:
+			SceneRouter.go(&"title")
+		return
+	if hud.selection >= 0 and (hud.guide or event.is_action_pressed("target")):
+		if cancel or event.is_action_pressed("map"):
+			hud.guide = false
+		elif event.is_action_pressed("target"):
+			hud.guide = not hud.guide
+		hud.queue_redraw()
+		return
+	if hud.selection < 0:
+		for action: StringName in [&"dodge", &"light", &"heavy", &"target"]:
+			if event.is_action_pressed(action):
+				var aim := BattleInput.right_stick()
+				if event is InputEventMouseButton:
+					aim = player.position.direction_to(get_global_mouse_position())
+				if action == &"dodge":
+					aim = CaveExplorer.read_command().direction
+				battle.command(action, aim)
+				return
+	if cancel or event.is_action_pressed("map") or (
 			event is InputEventJoypadButton and event.button_index == JOY_BUTTON_START and event.pressed):
 		hud.selection = 0 if hud.selection < 0 else -1
 		hud.checkpoint = anchor_name
+		battle.hero.pending = null
+		camera.offset = Vector2.ZERO
 	elif hud.selection >= 0:
 		if event.is_action_pressed("ui_up"):
 			hud.selection = posmod(hud.selection-1, 3)
@@ -97,7 +142,7 @@ func _input(event: InputEvent) -> void:
 				0: hud.selection = -1
 				1: _transfer(anchor, true)
 				2: SceneRouter.go(&"title")
-	elif event.is_action_pressed("ui_accept"):
+	elif event.is_action_pressed("interact") and not trial:
 		interact()
 	hud.queue_redraw()
 
@@ -108,6 +153,7 @@ func interact() -> void:
 		"+":
 			anchor = room.map_id
 			anchor_name = room.room_name
+			hud.checkpoint = anchor_name
 			anchor_mark = "+"
 			effects.lit = true
 			effects.queue_redraw()

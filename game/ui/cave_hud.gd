@@ -5,8 +5,10 @@ const GOLD := Color("ffda86")
 const AQUA := Color("7bffdf")
 const PANEL := Color("091425ee")
 const WHITE := Color("edf9ff")
+var battle: Encounter
 var room: CaveMap
 var player: CaveExplorer
+var guide := false
 var hint := ""
 var discoveries := 0
 var selection := -1
@@ -37,32 +39,45 @@ func label(x: int, y: int, text: String, color := WHITE, size := 10) -> void:
 func _draw() -> void:
 	if not room:
 		return
+	if guide and selection >= 0:
+		_field_guide()
+		return
 	if selection < 0:
 		draw_rect(Rect2i(9, 8, 143, 33), PANEL)
 		draw_rect(Rect2i(9, 8, 2, 33), GOLD)
-		label(18, 21, "STORM DRAGON CAVE", GOLD, 8)
+		label(18, 21, "TRAINING" if battle.boss else "STORM DRAGON CAVE", GOLD, 8)
 		label(18, 35, room.room_name, WHITE, 11)
-		label(122, 35, "%d / 4" % discoveries, AQUA, 9)
+		if not battle.boss:
+			label(122, 35, "%d / 4" % discoveries, AQUA, 9)
+		_bars()
 	var scale_factor := mini(4, 196 / minimap.get_width()) if selection >= 0 else 1
 	var extent := minimap.get_size() * scale_factor
 	var origin := Vector2(112, 121) - extent/2 if selection >= 0 else Vector2(468 - extent.x, 12)
 	if selection >= 0:
 		draw_rect(Rect2i(0, 0, 480, 270), Color("051126df"))
 		label(36, 30, room.room_name, WHITE, 14)
-		label(36, 207, "Pink      You", Color("ff92a9"))
-		label(36, 221, "Gold     Echo stone", GOLD)
-		label(36, 236, "Aqua    Checkpoint", AQUA)
-		label(36, 251, "White   Passage")
-		label(245, 43, "CAVE SURVEY", GOLD, 14)
-		label(245, 65, "Echo stones     %d / 4" % discoveries)
+		if battle.boss:
+			label(36, 200, "Pit serpent", GOLD)
+			label(36, 219, "Step out of the red lane.")
+			label(36, 235, "Strike after the lunge.", AQUA)
+			label(36, 251, "Avoid the green pools.")
+		else:
+			label(36, 207, "Pink      You", Color("ff92a9"))
+			label(36, 221, "Gold     Echo stone", GOLD)
+			label(36, 236, "Aqua    Checkpoint", AQUA)
+			label(36, 251, "White   Passage")
+		label(245, 43, "SERPENT TRIAL" if battle.boss else "CAVE SURVEY", GOLD, 14)
+		label(245, 65, "Difficulty     " + Settings.LEVELS[battle.level])
 		label(245, 81, "Anchor     " + checkpoint, AQUA)
 		for i in 3:
 			if selection == i:
 				draw_rect(Rect2i(240, 97 + i*23, 177, 21), Color("22516a"))
-			label(248, 112 + i*23, ["Resume", "Return to anchor", "Leave for title"][i], GOLD if selection == i else WHITE)
-		label(245, 191, "Leaving resets this survey.", GOLD, 9)
-		label(245, 216, "Left stick    RB run    A interact" if controller else "WASD   Shift run   Enter interact")
+			label(248, 112 + i*23, ["Resume", "Restart trial" if battle.boss else "Return to anchor", "Leave for title"][i], GOLD if selection == i else WHITE)
+		label(245, 186, "X attack   Hold Y to charge" if controller else "%s / LMB attack    Hold %s / RMB to charge" % [Settings.key_label("light"), Settings.key_label("heavy")], GOLD, 9)
+		label(245, 201, "B dodge    LB guard    R3 lock" if controller else "%s dodge    %s guard    %s lock" % [Settings.key_label("dodge"), Settings.key_label("guard"), Settings.key_label("target")], GOLD, 9)
+		label(245, 218, "Left stick    RB run    A interact" if controller else "WASD   Shift run   Enter interact")
 		label(245, 233, "D-pad    A select    B close" if controller else "↑ ↓   Enter select    Esc close")
+		label(245, 251, "R3    Field guide" if controller else Settings.key_label("target") + "    Field guide", AQUA)
 	draw_rect(Rect2(origin - Vector2(3,3), extent + Vector2(6,6)), PANEL)
 	draw_texture_rect(minimap, Rect2(origin, extent), false)
 	for mark: String in room.points:
@@ -76,10 +91,52 @@ func _draw() -> void:
 	draw_circle(here, 3 if selection >= 0 else 1, Color("ff7993"))
 	if selection < 0:
 		var text := hint
+		if battle.hero.hp <= 0 or battle.won:
+			draw_rect(Rect2i(115, 94, 250, 76), PANEL)
+			label(152, 124, "     Trial cleared" if battle.won else "      Defeated", GOLD, 17)
+			label(161, 149, "A    Retry      B    Title" if controller else "Enter    Retry      Esc    Title", AQUA, 11)
+			text = "Trial resets on retry" if battle.boss else "Return to " + checkpoint if checkpoint else "Return to anchor"
 		if text.is_empty():
-			text = "Stick  Move     RB  Run     Back  Map" if controller else "WASD  Move     Shift  Run     M  Map"
+			text = "X  Strike    Y  Charge    B  Dodge    LB  Guard    Back  Map" if controller else "%s  Strike    %s  Charge    %s  Dodge    %s  Guard    M  Map" % [Settings.key_label("light"), Settings.key_label("heavy"), Settings.key_label("dodge"), Settings.key_label("guard")]
 		var w := ceili(ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x) + 18
 		draw_rect(Rect2i((480-w)/2, 241, w, 20), PANEL)
 		label((480-w)/2+9, 255, text, WHITE if hint.is_empty() else GOLD)
 	if fade > 0:
 		draw_rect(Rect2i(0, 0, 480, 270), Color(0.04, 0.07, 0.14, fade))
+
+
+func _bars() -> void:
+	var hero := battle.hero
+	draw_rect(Rect2i(9,41,143,18), PANEL)
+	draw_rect(Rect2i(18,44,94,5), Color("512844"))
+	draw_rect(Rect2i(18,44,roundi(0.94*hero.hp),5), Color("ff8383"))
+	draw_rect(Rect2i(18,52,roundi(94*(1-hero.cooldown/HeroCombat.COOLDOWN)),2), AQUA)
+	label(120,53,str(hero.hp), WHITE, 9)
+	if hero.poisoned > 0 or hero.slow > 0:
+		draw_rect(Rect2i(9,59,70,16), PANEL)
+		label(18,71, "POISON" if hero.poisoned > 0 else "WEBBED", GOLD, 9)
+	if battle.boss:
+		var boss := battle.boss
+		draw_rect(Rect2i(165,8,182,32), PANEL)
+		label(174,21,"PIT SERPENT", GOLD, 9)
+		label(291,21,"Phase %d" % boss.phase, WHITE, 9)
+		draw_rect(Rect2i(174,27,164,6), Color("42243d"))
+		draw_rect(Rect2i(174,27,roundi(164.0*boss.hp/boss.maximum),6), Color("ec6958"))
+		for threshold in [0.35,0.7]:
+			draw_rect(Rect2i(174+roundi(164*threshold),26,1,8), WHITE)
+
+
+func _field_guide() -> void:
+	draw_rect(Rect2i(0, 0, 480, 270), Color("051126f5"))
+	label(35, 37, "CAVE FIELD GUIDE", GOLD, 15)
+	var entries := [
+		["Amber beetle", "Its shell resists light hits while chasing. Charge a heavy blow."],
+		["Web spider", "Sidestep the web. A hit slows you for a short time."],
+		["Brood keeper", "The gold bar marks an elite. It calls one hatchling when hurt."],
+		["Pit serpent", "Leave the red lane. Punish the lunge and avoid the poison trail."]]
+	for i in entries.size():
+		label(35, 62+i*39, entries[i][0], AQUA, 11)
+		label(35, 77+i*39, entries[i][1])
+	label(35, 215, "Time a guard or dodge just before impact for a critical counter.", GOLD)
+	label(35, 232, "Break green crystals to restore up to 15 HP.")
+	label(35, 252, "B    Back" if controller else "Esc    Back", AQUA)

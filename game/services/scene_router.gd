@@ -3,6 +3,7 @@ extends Node
 const ROUTES := {
 	&"title": "res://ui/title.tscn",
 	&"cave": "res://world/exploration.tscn",
+	&"trial": "res://world/trial.tscn",
 }
 
 

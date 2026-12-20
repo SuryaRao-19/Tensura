@@ -46,12 +46,19 @@ static func read_command() -> ActionCommand:
 	return ActionCommand.new(&"player", action, vector, Engine.get_physics_frames())
 
 
-func advance(command: ActionCommand, delta: float) -> void:
+func advance(command: ActionCommand, delta: float, combat: HeroCombat = null) -> void:
 	velocity = command.direction * (RUN if command.action_id == &"run" else WALK)
+	if combat:
+		velocity = combat.motion(velocity, delta)
 	if velocity != Vector2.ZERO:
 		facing = Vector2(signf(velocity.x), 0) if absf(velocity.x) > absf(velocity.y) else Vector2(0, signf(velocity.y))
 	move_and_slide()
 	moving = get_position_delta().length_squared() > 0.001
+	if combat and combat.strike:
+		var aim := combat.strike.direction
+		facing = Vector2(signf(aim.x), 0) if absf(aim.x) > absf(aim.y) else Vector2(0, signf(aim.y))
+	if combat and combat.hitstop > 0:
+		return
 	stride += delta * (velocity.length() * 0.095 if moving else 2.4)
 	queue_redraw()
 

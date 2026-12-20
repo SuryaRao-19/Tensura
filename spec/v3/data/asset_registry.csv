@@ -98,3 +98,7 @@ m02_cave_depths,16px map atlas,game/assets/cavern/cave_depths.png,original / pri
 m02_veldora_chamber,16px map atlas,game/assets/cavern/veldora_chamber.png,original / private project only,private prototype,pending
 m02_slime,drawn player,game/actors/player/explorer.gd,V3 silhouette study / private fan adaptation,private prototype,pending
 m02_markers,drawn world FX,game/world/cave_effects.gd,original / private project only,private prototype,pending
+m03_serpent_pit,16px arena atlas,game/assets/cavern/serpent_pit.png,original / private project only,private prototype,pending
+m03_foes,drawn enemies,game/combat/enemy_art.gd,original / private project only,private prototype,pending
+m03_strikes,drawn combat FX,game/combat/combat_effects.gd,original / private project only,private prototype,pending
+m03_cues,synthesized SFX,game/audio/combat_cues.gd,original / private project only,private prototype,pending

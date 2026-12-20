@@ -1,4 +1,4 @@
-"""Bake the four authored cave plans into original pixel atlases. Optional art tool, Pillow 12+."""
+"""Bake the cave and arena plans into original pixel atlases. Optional art tool, Pillow 12+."""
 import math
 import random
 from pathlib import Path
@@ -176,6 +176,15 @@ def bake(number, key, rows, previous, following):
                     if j == 1:
                         d.polygon([(u-4,v-4), (u,v-2), (u+3,v-5), (u,v)], '#ff9db8')
                         d.point((u,v-2), '#fff6b2')
+    if number == 4:
+        for radius in (57, 60, 81, 88, 90):
+            box = (240-radius, 144-radius, 240+radius, 144+radius)
+            d.ellipse(box, outline='#162444', width=3)
+            d.ellipse(box, outline='#9b6058')
+        for step in range(32):
+            angle = step * math.pi / 16
+            u, v = 240 + int(70*math.sin(angle)), 144 + int(70*math.cos(angle))
+            d.polygon([(u-3,v), (u,v-5), (u+3,v), (u,v+5)], '#512e47', '#fbc273')
     if number == 3:
         for radius in [44, 50, 72, 82]:
             box = (320-radius, 256-radius, 320+radius, 256+radius)
@@ -229,3 +238,9 @@ if __name__ == '__main__':
     plans = [p.splitlines() for p in Path(__file__).with_name('caverns.txt').read_text().strip().split('\n\n')]
     for i, (name, *grid) in enumerate(plans):
         bake(i, name, grid, plans[i-1][0] if i else '', plans[i+1][0] if i < 3 else 'jura_path')
+    NAMES.append('Serpent Trial')
+    COLORS.append('ef795c')
+    NOTES.append('')
+    bake(4, 'serpent_pit', ['###############', '#C...........C#',
+         '#.............#', '#.............#', '#..E..........#',
+         '#.............#', '#.............#', '#C...........C#', '###############'], '', 'locked')

@@ -12,6 +12,8 @@ const LETTERS := {
 const WHITE := Color("e7faf5")
 const GOLD := Color("ffd992")
 const TEAL := Color("75dad8")
+var listening := ""
+var feedback: Label
 var page := ""
 var items: Array[Button] = []
 var panel := Control.new()
@@ -66,15 +68,16 @@ func _show_page(next: String, selected := 0) -> void:
 	items.clear()
 	licenses_view = null
 	_label("L U C I D F O R G E   S T U D I O S", 31, 21, 8, TEAL)
-	_label("M02   /   PRIVATE BUILD", 31, 244, 8, Color("9bbacb"))
+	_label("M03   /   PRIVATE BUILD", 31, 244, 8, Color("9bbacb"))
 	match page:
 		"home":
 			_label("T E M P E S T   O R I G I N S", 32, 89, 11, GOLD)
-			_button("Explore the cave", 111, SceneRouter.go.bind(&"cave"))
-			_button("Save slots", 135, _show_page.bind("slots"))
-			_button("Settings", 159, _show_page.bind("settings"))
-			_button("Credits", 183, _show_page.bind("credits"))
-			_button("Exit", 207, _show_page.bind("exit"))
+			_button("Explore the cave", 107, SceneRouter.go.bind(&"cave"))
+			_button("Serpent trial", 128, SceneRouter.go.bind(&"trial"))
+			_button("Save slots", 149, _show_page.bind("slots"))
+			_button("Settings", 170, _show_page.bind("settings"))
+			_button("Credits", 191, _show_page.bind("credits"))
+			_button("Exit", 212, _show_page.bind("exit"))
 		"slots":
 			_label("Save slots", 30, 51, 18)
 			for slot in range(1, 6):
@@ -88,8 +91,20 @@ func _show_page(next: String, selected := 0) -> void:
 			_button("−              %d%%              +" % Settings.volume, 105, _volume.bind(10))
 			_button("Motion     " + ("Reduced" if Settings.reduced_motion else "Full"),
 				130, _apply.bind(Settings.volume, not Settings.reduced_motion, 1))
-			_label("Left / right to adjust volume", 31, 162, 10)
-			_button("Back", 194, _back)
+			_button("Difficulty    " + Settings.LEVELS[Settings.difficulty], 155, _difficulty)
+			_button("Combat keys", 180, _show_page.bind("keys"))
+			_button("Back", 205, _back)
+			_label("← / →", 141, 87, 10)
+		"keys":
+			_label("Combat keys", 30, 45, 16)
+			var index := 0
+			for action: String in Settings.DEFAULT_KEYS:
+				_button(action.capitalize() + "     " + Settings.key_label(action),
+					73 + index * 21, _listen.bind(action))
+				index += 1
+			_button("Reset keys", 178, _save_keys.bind(Settings.DEFAULT_KEYS, 5))
+			_button("Back", 199, _back)
+			feedback = _label("Select an action to rebind", 31, 231, 9, GOLD)
 		"credits":
 			_label("Credits", 30, 51, 18)
 			_label("Created by Surya Rao", 31, 88, 12, GOLD)
@@ -139,20 +154,50 @@ func _apply(level: int, reduced: bool, selected: int) -> void:
 	_show_page("settings", selected)
 
 
+func _difficulty() -> void:
+	Settings.difficulty = (Settings.difficulty + 1) % Settings.LEVELS.size()
+	_apply(Settings.volume, Settings.reduced_motion, 2)
+
+
 func _volume(step: int) -> void:
 	_apply(clampi(Settings.volume + step, 0, 100), Settings.reduced_motion, 0)
 
 
+func _listen(action: String) -> void:
+	listening = action
+	feedback.text = "Press a letter, digit, Space or Tab. Esc cancels."
+
+
+func _save_keys(keys: Dictionary, index: int) -> void:
+	listening = ""
+	var result := Settings.save_keys(keys)
+	_show_page("keys", index)
+	if result != OK:
+		feedback.text = "Reserved or duplicate key" if result == ERR_INVALID_PARAMETER else "Could not save keys"
+
+
 func _back() -> void:
-	if page == "licenses":
+	if page == "keys":
+		_show_page("settings", 3)
+	elif page == "licenses":
 		_show_page("credits")
 	elif page == "home":
 		_show_page("exit")
 	else:
-		_show_page("home", ["cave", "slots", "settings", "credits", "exit"].find(page))
+		_show_page("home", ["cave", "trial", "slots", "settings", "credits", "exit"].find(page))
 
 
 func _input(event: InputEvent) -> void:
+	if not listening.is_empty():
+		get_viewport().set_input_as_handled()
+		if event.is_action_pressed("ui_cancel"):
+			listening = ""
+			feedback.text = "Cancelled"
+		elif event is InputEventKey and event.pressed and not event.echo:
+			var mapping := Settings.keys.duplicate()
+			mapping[listening] = event.physical_keycode
+			_save_keys(mapping, Settings.DEFAULT_KEYS.keys().find(listening))
+		return
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_back()

@@ -1,4 +1,4 @@
-"""Offline, clean-room M02 gate. Requires the pinned Godot binary and prepared archive cache."""
+"""Offline, clean-room M03 gate. Requires the pinned Godot binary and prepared archive cache."""
 import argparse
 import hashlib
 import os
@@ -27,7 +27,7 @@ def run(label, command, *, env, cwd, expected_failure=False):
     clean = not re.search(r"ERROR:|WARNING:|\d+ Orphans|crashed with signal", log)
     ok = result.returncode == 0
     if expected_failure:
-        ok = result.returncode != 0 and "M02_SENTINEL" in log and re.search(r"Failing Tests\s+1\b", log)
+        ok = result.returncode != 0 and "M03_SENTINEL" in log and re.search(r"Failing Tests\s+1\b", log)
     if not ok or not clean:
         print(log[-3500:])
         raise SystemExit(f"Check {label} failed. See {LOGS / (label + '.log')}")
@@ -78,15 +78,19 @@ def pipeline(tmp, export):
     godot("second-import", "--import")
     godot("boot", "--quit-after", "8")
     godot("cave-boot", "res://world/exploration.tscn", "--quit-after", "8")
+    godot("trial-boot", "res://world/trial.tscn", "--quit-after", "8")
     gut = ("-s", "addons/gut/gut_cmdln.gd", "-gexit")
     suite = godot("tests", *gut, "-gdir=res://tests", "-ginclude_subdirs")
     total = re.search(r"^Tests\s+(\d+)$", suite, re.M)
     passed = re.search(r"^Passing Tests\s+(\d+)$", suite, re.M)
-    check(total and passed and int(total[1]) >= 24 and total[1] == passed[1],
+    check(total and passed and int(total[1]) >= 41 and total[1] == passed[1],
           "Incomplete test run")
     print(suite[suite.rindex("Totals"):].strip())
+    for fps in ("30", "60"):
+        replay = godot(f"combat-{fps}", "--max-fps", fps, *gut, "-gtest=res://tests/test_combat.gd")
+        check(re.search(r"^Passing Tests\s+17$", replay, re.M), f"Combat replay incomplete at {fps}")
     sentinel = game / "negative.gd"
-    sentinel.write_text('extends GutTest\nfunc test_failure():\n\tassert_true(false, "M02_SENTINEL")\n')
+    sentinel.write_text('extends GutTest\nfunc test_failure():\n\tassert_true(false, "M03_SENTINEL")\n')
     godot("runner-negative-control", *gut, "-gtest=res://negative.gd", fail=True)
     if not export:
         return
@@ -108,8 +112,8 @@ def pipeline(tmp, export):
     check(packed and not any("addons/gut/" in line or "res://tests/" in line or
                              "branch.dialogue" in line for line in packed), "Test content in build")
     required = ["data/catalog.json", "assets/notices.txt", "ui/title.tscn.remap",
-                "world/exploration.tscn.remap"]
-    for name in ("cave_entry", "cave_pool", "cave_depths", "veldora_chamber"):
+                "world/exploration.tscn.remap", "world/trial.tscn.remap"]
+    for name in ("cave_entry", "cave_pool", "cave_depths", "veldora_chamber", "serpent_pit"):
         required.extend([f"world/maps/{name}.tscn.remap", f"assets/cavern/{name}.png.import"])
     for path in required:
         check(any(path in line for line in packed), f"Missing {path}")
@@ -120,13 +124,14 @@ def pipeline(tmp, export):
         check(f.read(6) == b"PE\0\0\x64\x86", "Expected Windows x64")
     check(pck.read_bytes().startswith(b"GDPC"), "Invalid package")
     godot("packed-boot", "--main-pack", str(pck), "--quit-after", "8")
+    godot("packed-trial", "--main-pack", str(pck), "res://world/trial.tscn", "--quit-after", "8")
     for file in [exe, pck]:
         with file.open("rb") as stream:
             print(hashlib.file_digest(stream, "sha256").hexdigest(), file.name)
         shutil.copy2(file, LOGS.parent / file.name)
     notices_file = LOGS.parent / "NOTICES.txt"
     shutil.copy2(ROOT / "game/assets/notices.txt", notices_file)
-    with zipfile.ZipFile(LOGS.parent / "TempestOrigins-M02-Windows.zip", "w", zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(LOGS.parent / "TempestOrigins-M03-Windows.zip", "w", zipfile.ZIP_DEFLATED) as z:
         for item in [exe, pck, notices_file]:
             z.write(item, item.name)
 
@@ -139,4 +144,4 @@ if __name__ == "__main__":
     LOGS.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="tempest-ci-") as folder:
         pipeline(Path(folder), args.export)
-    print("M02 gate passed")
+    print("M03 gate passed")
