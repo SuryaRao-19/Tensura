@@ -2,7 +2,7 @@
 
 Repository SuryaRao-19/Tensura, branch **work**. Latest remote SHA is the first field of `git ls-remote origin refs/heads/work`. Compare with `git rev-parse HEAD` before resuming. Each entry records the confirmed remote tip immediately before its own commit so it never predicts its own hash.
 
-Last verified push before this update: ff37bdffa241651d7dccdc091906aae4305115a6
+Last verified push before this update: 27ac9021d67739e105a03c3a2e01bfa4bc435e30
 Rollback **75fd91d3513e8ec7c2961f9e1a757ba135ce1422** (M08). Use a separate worktree and separate saves. M09 approved at c3bb936, [120/120 tests, combat at 30/60 FPS, Windows x64 export](m09/evidence.txt). Native Windows, physical controller, pacing, art approvals, canon and distribution rights remain open.
 
 ## M10 in progress
@@ -14,8 +14,9 @@ Rollback **75fd91d3513e8ec7c2961f9e1a757ba135ce1422** (M08). Use a separate work
 - 4 · O or LT + L3 opens Requests from the village or peaceful fields. Pink markers accept Enter. Quest tests 7/7 passed including village to free-roam choice and claim. Combat locations currently need free roam. Grove not open yet.
 - 5a · Reopen active requests at the village to visit known roads. Return east with the same story checkpoint. Quest tests 8/8 passed including locked destinations and an unfinished village phase.
 - 5b · Cedar Hollow added. An active Under the roots letter points to Jura before discovery. Gold marker after naming, mint steps for slime, east to return. Headless quest checks 9/9 passed including grid path and durable discovery.
+- 6a · Four puzzles and a three-step fishing encounter now precede story choices. Quest suite 10/10 passed including stepping away without progress loss. Fishing uses readable cues, no timed casting.
 
-Next step: Slice 6a, give the four puzzle requests individual environmental clues and retryable mechanics.
+Next step: Slice 6b, add layered search, trail and gathering interactions plus form and bond callbacks.
 Pending: Remaining ordered slices in PLAN. No known failing checks. Only fast targeted headless tests for now. Manual playtests, screenshots, full regression and exports deferred.
 
 ## Resume prompt

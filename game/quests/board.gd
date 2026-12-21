@@ -1,6 +1,7 @@
 extends RefCounted
 ## StoryPanel owns focus. No quest transaction takes place while browsing.
 const INK := Color("ffc3ee")
+var task := preload("res://quests/field_tasks.gd").new()
 var page := 0
 var shown := []
 var selected := ""
@@ -87,6 +88,12 @@ func handle(game: Node,key: String,choice: int) -> bool:
 					var message: String = "Received "+Goods.label(q.field("reward"))+"   /   Bond +1" if state=="completed" else q.field("map").capitalize()+"   /   "+q.field("hint")
 					game._tell("note",[[q.field("title"),message]])
 					game.signs.queue_redraw()
+		"field_task":
+			if task.respond(game,selected,choice):
+				_decide(game)
+		"field_retry":
+			if choice==0:
+				task.prompt(game,selected)
 		"request_choice":
 			var q := Registry.lookup("quests",selected)
 			var error := c.request(selected,q.field("action"),choice)
@@ -107,7 +114,16 @@ func nearby(game: Node) -> String:
 func investigate(game: Node,id: String) -> void:
 	selected = id
 	var q := Registry.lookup("quests",id)
-	if q.field("action")=="slip" and not game.player.human and game.party.mounted:
-		game._tell("note",[["Great Sage","Dismount to fit through the opening."]])
+	if id in task.TESTS:
+		task.step = 0
+		task.prompt(game,id)
 		return
+	if q.field("action")=="slip" and (game.player.human or game.party.mounted):
+		game._tell("note",[["Great Sage","Use unmounted slime form to slip through the roots."]])
+		return
+	_decide(game)
+
+
+func _decide(game: Node) -> void:
+	var q := Registry.lookup("quests",selected)
 	game._tell("request_choice",[[q.field("title"),q.field("hint")]],q.field("choices"))

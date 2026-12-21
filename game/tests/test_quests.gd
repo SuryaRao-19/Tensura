@@ -283,3 +283,33 @@ func test_hidden_grove_needs_naming_discovery_and_slime() -> void:
 	_press(game,KEY_ENTER)
 	assert_eq(GameState.state.map_id,"jura_path")
 	game.free()
+
+
+func test_puzzles_and_fishing_require_correct_steps_before_choice() -> void:
+	var c := _campaign()
+	_finish_story(c)
+	for id in ["float","chime","drum","grain","bench"]:
+		var q := Registry.lookup("quests",id)
+		c.visit = q.field("map")
+		assert_eq(c.request(id,"accept"),"")
+		var game := _open_scene()
+		game.player.position = game.room.request_point(id)
+		_press(game,KEY_ENTER)
+		assert_eq(game.dialogue.key,"field_task")
+		_press(game,KEY_ENTER)
+		assert_eq(game.dialogue.key,"field_retry")
+		_press(game,KEY_DOWN)
+		_press(game,KEY_ENTER)
+		assert_false(game.dialogue.visible)
+		assert_eq(game.c.requests.stage(id),"active")
+		_press(game,KEY_ENTER)
+		for row in game.board.task.TESTS[id]:
+			assert_eq(game.dialogue.key,"field_task")
+			for n in row[2]:
+				_press(game,KEY_DOWN)
+			_press(game,KEY_ENTER)
+		assert_eq(game.dialogue.key,"request_choice")
+		_press(game,KEY_ENTER)
+		assert_eq(game.c.requests.stage(id),"completed")
+		c = game.c
+		game.free()
