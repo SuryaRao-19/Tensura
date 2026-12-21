@@ -1,6 +1,8 @@
 class_name Chronicle
 extends VillageSave
 ## The settlement and the party live in this story slot. No practice files are opened.
+const Landmarks := preload("res://quests/landmarks.gd")
+var discoveries := {}
 var requests := Requests.new()
 var cave := {}
 var history := {}
@@ -135,6 +137,24 @@ func request(id: String,event: String,answer := -1) -> String:
 	return ""
 
 
+func discover() -> String:
+	if not visit or not can_visit(visit) or visit not in Landmarks.SITES:
+		return "No landmark here"
+	if discoveries.has(visit):
+		return "Already recorded"
+	var item: String = Landmarks.SITES[visit][2]
+	var stock := current.bag.duplicate()
+	var error := Goods.exchange(current.bag,{},{item:1})
+	if error!="":
+		return error
+	discoveries[visit] = true
+	if not checkpoint():
+		discoveries.erase(visit)
+		current.bag.assign(stock)
+		return "Could not save. Landmark unchanged."
+	return ""
+
+
 func record() -> Dictionary:
 	var data := GameState.initial()
 	data.chapter_id = chapter()
@@ -149,6 +169,8 @@ func record() -> Dictionary:
 	data.relationships = personal()
 	data.quests = {"origin":cave,"history":history,"memories":memories,"earned":book.earned}
 	# Omit the extension until the first acceptance so existing M09 slots round-trip.
+	if not discoveries.is_empty():
+		data.quests.discoveries = discoveries
 	if grove:
 		data.quests.grove = true
 	if not requests.rows.is_empty():
@@ -232,6 +254,14 @@ static func restore(data: Dictionary,active: int) -> Chronicle:
 		if idx<0 or idx>Road.CHAPTERS.find(c.chapter()) or (idx==6 and key.left(2)!="ep"):
 			return null
 		c.memories[key] = 1
+	if not q.get("discoveries",{}) is Dictionary:
+		return null
+	for map: String in q.get("discoveries",{}):
+		if map not in Landmarks.SITES or map not in c.routes():
+			return null
+		if not q.discoveries[map] is bool or not q.discoveries[map]:
+			return null
+		c.discoveries[map] = true
 	c.requests = Requests.decode(q.get("requests",{}),c.history,c.routes())
 	if not c.requests:
 		return null

@@ -322,3 +322,47 @@ func test_puzzles_and_fishing_require_correct_steps_before_choice() -> void:
 		assert_eq(game.c.requests.stage(id),"completed")
 		c = game.c
 		game.free()
+
+
+func test_every_letter_and_landmark_reachable_from_spawn() -> void:
+	const Sites := preload("res://quests/landmarks.gd")
+	var activity := preload("res://quests/field_tasks.gd").new()
+	var available := Registry.quest_ids()
+	for id in Sites.SITES:
+		var room: Trail = load(Registry.lookup("maps",id).field("scene")).instantiate()
+		add_child(room)
+		var points := [Sites.point(room)]
+		if id=="jura_path":
+			points.append(Vector2(0,room.points.E.y)+Trail.GROVE_TURN)
+		for key in Registry.quest_ids():
+			if Registry.lookup("quests",key).field("map")==id:
+				available.erase(key)
+				points.append(room.request_point(key))
+				if key in activity.TRAILS:
+					points.append(activity.point(room,key))
+		for at: Vector2 in points:
+			assert_false(room.grid.get_id_path(Vector2i(room.points.E/16),Vector2i(at/16)).is_empty(),id)
+			for other: Vector2 in points:
+				if at!=other:
+					assert_gt(at.distance_to(other),26.0,id)
+		room.free()
+	assert_eq(available,[])
+
+
+func test_landmark_is_one_claim_and_respects_road_unlocks() -> void:
+	var c := _campaign()
+	assert_ne(c.discover(),"")
+	c.visit = "jura_path"
+	assert_eq(c.discover(),"")
+	assert_eq(SaveService.resume_slot(1),OK)
+	c = Chronicle.restore(GameState.state,1)
+	assert_ne(c.discover(),"")
+	assert_eq(c.current.bag.resin,1)
+	c.visit = "wolf_glade"
+	c.slot = 6
+	assert_ne(c.discover(),"")
+	assert_eq(c.discoveries,{"jura_path":true})
+	assert_false(c.current.bag.has("hide"))
+	var forged := GameState.state.duplicate(true)
+	forged.quests.discoveries.council = true
+	assert_null(Chronicle.restore(forged,1))

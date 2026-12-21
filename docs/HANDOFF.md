@@ -2,7 +2,7 @@
 
 Repository SuryaRao-19/Tensura, branch **work**. Latest remote SHA is the first field of `git ls-remote origin refs/heads/work`. Compare with `git rev-parse HEAD` before resuming. Each entry records the confirmed remote tip immediately before its own commit so it never predicts its own hash.
 
-Last verified push before this update: af98d076d5f5bbed6f7444848e72363d702a5f06
+Last verified push before this update: 985ae60838dfb28095f350734694c67155e7d360
 Rollback **75fd91d3513e8ec7c2961f9e1a757ba135ce1422** (M08). Use a separate worktree and separate saves. M09 approved at c3bb936, [120/120 tests, combat at 30/60 FPS, Windows x64 export](m09/evidence.txt). Native Windows, physical controller, pacing, art approvals, canon and distribution rights remain open.
 
 ## M10 in progress
@@ -16,8 +16,9 @@ Rollback **75fd91d3513e8ec7c2961f9e1a757ba135ce1422** (M08). Use a separate work
 - 5b · Cedar Hollow added. An active Under the roots letter points to Jura before discovery. Gold marker after naming, mint steps for slime, east to return. Headless quest checks 9/9 passed including grid path and durable discovery.
 - 6a · Four puzzles and a three-step fishing encounter now precede story choices. Quest suite 10/10 passed including stepping away without progress loss. Fishing uses readable cues, no timed casting.
 - 6b · Fourteen two-stop trails, form and active companion lines, claim-derived bonds and rollback done. Quest 10/10 and party 13/13 passed. Clues reset on leaving, letters and final decisions persist.
+- 6c · Village Y or LT + Start opens discovered roads. Seventeen one-time landmark rewards and diary entries. Quest suite 12/12 passed, including all 20 routes and 17 sites on the navigation grid. Schedule and merchant split into 6d.
 
-Next step: Slice 6c, verify all quest markers and add regional discoveries, schedule fallbacks and hidden trading.
+Next step: Slice 6d, add regional times, weather clues, scheduled traders with a fallback and transactional prices.
 Pending: Remaining ordered slices in PLAN. No known failing checks. Only fast targeted headless tests for now. Manual playtests, screenshots, full regression and exports deferred.
 
 ## Resume prompt

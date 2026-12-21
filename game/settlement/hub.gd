@@ -33,6 +33,7 @@ var ttl := 0.0
 var nearby := ""
 var tracked := ""
 var request_key := ""
+var roads_key := ""
 var v: Village:
 	get: return save.current
 
@@ -294,7 +295,9 @@ func _draw_hud() -> void:
 	_text(302,38,goal,GOLD,9)
 	var hint := "Back   Ledger      Y   Quick item      B   Profile" if pad else "M   Ledger      Q   Quick item      Esc   Profile"
 	if request_key:
-		hint += "    LT + L3   Requests" if pad else "    "+request_key+"   Requests"
+		hint = "Back  Ledger   LT + L3  Requests" if pad else "M  Ledger    "+request_key+"  Requests"
+		if roads_key:
+			hint += "   LT + Start  Roads" if pad else "    "+roads_key+"  Roads"
 	if nearby!="":
 		var target: String = P.SITES[nearby][0] if SITES.has(nearby) else nearby.capitalize()
 		hint = ("A" if pad else "Enter")+"    "+target+"      /      "+hint

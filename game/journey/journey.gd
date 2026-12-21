@@ -8,6 +8,7 @@ const ROLL := [
 	["Credits","Godot Engine and original field art. Character studies adapted from the supplied reference kit."],
 	["Private fan prototype","Unofficial. Original series rights remain with their respective owners. See Credits on the title screen."],
 	["After the feast","Revisit the roads from the square. Story rewards are permanent. The next adventure can wait."]]
+const Landmarks := preload("res://quests/landmarks.gd")
 var board := preload("res://quests/board.gd").new()
 var c: Chronicle
 var host
@@ -51,6 +52,8 @@ func _start_room() -> void:
 		host = preload("res://world/maps/goblin_village.tscn").instantiate()
 		host.save = c
 		host.request_key = bindings.label("requests")
+		if "pack" in c.history:
+			host.roads_key = bindings.label("roads")
 		host.player.party = party
 		host.player.costume = PartyArt.new()
 		host.player.human = c.form=="human"
@@ -273,7 +276,8 @@ func _travel() -> void:
 	destinations = maps.slice(page*3,page*3+3)
 	var options := destinations.map(func(id: String): return id.capitalize())
 	options.append_array(["Next page","Stay here"])
-	_tell("travel",[["Roads of Tempest","Choose a destination. East markers reopen this list."]],options)
+	var hint := "Choose a destination. East markers reopen this list." if c.stop=="freedom" else "Choose a known road. Go east to return to the square."
+	_tell("travel",[["Roads of Tempest",hint]],options)
 
 
 func _physics_process(delta: float) -> void:
@@ -306,6 +310,9 @@ func _diary() -> void:
 				entries.append([Road.TITLES[i],group[n]])
 			else:
 				entries.append_array(Voices.pages([group[n]],player.human))
+	for map: String in c.discoveries:
+		var site: Array = Landmarks.SITES[map]
+		entries.append([site[0],site[1]])
 	_tell("diary",entries)
 
 
@@ -317,7 +324,9 @@ func _input(event: InputEvent) -> void:
 		dialogue.handle(event)
 		return
 	if host:
-		if not host.ledger.visible and bindings.read(event)=="requests":
+		if not host.ledger.visible and bindings.read(event)=="roads" and "pack" in c.history:
+			_travel()
+		elif not host.ledger.visible and bindings.read(event)=="requests":
 			board.open(self)
 		elif not host.ledger.visible and event.is_action_pressed("interact") and host.at_square():
 			_close()
@@ -370,6 +379,10 @@ func _near_contact() -> int:
 	return -1
 
 
+func _at_landmark() -> bool:
+	return c.visit!="" and anchor in Landmarks.SITES and player.position.distance_to(Landmarks.point(room))<23
+
+
 func _at_grove() -> bool:
 	return c.grove_path() and player.position.distance_to(Vector2(0,room.points.E.y)+Trail.GROVE_TURN)<28
 
@@ -404,7 +417,9 @@ func _focus() -> void:
 	var request: String = board.nearby(self) if battle.foes.is_empty() else ""
 	var contact := _near_contact()
 	var button := "A    " if hud.controller else "Enter    "
-	if _at_grove():
+	if _at_landmark():
+		goal = button+Landmarks.SITES[anchor][0]
+	elif _at_grove():
 		goal = button+"Explore the cedar hollow"
 	elif request:
 		goal = button+Registry.lookup("quests",request).field("title")
@@ -418,6 +433,13 @@ func _focus() -> void:
 func interact() -> void:
 	if battle.partner.danger():
 		_message("Reach safety first")
+		return
+	if _at_landmark():
+		var site: Array = Landmarks.SITES[anchor]
+		var problem := c.discover()
+		var result := problem if problem else "Diary updated    /    "+Goods.label(site[2])
+		_tell("note",[[site[0],site[1]],["Field notes",result]])
+		signs.queue_redraw()
 		return
 	if _at_grove():
 		_tell("grove",[["Jura","A thread of cool air escapes between two roots. Someone has tied a reed to the branch above."]],["Enter the hollow","Stay on the road"])
@@ -509,6 +531,11 @@ func _prop(at: Vector2,kind: String) -> void:
 
 func _markers() -> void:
 	hud.request_marks.clear()
+	if c.visit and anchor in Landmarks.SITES:
+		var site := Landmarks.point(room)
+		_prop(site,"chest")
+		if not c.discoveries.has(anchor):
+			_marker(site,-1,Color("8af8d1"))
 	if c.grove_path():
 		var turn := Vector2(0,room.points.E.y)+Trail.GROVE_TURN
 		_marker(turn,-1,Color("ffe37e"))
