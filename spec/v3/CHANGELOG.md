@@ -28,3 +28,7 @@ Added a private character gallery, editable pixel drawing sources, 29 stage stud
 ## M06 · 2026-12-21
 
 Added Second Life and a playable Storm Dragon Cave story, with five campaign slots, checkpoint recovery, Continue, room objectives, herbs, skill interactions, optional echo duets and serpent challenge, a three-phase brood keeper, Veldora conversations, pact and forest-edge recap. Added 14 campaign tests and packaged-scene checks. Kept Practice and the character gallery separate. Preserved all 304 feature rows and existing runtime dependencies.
+
+## M07 · Companions and customization · 2026-12-21
+
+Added separate companion practice with seven recruitable allies, postgame successor lock, orders, navigation, support links, rescue, a mount, optional bond tasks and conversations. Added human gear, layered appearance, ten outfit combinations and three party presets. Chapter 1 saves bounded slime styling and accepts old checkpoints. Registered four prototype assets. Added thirteen party tests, one campaign checkpoint test and packaged party checks. Kept all 304 feature rows and the dependency lock unchanged. See docs/m07 for evidence and limits.

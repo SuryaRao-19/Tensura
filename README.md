@@ -1,8 +1,12 @@
 # TENSURA · Tempest Origins
 
-Surya Rao · LucidForge Studios · Private, unofficial fan project
+Surya Rao · LucidForge Studios · Unofficial fan project · Rights review pending
 
-![Second Life at the station](docs/m06/platform.png)
+![Linked support in the cave](docs/m07/link.png)
+
+**M07 · Companions and customization.** Choose **Practice → Companions**. Recruit an ally, try a bond task and use V after a hit to link support. P opens the party menu outside combat. Use H for orders, C for human form and N to ride Ranga in slime form. Chapter 1 keeps its own unlocks and save slots. P opens slime styling there.
+
+[Play guide and screenshots](docs/m07/README.md) · [Build evidence](docs/m07/evidence.txt) · [Companion canon checks](docs/m07/canon.csv)
 
 **M06 · Second Life and Storm Dragon Cave.** Choose **New game**, pick an empty slot and follow the station platform east. Use **Continue** for the latest checkpoint or **Save slots** to choose another story. **Practice** keeps the cave survey and serpent trial separate. The character gallery includes later story spoilers.
 
@@ -26,4 +30,4 @@ The last command requires a graphical display. For headless validation use `pyth
 
 On a new machine, the approved add-ons and templates can be cached with `python3 tools/prepare.py --fetch --templates` after download authorization. Omit `--templates` for development without export. Alternatively supply the three matching archives offline as `.cache/dialogue_manager.zip`, `.cache/gut.zip` and `.cache/templates.tpz`. [The active lock](dependencies.lock.json) identifies exact sources, hashes and terms. Run preparation again after changing the V3 data. Never edit the generated catalog or add-ons by hand.
 
-Read [MASTER_PROMPT](spec/v3/MASTER_PROMPT.md), [AGENTS](spec/v3/AGENTS.md), the PRD and the current milestone before development. Retain the existing checkout. No remote publication or public release.
+Read [MASTER_PROMPT](spec/v3/MASTER_PROMPT.md), [AGENTS](spec/v3/AGENTS.md), the PRD and the current milestone before development. The owner authorized uploading the project, including the supplied kit and art, to the public work branch. Public visibility grants no franchise or asset license. Character review, distribution rights and release approval remain open.

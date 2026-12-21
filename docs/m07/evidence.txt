@@ -1,0 +1,105 @@
+== version ==
+exit 0
+4.7.2.stable.official.ed1daf0bf
+== kit ==
+exit 0
+== planning ==
+exit 0
+== art-build ==
+exit 0
+21 briefs, 29 stages, 116 facings, 145 portraits
+Passed native bounds, foot line, binary alpha, palette, uniqueness and roster checks
+== art-pack ==
+exit 0
+Stage hashes, approval gates, 156 calibration cells and three rejection cases passed
+== first-import ==
+exit 0
+== second-import ==
+exit 0
+== boot ==
+exit 0
+== cave-boot ==
+exit 0
+== trial-boot ==
+exit 0
+== gallery-boot ==
+exit 0
+== modern_world-boot ==
+exit 0
+== campaign-boot ==
+exit 0
+== party_run-boot ==
+exit 0
+== tests ==
+exit 0
+Totals
+------
+Scripts               8
+Tests                96
+Passing Tests        96
+Asserts            2579
+Time              15.645s
+
+
+---- All tests passed! ----
+== combat-30 ==
+exit 0
+== combat-60 ==
+exit 0
+== runner-negative-control ==
+exit 1 (expected failure)
+== release-import ==
+exit 0
+== windows-export ==
+exit 0
+== packed-boot ==
+exit 0
+== packed-trial ==
+exit 0
+== packed-gallery ==
+exit 0
+== packed-modern_world ==
+exit 0
+== packed-campaign ==
+exit 0
+== packed-party_run ==
+exit 0
+d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562 TempestOrigins.exe
+f824860cce3cdd9b8859927c51cc93bccf35ff35981216f2181fdd29e433c3ec TempestOrigins.pck
+M07 gate passed
+
+combat-30
+Passing Tests        17
+Asserts             121
+combat-60
+Passing Tests        17
+Asserts             121
+
+Archive:  builds/TempestOrigins-M07-Windows.zip
+    testing: TempestOrigins.exe       OK
+    testing: TempestOrigins.pck       OK
+    testing: NOTICES.txt              OK
+No errors detected in compressed data of builds/TempestOrigins-M07-Windows.zip.
+9c4bb85a4ba1079dbceefcb3fb8ed8c9a8b58d724bf8df4438f3df73a032a0fb  builds/TempestOrigins-M07-Windows.zip
+
+Command
+python3 -u tools/ci.py --export
+Runtime commit 14c06be, CI and tests afae1cf. Earlier test failures included a fixture
+using a StringName key instead of a saved string and a room still queued for deletion.
+Corrected the key type and waited a frame in the transition test before the clean run.
+The negative control intentionally fails a single assertion to check the runner.
+
+Graphical checks on Linux, isolated Xorg, Mesa llvmpipe, dummy audio, network disabled.
+Used keyboard input and inspected 960 x 540 captures. The display reported no V-Sync
+mode support. No script errors were logged in the final GUI run.
+- Opened Practice from title, picked Ranga, read the first bond line, customized layers,
+  equipped gear, stored and recalled slot 1, mounted, dismounted and linked Gale Fang.
+- Adjusted the rider height and nearby ally opacity after the first combat check.
+- Reopened the saved profile. Checked marks and talks, cycled a coordinated outfit,
+  recalled the first preset, mounted, picked Shuna and read her original line.
+- Switched to human, issued Assist, hit the entrance beetle and linked Lotus Ward.
+  Changed the field to the serpent pit and triggered support during phase one.
+- Launched the exported PCK with Godot on Linux. The profile reopened on Shuna.
+  Recalled Ranga in preset 1, switched to human, moved and returned to title.
+- Native Windows execution, physical controller input, audio quality, extended balance
+  and per-stage canon and rights review are outstanding.
