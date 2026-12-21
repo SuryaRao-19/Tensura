@@ -16,6 +16,7 @@ __pycache__/
 /unity/*/UserSettings/
 /unity/*/MemoryCaptures/
 /unity/*/*.csproj
+!/unity/TempestOrigins.Core.Tests/TempestOrigins.Core.Tests.csproj
 /unity/*/*.sln
 /unity/*/*.pidb
 /unity/*/*.unityproj
