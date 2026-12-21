@@ -13,7 +13,7 @@ const TIERS := {"normal":1.0,"elite":1.6,"rare":2.2,"boss":3.5}
 
 static func initial() -> Dictionary:
 	return {
-		"level":1,"xp":0,"stat_points":0,"skill_points":0,"coins":40,"cargo":{},
+		"level":1,"xp":0,"stat_points":0,"skill_points":0,"coins":40,"cargo":{},"chief":"",
 		"stats":{"vitality":0,"strength":0,"agility":0,"magicule":0,"stamina":0},
 		"equipped":{"weapon":"knife","shield":"wood_buckler","armor":"vest","accessory":""},
 		"skill_ranks":{"water_blade":1,"predator":1},"hotbar":["water_blade","","","",""],
@@ -129,7 +129,7 @@ static func _unique(values: Variant, allowed: Array, blanks := false) -> bool:
 	return true
 
 
-static func decode(raw: Variant, known: Array, places: Array) -> Dictionary:
+static func decode(raw: Variant, known: Array, places: Array, stop := "") -> Dictionary:
 	var p := initial()
 	if not raw is Dictionary or not p.has_all(raw.keys()):
 		return {}
@@ -149,6 +149,9 @@ static func decode(raw: Variant, known: Array, places: Array) -> Dictionary:
 			return {}
 		p[key] = int(p[key])
 	if p.xp>=maxi(1,xp_to_next(p.level)) or p.potion_charges>p.max_potion_charges:
+		return {}
+	if not p.chief is String or (p.chief!="" and (p.chief!=stop or not Road.STOPS[stop][5].any(
+			func(role: String): return role in Adversary.CHIEFS))):
 		return {}
 	if not Goods.valid(p.cargo):
 		return {}

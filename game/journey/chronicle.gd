@@ -104,6 +104,7 @@ func advance(answer: int) -> bool:
 		return false
 	form = book.form
 	var previous := stop
+	rpg.chief = ""
 	history[previous] = answer
 	stop = Road.ORDER[Road.ORDER.find(previous)+1]
 	sync()
@@ -247,12 +248,21 @@ func run(verb: String,id := "",count := 1) -> String:
 		return "Finish the current story objective"
 	var old := current
 	var next := Village.decode(old.snapshot())
-	var problem := next.act(verb,id,count)
+	var worn: Dictionary = rpg.equipped.duplicate()
+	var slot := ""
+	if verb=="equip" and id in Goods.ITEMS:
+		for key: String in PlayerProgression.SLOTS:
+			if PlayerProgression.fits(key,id):
+				slot = key
+	elif verb=="remove":
+		slot = {"Blade":"weapon","Armor":"armor","Charm":"accessory"}.get(id,"")
+	var problem := PlayerProgression.equip(rpg,next.bag,slot,id if verb=="equip" else "") if slot else next.act(verb,id,count)
 	if problem!="":
 		return problem
 	current = next
 	if not checkpoint():
 		current = old
+		rpg.equipped = worn
 		sync()
 		return "Save failed. Nothing changed."
 	return ""
@@ -381,7 +391,7 @@ static func restore(data: Dictionary,active: int) -> Chronicle:
 		c.book.mastery[skill] = c.book.mastery.get(skill,0)+int(q.earned[key])
 		if c.book.mastery[skill]>SkillBook.MAX_MASTERY:
 			return null
-	c.rpg = PlayerProgression.decode(data.get("rpg",{}),c.book.known,c.routes()+ChapterRecord.MAPS)
+	c.rpg = PlayerProgression.decode(data.get("rpg",{}),c.book.known,c.routes()+ChapterRecord.MAPS,c.stop)
 	if c.rpg.is_empty() or data.get("rpg",{}).get("coins",c.current.coins)!=c.current.coins:
 		return null
 	c.rpg.coins = c.current.coins
@@ -390,6 +400,16 @@ static func restore(data: Dictionary,active: int) -> Chronicle:
 	actual.erase("slot")
 	if JSON.parse_string(JSON.stringify(c.record()))!=actual:
 		return null
+	# Preserve pre-RPG village gear without applying a second weapon bonus.
+	for i in 3:
+		var item: String = c.current.outfit[i]
+		if item:
+			var key: String = ["weapon","armor","accessory"][i]
+			var prior: String = c.rpg.equipped[key]
+			if prior and Goods.exchange(c.current.bag,{},{prior:1})!="" and Goods.exchange(c.rpg.cargo,{},{prior:1})!="":
+				return null
+			c.rpg.equipped[key] = item
+			c.current.outfit[i] = ""
 	# Migrate a pre-rotation chapter without rewriting historical unlock order.
 	if "pack" in c.history and "acid_shot" not in c.book.known:
 		c.book._learn("acid_shot",false)

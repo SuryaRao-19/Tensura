@@ -53,6 +53,34 @@ func spawn(role: String, at: Vector2, elite := false) -> CaveEnemy:
 	return foe
 
 
+func rest() -> void:
+	hero = HeroCombat.new()
+	flow.refresh(true)
+	skills.book.cooldowns.clear()
+	skills.recovery = 0
+	skills.barrier = 0
+	hazards.clear()
+	locked = null
+	for foe in foes:
+		if foe.boss or foe.miniboss:
+			continue
+		foe.hp = foe.maximum
+		foe.mode = CaveEnemy.Mode.PATROL
+		foe.position = foe.home
+		foe.aggro = false
+		foe.rewarded = false
+		foe.strike = null
+		foe.venom_hits = 0
+		foe.scorch = 0
+		foe.bound = 0
+		foe.soaked = 0
+		foe.acid = 0
+		foe.shred = 0
+		foe.push = Vector2.ZERO
+		foe.show()
+	cues.play("mend")
+
+
 func clear_path(start: Vector2, end: Vector2) -> bool:
 	var steps := maxi(1, ceili(start.distance_to(end) / 4))
 	for i in range(1,steps+1):

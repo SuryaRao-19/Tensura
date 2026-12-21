@@ -9,6 +9,7 @@ const ROLL := [
 	["Private fan prototype","Unofficial. Original series rights remain with their respective owners. See Credits on the title screen."],
 	["After the feast","Revisit the roads from the square. Story rewards are permanent. The next adventure can wait."]]
 const Landmarks := preload("res://quests/landmarks.gd")
+var shrine := RestShrine.new()
 var conditions := ""
 var board := preload("res://quests/board.gd").new()
 var c: Chronicle
@@ -34,6 +35,7 @@ func _start_room() -> void:
 		canvas.add_child(overlay)
 		overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		overlay.hide()
+	shrine.install(canvas)
 	panel.closed.connect(_resume)
 	dialogue.finished.connect(_answer)
 	c = Chronicle.restore(JSON.parse_string(JSON.stringify(GameState.state)),SaveService.active_slot)
@@ -98,7 +100,12 @@ func _populate() -> void:
 	for i in roles.size():
 		var role: String = roles[i]
 		if role in Adversary.CHIEFS:
-			chief = role
+			if c.rpg.chief==c.stop:
+				done = tasks.size()
+				if c.stop in ["flames","hunger"]:
+					remains = center
+			else:
+				chief = role
 		elif role!="sister":
 			var spot := center+Vector2((i-1)*94,48 if i%2 else -32)
 			if role in ["beetle","spider"]:
@@ -114,6 +121,7 @@ func _clear() -> bool:
 
 func _next_wave() -> void:
 	if battle.boss and battle.boss.hp==0:
+		c.rpg.chief = c.stop
 		if c.stop in ["flames","hunger"]:
 			remains = battle.boss.position
 		battle.boss = null
@@ -345,7 +353,7 @@ func _travel() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if changing or dialogue.visible or not c or panel.visible or sage.visible or hud.selection>=0:
+	if changing or shrine.visible or dialogue.visible or not c or panel.visible or sage.visible or hud.selection>=0:
 		return
 	if host:
 		if not host.ledger.visible:
@@ -386,9 +394,18 @@ func _diary() -> void:
 func _input(event: InputEvent) -> void:
 	if changing:
 		return
+	if shrine.visible:
+		get_viewport().set_input_as_handled()
+		shrine.handle(event)
+		return
 	if dialogue.visible:
 		get_viewport().set_input_as_handled()
 		dialogue.handle(event)
+		return
+	if c and bindings.read(event)=="gear" and not panel.visible and not sage.visible and hud.selection<0:
+		if (host and not host.ledger.visible) or (battle and battle.hero.hp>0):
+			get_viewport().set_input_as_handled()
+			_open_shrine()
 		return
 	if host:
 		if not host.ledger.visible and bindings.read(event)=="roads" and "pack" in c.history:
@@ -523,7 +540,46 @@ func _focus() -> void:
 		goal = button+("Examine" if contact==2 else "Talk")
 	elif player.position.distance_to(destination)<36 and (done<tasks.size() or (_clear() and remains==Vector2.ZERO)):
 		goal = button+(tasks[done] if done<tasks.size() else "Continue")
+	if player.position.distance_to(room.points.E)<35:
+		goal = ("R3" if hud.controller else bindings.label("gear"))+"    Rest shrine    /    "+goal
 	hud.hint = goal
+
+
+func _open_shrine() -> void:
+	var near: bool = host.at_square() if host else player.position.distance_to(room.points.E)<35
+	if battle and (battle.partner.danger() or active_rare!="" or battle.boss):
+		near = false
+	var destinations := []
+	for id: String in c.routes():
+		if c.can_visit(id) or (id=="goblin_village" and c.visit!=""):
+			destinations.append(id)
+	shrine.open(c.rpg,book,battle,c.current,anchor if near else "",destinations,_shrine_save,_shrine_go,host)
+
+
+func _shrine_save(resting: bool) -> bool:
+	if not c.checkpoint():
+		return false
+	if resting and battle:
+		battle.rest()
+		cleared = _clear()
+	if host:
+		host._refresh()
+	return true
+
+
+func _shrine_go(id: String) -> bool:
+	if id not in c.rpg.shrines_discovered or not (c.can_visit(id) or (id=="goblin_village" and c.visit!="")):
+		return false
+	var prior := c.visit
+	var last: String = c.rpg.last_shrine
+	c.visit = "" if id=="goblin_village" else id
+	c.rpg.last_shrine = id
+	if not c.checkpoint():
+		c.visit = prior
+		c.rpg.last_shrine = last
+		return false
+	_transfer(c.place())
+	return true
 
 
 func interact() -> void:

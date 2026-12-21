@@ -93,6 +93,12 @@ func _work() -> void:
 			"After the founding council, choose a visiting caravan.\n\n"+("Marsh traders offer cord, cloth and tea." if id=="river" else "The forge caravan brings metal and swords."))
 
 
+func _worn(index: int) -> String:
+	if save is Chronicle and index<3:
+		return save.rpg.equipped[["weapon","armor","accessory"][index]]
+	return v.outfit[index]
+
+
 func _goods() -> void:
 	var source := v.chest if tab==6 and withdrawing else v.bag
 	var ids: Array = v.stock() if tab==2 else Goods.RECIPES.keys() if tab==4 else source.keys()
@@ -111,7 +117,7 @@ func _goods() -> void:
 			detail += "Restores %d HP.\n"%item[4]
 		elif item[2] in [2,3,4]:
 			var slot := P.KINDS.find(item[2])
-			detail += "%s %+d    /    Worn %+d\n"%["Armor" if slot==1 else "Power",item[4],Goods.effect(v.outfit[slot])]
+			detail += "%s %+d    /    Worn %+d\n"%["Armor" if slot==1 else "Power",item[4],Goods.effect(_worn(slot))]
 		elif item[2]==5:
 			detail += "Display at the residence.\n"
 		match tab:
@@ -130,13 +136,15 @@ func _goods() -> void:
 					detail += "%s   %d / %d\n"%[Goods.label(part),v.bag.get(part,0),recipe[1][part]]
 			5:
 				value = "× %d"%qty
-				action = "info" if item[2]==0 else "equip"
+				action = "info" if item[2] in [0,7] else "equip"
 				if item[2]==0:
 					var uses := PackedStringArray()
 					for key: String in Goods.RECIPES:
 						if Goods.RECIPES[key][1].has(id):
 							uses.append(Goods.label(key))
 					detail += "\nUsed in "+", ".join(uses)+"." if uses else "\nTrade or supply the village."
+				elif item[2]==7:
+					detail += "\nUse in the field satchel."
 				elif item[2]==1:
 					detail += "\nSelect for quick use. Press Y or Q in the village to consume one."
 				else:
@@ -153,7 +161,7 @@ func _goods() -> void:
 func _profile() -> void:
 	add("Save and return","Title","leave","","Changes save automatically at the checkpoint.")
 	for i in 5:
-		var id: String = v.outfit[i]
+		var id := _worn(i)
 		add(P.SLOTS[i],Goods.label(id),"remove" if id else "info",P.SLOTS[i],
 			"Power  %d     Armor  %d     HP  %d\n\n%s"%[v.power(),v.armor(),v.health,"Remove this item." if id else "Choose an item under Bag."])
 	for item: String in v.keepsakes():

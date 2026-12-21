@@ -160,3 +160,78 @@ func test_fifth_slot_and_elemental_reactions() -> void:
 	assert_eq(foe.scorch,3)
 	assert_true(b.equip(4,"water_blade"))
 	assert_eq(b.active[0],"acid_shot")
+
+func _menu(f: Encounter, save: Callable, site := "cave_entry") -> RestShrine:
+	var menu := RestShrine.new()
+	menu.install(self)
+	menu.open(f.flow.p,f.skills.book,f,null,site,["cave_entry","cave_pool"],save,
+		func(id: String): return id=="cave_pool")
+	return menu
+
+
+func test_shrine_commit_refill_respawn_and_travel() -> void:
+	var f := _fight()
+	var p := f.flow.p
+	P.gain_xp(p,75)
+	p.potion_charges = 0
+	f.hero.hp = 10
+	f.skills.book.mp = 0
+	f.hero.stamina = 1
+	f.foes[0].hp = 0
+	f.foes[1].miniboss = true
+	f.foes[1].hp = 0
+	var menu := _menu(f,func(resting: bool):
+		if resting:
+			f.rest()
+		return true)
+	menu.choose("Rest and save")
+	assert_eq([f.hero.hp,f.skills.book.mp,f.hero.stamina,p.potion_charges],[100,40.0,100.0,3])
+	assert_eq(f.foes[0].hp,f.foes[0].maximum)
+	assert_eq(f.foes[1].hp,0)
+	menu._select(1)
+	menu.choose("vitality")
+	assert_eq(f.hero.max_hp(),112)
+	menu._select(2)
+	menu.choose("predator")
+	assert_eq(p.gluttony_rank,2)
+	menu._select(3)
+	assert_eq(menu.rows,[])
+	p.shrines_discovered.append("cave_pool")
+	menu._select(3)
+	assert_eq(menu.rows,["cave_pool"])
+	menu.choose("cave_pool")
+	assert_false(menu.visible)
+	menu.free()
+
+
+func test_shop_pages_equipment_and_restore_on_failed_save() -> void:
+	var f := _fight()
+	var p := f.flow.p
+	p.coins = 900
+	var failed := _menu(f,func(_resting: bool): return false)
+	var before := p.duplicate(true)
+	failed._select(7)
+	failed.choose("iron_shield")
+	assert_eq(p,before)
+	assert_string_contains(failed.message,"rolled back")
+	failed.free()
+	var menu := _menu(f,func(_resting: bool): return true)
+	for i in range(6,10):
+		menu._select(i)
+		assert_not_null(menu.portrait)
+		assert_gt(menu.rows.size(),3)
+		await get_tree().process_frame
+	menu._select(8)
+	menu.choose("mana_crest")
+	menu._select(4)
+	menu.choose("accessory")
+	menu.choose("mana_crest")
+	assert_eq(f.skills.book.max_mp,65)
+	assert_false(p.cargo.has("mana_crest"))
+	menu._select(6)
+	menu.choose("mana_elixir")
+	menu._select(5)
+	menu.choose("mana_elixir")
+	assert_eq(f.skills.book.mp,65.0)
+	assert_eq(f.flow.spirit_time,20.0)
+	menu.free()

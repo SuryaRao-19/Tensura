@@ -128,6 +128,7 @@ class Planning(unittest.TestCase):
                       "anime_portraits_ranga", "anime_portraits_veldora",
                       "anime_portraits_shizu", "anime_portraits_gobta",
                       "anime_portraits_ifrit", "anime_portraits_sage",
+                      "rpg_shrine",
                       "rpg_combat",
                       "rpg_progression", "rpg_core_tests"})
         for asset in assets[90:]:

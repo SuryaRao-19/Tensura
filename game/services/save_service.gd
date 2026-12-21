@@ -52,6 +52,8 @@ func _decode(file: String, slot: int) -> Dictionary:
 		var chronicle := Chronicle.restore(data,slot)
 		if not chronicle:
 			return {}
+		data = JSON.parse_string(JSON.stringify(chronicle.record()))
+		data.slot = slot
 		data.rpg = chronicle.rpg
 		return data
 	if data.chapter_id == "c1":

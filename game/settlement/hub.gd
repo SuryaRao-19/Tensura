@@ -302,7 +302,7 @@ func _draw_hud() -> void:
 		var target: String = P.SITES[nearby][0] if SITES.has(nearby) else nearby.capitalize()
 		hint = ("A" if pad else "Enter")+"    "+target+"      /      "+hint
 	if save is Chronicle and at_square():
-		hint = ("A" if pad else "Enter")+"    Continue at the square     /     "+hint
+		hint = ("A" if pad else "Enter")+"    Continue    /    "+("R3" if pad else SkillInput.new().label("gear"))+"  Shrine    /    "+hint
 	if tracked!="":
 		var destination: Vector2 = SITES[tracked]+Vector2(0,16)
 		var delta := destination-player.position

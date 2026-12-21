@@ -7,6 +7,7 @@ const PATROLS := {
 	"cave_pool":[["beetle",Vector2(496,112)],["spider",Vector2(624,176)]],
 	"cave_depths":[["spider",Vector2(368,112)],["beetle",Vector2(848,336)]]
 }
+var shrine := RestShrine.new()
 var rpg := PlayerProgression.initial()
 var fashion := PartyBook.new(true)
 var wardrobe := PartyPanel.new()
@@ -32,6 +33,7 @@ func _start_room() -> void:
 	hud.get_parent().add_child(duet)
 	duet.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	duet.answered.connect(_echo_answer)
+	shrine.install(hud.get_parent())
 	hud.campaign_slot = SaveService.active_slot
 	if GameState.state.chapter_id != "c1" or not hud.campaign_slot:
 		# Direct scene previews have no permission to touch a player's save.
@@ -48,6 +50,7 @@ func _start_room() -> void:
 
 
 func _enter(id: String, recall := false) -> void:
+	shrine.close()
 	if recall:
 		var data := GameState.state
 		if data.chapter_id=="c1":
@@ -147,6 +150,10 @@ func _follow(delta: float, snap := false) -> void:
 func _input(event: InputEvent) -> void:
 	if changing:
 		return
+	if shrine.visible:
+		get_viewport().set_input_as_handled()
+		shrine.handle(event)
+		return
 	if duet.visible:
 		get_viewport().set_input_as_handled()
 		duet.handle(event)
@@ -160,6 +167,10 @@ func _input(event: InputEvent) -> void:
 		wardrobe.handle(event)
 		player.queue_redraw()
 		return
+	if not sage.visible and hud.selection<0 and battle.hero.hp>0 and not battle.won and bindings.read(event)=="gear":
+		get_viewport().set_input_as_handled()
+		_open_shrine()
+		return
 	if not sage.visible and hud.selection<0 and battle.hero.hp>0 and not battle.won and bindings.read(event)=="party":
 		get_viewport().set_input_as_handled()
 		wardrobe.open(battle,bindings,event is InputEventJoypadButton)
@@ -168,7 +179,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if changing or hud.selection>=0 or sage.visible or wardrobe.visible:
+	if changing or shrine.visible or hud.selection>=0 or sage.visible or wardrobe.visible:
 		return
 	elapsed += delta
 	if panel.visible or duet.visible or battle.hero.hp<=0:
@@ -190,7 +201,7 @@ func _physics_process(delta: float) -> void:
 			"current","rubble","silk": hud.hint = _skill_hint(landmarks.near(player.position))
 			"pit": hud.hint = prefix+"Examine the violet pool"
 		if room.nearest(player.position)=="+":
-			hud.hint = prefix+"Rest and save"
+			hud.hint = prefix+"Rest    /    "+("R3" if hud.controller else bindings.label("gear"))+"    Shrine and shops"
 		if room.map_id=="veldora_chamber" and room.nearest(player.position)==">":
 			hud.hint = prefix+("Leave for the forest" if flags.has("pact") else "Sealed until the pact")
 
@@ -307,12 +318,9 @@ func interact() -> void:
 			if _danger():
 				_message("Move away from enemies before resting.")
 				return
-			super.interact()
-			battle.flow.refresh(true)
-			battle.hero.poisoned = 0
-			book.cooldowns.clear()
-			battle.cues.play("mend")
-			_save(true)
+			_open_shrine()
+			if shrine.visible:
+				shrine.choose("Rest and save")
 		"*":
 			if found.has(room.map_id):
 				_echo_answer(true)
@@ -332,6 +340,47 @@ func interact() -> void:
 				super.interact()
 		"<": super.interact()
 		_: _message(hud.objective)
+
+
+func _open_shrine() -> void:
+	var site := ""
+	if not battle.boss and room.nearest(player.position)=="+" and not _danger():
+		site = room.map_id
+	var destinations := []
+	for id: String in ChapterRecord.MAPS:
+		destinations.append(id)
+		if ChapterRecord.requirement(id,flags,book.known)!="":
+			break
+	shrine.open(rpg,book,battle,null,site,destinations,_shrine_save,_shrine_go)
+
+
+func _shrine_save(resting: bool) -> bool:
+	var previous := flags.duplicate()
+	if not _save(true):
+		flags = previous
+		landmarks.flags = flags
+		return false
+	anchor_mark = "+"
+	anchor_name = room.room_name
+	hud.checkpoint = anchor_name
+	effects.lit = true
+	effects.queue_redraw()
+	if resting:
+		battle.rest()
+	return true
+
+
+func _shrine_go(id: String) -> bool:
+	if id not in rpg.shrines_discovered or id not in ChapterRecord.MAPS:
+		return false
+	var next := ChapterRecord.capture(book,id,flags,found,int(elapsed),fashion.style_snapshot())
+	next.flags.rest = true
+	next.rpg = rpg.duplicate(true)
+	next.rpg.last_shrine = id
+	if SaveService.checkpoint(hud.campaign_slot,next)!=OK:
+		return false
+	_transfer(id,true)
+	return true
 
 
 func _echo_answer(success: bool) -> void:
