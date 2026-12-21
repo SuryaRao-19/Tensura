@@ -24,7 +24,8 @@ See [evidence.txt](evidence.txt) (`tools/ci.py --export`, Godot `4.7.2.stable.of
 
 - `TempestOrigins-M13-Windows.zip` — 37.98 MB (contains all three files below; extract together)
 - `TempestOrigins.exe` — 109,268,480 bytes (`sha256: d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562`)
-- `TempestOrigins.pck` — 1,952,308 bytes (`sha256: 1902a07be4c9e0e956330c5d99af7c9e03f4a68a90243ffa5587e77479652ace`)
+- `TempestOrigins.pck` — (`sha256: 3b594dcf5e69d943b5d864fff6592c96b841e07e34ae8935385120488eae968e`)
+- Display: Maximized HiDPI (`allow_hidpi=true`, `canvas_items`, `aspect=keep`, `scale_mode=fractional`, `1920×1200` 16:10 base) matching `2560×1600` QHD+ displays cleanly while keeping pixel art nearest-neighbor.
 - `NOTICES.txt` — 2,347 bytes
 
 ## Manual hardware & release sign-off (before any public distribution)

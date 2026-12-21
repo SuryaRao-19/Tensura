@@ -116,7 +116,7 @@ func toggle_display(field: String, value: Variant) -> Error:
 	if error != OK:
 		set(field, previous)
 	elif field == "fullscreen" and DisplayServer.get_name() != "headless":
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_MAXIMIZED)
 	return error
 
 

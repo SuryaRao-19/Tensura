@@ -10,6 +10,7 @@ func _ready() -> void:
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.draw.connect(_draw_scanlines)
+	overlay.resized.connect(overlay.queue_redraw)
 	add_child(overlay)
 	EventBus.presentation_changed.connect(sync_visibility)
 	sync_visibility()
