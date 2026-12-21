@@ -1,5 +1,5 @@
 extends Node2D
-## Goblin Village is an independent settlement exercise until M09 supplies story events.
+## The campaign injects its current settlement before the village enters the tree.
 const P := preload("res://settlement/village_plan.gd")
 const SITES := {
 	"farm":Vector2(256,224),"training":Vector2(432,224),"research":Vector2(592,224),"storage":Vector2(768,224),
@@ -189,7 +189,7 @@ func _changed(verb: String,id: String) -> void:
 	if verb in ["build","event","equip","remove","recover"]:
 		_refresh()
 	if verb=="build":
-		EventBus.quest_updated.emit(&"village_practice",StringName(id))
+		EventBus.quest_updated.emit(&"settlement" if save is Chronicle else &"village_practice",StringName(id))
 
 
 func _leave() -> void:
@@ -223,6 +223,10 @@ func _physics_process(delta: float) -> void:
 	ttl = maxf(0,ttl-delta)
 	player.advance(CaveExplorer.read_command(),delta)
 	_follow()
+
+
+func at_square() -> bool:
+	return nearby in ["","Checkpoint"] and player.position.distance_to(POSTS.entry)<78
 
 
 func _interact() -> void:
@@ -284,11 +288,15 @@ func _draw_hud() -> void:
 	var goal := "Festival   /   Visit the council"
 	if v.step<7:
 		goal = "Build   /   "+P.SITES[v.next_site()][0] if v.need_build() else "Preview   /   "+P.MILESTONES[v.step]
+	if save is Chronicle:
+		goal = "Square    /    "+Road.STOPS[save.stop][2]
 	_text(302,38,goal,GOLD,9)
 	var hint := "Back   Ledger      Y   Quick item      B   Profile" if pad else "M   Ledger      Q   Quick item      Esc   Profile"
 	if nearby!="":
 		var target: String = P.SITES[nearby][0] if SITES.has(nearby) else nearby.capitalize()
 		hint = ("A" if pad else "Enter")+"    "+target+"      /      "+hint
+	if save is Chronicle and at_square():
+		hint = ("A" if pad else "Enter")+"    Continue at the square     /     "+hint
 	if tracked!="":
 		var destination: Vector2 = SITES[tracked]+Vector2(0,16)
 		var delta := destination-player.position

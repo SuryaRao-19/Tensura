@@ -44,7 +44,7 @@ func open(fight: Encounter, bindings: SkillInput, controller: bool) -> void:
 
 
 func style_keys() -> Array:
-	return PartyBook.ORDINARY if model.story else PartyBook.STYLE.keys()
+	return PartyBook.ORDINARY if model.story or not model.human_ready() else PartyBook.STYLE.keys()
 
 
 func rows() -> Array:
@@ -66,7 +66,10 @@ func rows() -> Array:
 			result.append(["Restore original",""])
 		3:
 			for i in 4:
-				result.append([["Weapon","Body","Accessory I","Accessory II"][i],ITEMS[i][model.gear[i]]])
+				if model.town:
+					result.append([VillagePlan.SLOTS[i],Goods.label(model.town.outfit[i])])
+				else:
+					result.append([["Weapon","Body","Accessory I","Accessory II"][i],ITEMS[i][model.gear[i]]])
 			result.append(["Ally charm",PartyBook.CHARMS[model.charms[model.selected]] if model.selected>=0 else "None"])
 		4:
 			for i in 3:
@@ -77,7 +80,8 @@ func rows() -> Array:
 				result.append(["Recall   %d"%(i+1),name_tag])
 			for i in 3:
 				result.append(["Store    %d"%(i+1),"Replace" if model.sets[i] else "Save"])
-			result.append(["Outfit kit",PartyBook.OUTFITS[model.look.coat]])
+			if model.human_ready():
+				result.append(["Outfit kit",PartyBook.OUTFITS[model.look.coat]])
 		5:
 			result = [["Order",PartyBook.ORDERS[model.order]],["Entrance","Travel"],["Mirror pool","Travel"],
 				["Depths","Travel"],["Serpent pit","Travel"]]
@@ -118,7 +122,9 @@ func change(step: int) -> void:
 					notice = "Skipped locked colors or titles."
 				preview_human = model.human_ready() and (preview_human or key not in PartyBook.ORDINARY)
 		3:
-			if cursor<4:
+			if cursor<4 and model.town:
+				notice = "Use the ledger bag to change equipment."
+			elif cursor<4:
 				var n: int = model.gear[cursor]
 				for i in ITEMS[cursor].size():
 					n = posmod(n+step,ITEMS[cursor].size())
@@ -168,7 +174,7 @@ func handle(event: InputEvent) -> void:
 			line = ""
 		elif p.y<30:
 			var next := int(p.x/80)
-			if next in ([0,2] if model.story else range(6)):
+			if next in ([0,2] if model.story else range(5 if model.town else 6)):
 				tab = next
 				cursor = 0
 				notice = ""
@@ -189,7 +195,7 @@ func handle(event: InputEvent) -> void:
 		_close()
 	elif event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
 		var step := -1 if event.is_action_pressed("ui_left") else 1
-		tab = 2-tab if model.story else posmod(tab+step,6)
+		tab = 2-tab if model.story else posmod(tab+step,5 if model.town else 6)
 		cursor = maxi(0,model.selected) if tab<=1 else 0
 		notice = ""
 	elif event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
@@ -217,7 +223,7 @@ func _draw() -> void:
 	draw_rect(Rect2(0,0,480,270),INK)
 	draw_rect(Rect2(198,35,271,181),Color("142741"))
 	for i in 6:
-		if model.story and i not in [0,2]:
+		if (model.story and i not in [0,2]) or (model.town and i==5):
 			continue
 		if i==tab:
 			draw_rect(Rect2(80*i+6,6,72,22),Color("204459"))
@@ -236,7 +242,7 @@ func _draw() -> void:
 	else:
 		_profile()
 	draw_rect(Rect2(0,240,480,30),Color("162943"))
-	var mode := "CHAPTER 1    /    Save at a crystal" if model.story else "PRACTICE    /    Separate from story slots"
+	var mode := "CAMPAIGN    /    Equipment in the ledger" if model.town else "CHAPTER 1    /    Save at a crystal" if model.story else "PRACTICE    /    Separate from story slots"
 	label(14,232,mode if notice.is_empty() else notice,GOLD,10)
 	label(14,259,"D-pad   Browse      A   Select      X   Previous      Y   Turn      B   Close" if pad else
 		"← →   Tabs      ↑ ↓   Browse      Enter   Select      Backspace   Previous      Z   Turn      Esc   Close",PAPER,9)
@@ -269,12 +275,12 @@ func _roster() -> void:
 		var task: Array = PartyBook.ERRANDS[i]
 		var place: String = ["Entrance","Mirror pool","Depths","Serpent pit"][VENUES.find(task[1].get_slice("/",0))]
 		var goal := "Clear" if task[1].ends_with("clear") else "Link"
-		label(211,182,task[0]+"    /    "+("Done" if model.errand_done(i) else goal+" in "+place),GOLD)
+		label(211,182,"Earn two marks together for +3 support." if model.town else task[0]+"    /    "+("Done" if model.errand_done(i) else goal+" in "+place),GOLD)
 		label(211,201,"Link or clear each area. Earn 2 for a new talk.",MUTED,9)
 
 
 func _profile() -> void:
-	var human := preview_human or tab==3
+	var human := preview_human or (tab==3 and model.human_ready())
 	label(214,54,PartyBook.TITLES[model.look.title].to_upper(),GOLD,11)
 	label(397,54,"Human" if human else "Slime",SEA)
 	for i in 4:
@@ -284,7 +290,7 @@ func _profile() -> void:
 	var details := ["","",""]
 	match tab:
 		2:
-			details = ["Slime colors, aura and title","Equipment opens after Shizu.","Original colors are always available."] if model.story else [
+			details = ["Slime colors, aura and title","Equipment opens after Shizu.","Original colors are always available."] if not model.human_ready() else [
 				"LB   Preview form" if pad else "F   Preview form    /    Cosmetic only",
 				"Earn marks and finish a bond for rare dyes.",
 				"Titles reward a link and seven recruits."]

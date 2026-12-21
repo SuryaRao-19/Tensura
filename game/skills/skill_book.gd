@@ -23,6 +23,7 @@ const PRACTICE := ["water_blade", "sticky_thread", "body_slam", "regeneration",
 const CAP := 3
 const MAX_MASTERY := 12
 
+var journey := false
 var training := false
 var chapter := "c1"
 var active := ["water_blade", "", "", ""]
@@ -69,6 +70,8 @@ func can_use(id: String) -> bool:
 		return false
 	if training:
 		return id in PRACTICE or id in RECIPES or id == "tempest_burst"
+	if journey:
+		return (form=="human" and shizu_complete) if id=="sword_slash" else id in PRACTICE or id=="recovery_shield"
 	if id in ["sword_slash", "cyclone_slash"]:
 		return shizu_complete and form == "human" and chapter in ["c4","c5","c6","c7"]
 	if id == "wolf_charge":
@@ -275,7 +278,7 @@ func tick(delta: float, fighting: bool) -> void:
 func change_form(next: String, clear: bool, hero: HeroCombat) -> bool:
 	if locked_scene or not clear or hero.hp <= 0 or chapter == "prologue":
 		return false
-	if next != "slime" and not (next == "human" and shizu_complete and chapter in ["c4","c5","c6","c7"]):
+	if next != "slime" and not (next == "human" and shizu_complete and chapter in ["c4","c5","c6","c7","epilogue"]):
 		return false
 	# Both bodies share the same health pool. No timers or ratios are recalculated.
 	form = next

@@ -12,6 +12,10 @@ const FOES := {
 
 
 static func scan(foe: CaveEnemy, book: SkillBook) -> Array:
+	if foe is Adversary:
+		var entry: Array = Adversary.PROFILES[foe.role]
+		return ["%s    %d / %d HP"%[entry[0],foe.hp,foe.maximum],entry[2],
+			"Phase %d"%foe.phase if foe.boss else "No sample"]
 	var role := "keeper" if foe.elite else foe.kind
 	var profile: Array = FOES[role]
 	var info := "%s    %d / %d HP" % [profile[0],foe.hp,foe.maximum]

@@ -406,7 +406,17 @@ func _answer(id: String, index: int) -> void:
 					_recap()
 				else:
 					flags.erase("exit")
-		"recap": SceneRouter.go(&"title")
+		"recap":
+			if index==0 and hud.campaign_slot:
+				var story := Chronicle.new()
+				story.start(GameState.state,hud.campaign_slot)
+				if story.checkpoint():
+					SceneRouter.go(&"journey")
+					return
+				_tell("recap",[["Great Sage","Could not save the crossing. The cave checkpoint is safe."]],["Retry","Title"])
+			else:
+				SceneRouter.go(&"title")
+			return
 	_update_goal()
 
 
@@ -417,10 +427,10 @@ func _recap() -> void:
 	elif flags.has("ticket"):
 		memory = "That old ticket wouldn't get me home now. But maybe I can make a new home."
 	var bond := "family" if flags.has("family") else "travelling companions"
-	var summary := "%d skills    •    %d / 4 echoes    •    %s\nSlot 0%d saved. Chapter 1 ends at the forest edge." % [book.known.size(),found.size(),"Serpent scale" if flags.has("serpent") else "Serpent unchallenged",hud.campaign_slot]
+	var summary := "%d skills    •    %d / 4 echoes    •    %s\nSlot 0%d saved. The road to Jura is open." % [book.known.size(),found.size(),"Serpent scale" if flags.has("serpent") else "Serpent unchallenged",hud.campaign_slot]
 	var daylight := preload("res://chapter/daylight.gd").new()
 	panel.get_parent().add_child(daylight)
 	panel.get_parent().move_child(daylight,panel.get_index())
 	_tell("recap",[["Rimuru Tempest",memory+" This time I'm taking a friend with me.",0,1],
 		["Storm Dragon Cave    /    Complete","Reborn as a slime, I met a sealed dragon. We chose the name Tempest as "+bond+". The search for a way to free him has begun."],
-		["Beyond the cave",summary]])
+		["Beyond the cave",summary]],["Enter Jura","Return to title"])

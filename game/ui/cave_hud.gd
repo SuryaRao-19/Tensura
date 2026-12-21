@@ -10,6 +10,7 @@ var battle: Encounter
 var room: CaveMap
 var player: CaveExplorer
 var guide := false
+var region := ""
 var objective := ""
 var journal := ""
 var campaign_slot := 0
@@ -50,14 +51,14 @@ func _draw() -> void:
 	if selection < 0:
 		draw_rect(Rect2i(9, 8, 143, 33), PANEL)
 		draw_rect(Rect2i(9, 8, 2, 33), GOLD)
-		label(18, 21, "CHALLENGE" if battle.boss and campaign_slot else "TRAINING" if battle.boss else "STORM DRAGON CAVE", GOLD, 8)
+		label(18, 21, region if region else "CHALLENGE" if battle.boss and campaign_slot else "TRAINING" if battle.boss else "STORM DRAGON CAVE", GOLD, 8)
 		label(18, 35, room.room_name, WHITE, 11)
-		if not battle.boss:
+		if not battle.boss and not region:
 			label(122, 35, "%d / 4" % discoveries, AQUA, 9)
 		_bars()
 		if battle.partner:
 			_partner_bar()
-		if campaign_slot and not battle.boss:
+		if campaign_slot and not battle.boss and not region:
 			draw_rect(Rect2i(156,8,244,20), PANEL)
 			label(164,22,objective,AQUA,10)
 			var keeper := battle.foes[1] if room.map_id=="cave_depths" else null
@@ -67,12 +68,18 @@ func _draw() -> void:
 				draw_rect(Rect2i(250,37,141,5),Color("472639"))
 				draw_rect(Rect2i(250,37,roundi(141.0*keeper.hp/keeper.maximum),5),Color("ff8787"))
 	var scale_factor := mini(4, 196 / minimap.get_width()) if selection >= 0 else 1
+	if region and selection>=0:
+		scale_factor = mini(scale_factor,116/minimap.get_height())
 	var extent := minimap.get_size() * scale_factor
 	var origin := Vector2(112, 121) - extent/2 if selection >= 0 else Vector2(468 - extent.x, 12)
 	if selection >= 0:
 		draw_rect(Rect2i(0, 0, 480, 270), Color("051126df"))
 		label(36, 30, room.room_name, WHITE, 14)
-		if battle.boss:
+		if region:
+			label(36,208,"Green    Objective      Pink    You",AQUA,9)
+			label(36,225,"L3   Sage    Right   Party" if controller else "%s   Sage    %s   Party"%[bindings.label("sage"),bindings.label("party")],GOLD,9)
+			label(36,242,"LT + Down   Item     LT + Up   Diary" if controller else "%s   Quick item     %s   Diary"%[bindings.label("medicine"),bindings.label("diary")],WHITE,9)
+		elif battle.boss:
 			label(36, 200, "Pit serpent", GOLD)
 			label(36, 219, "Step out of the red lane.")
 			label(36, 235, "Strike after the lunge.", AQUA)
@@ -82,7 +89,7 @@ func _draw() -> void:
 			label(36, 221, "Gold     Echo stone", GOLD)
 			label(36, 236, "Aqua    Checkpoint", AQUA)
 			label(36, 251, "White   Passage")
-		label(245, 43, "COMPANIONS" if battle.partner else "CHAPTER 1    /    0%d"%campaign_slot if campaign_slot else "SERPENT TRIAL" if battle.boss else "CAVE SURVEY", GOLD, 14)
+		label(245, 43, "STORY   /   0%d"%campaign_slot if region else "COMPANIONS" if battle.partner else "CHAPTER 1    /    0%d"%campaign_slot if campaign_slot else "SERPENT TRIAL" if battle.boss else "CAVE SURVEY", GOLD, 14)
 		if campaign_slot:
 			label(36,48,objective,AQUA,9)
 			label(36,186,journal,GOLD,9)
@@ -117,7 +124,7 @@ func _draw() -> void:
 			draw_rect(Rect2i(115, 94, 250, 76), PANEL)
 			label(152, 124, "   Serpent beaten" if battle.won and campaign_slot else "     Trial cleared" if battle.won else "      Defeated", GOLD, 17)
 			label(161, 149, "A    Retry      B    Title" if controller else "Enter    Retry      Esc    Title", AQUA, 11)
-			text = "Return to Mirror Pool" if battle.boss and campaign_slot else "Trial resets on retry" if battle.boss else "Return to " + checkpoint if checkpoint else "Return to anchor"
+			text = "Retry    /    "+checkpoint if region else "Return to Mirror Pool" if battle.boss and campaign_slot else "Trial resets on retry" if battle.boss else "Return to " + checkpoint if checkpoint else "Return to anchor"
 		if text.is_empty():
 			text = "L3   Great Sage      Down   Predator      Back   Map" if controller else (
 				bindings.label("sage")+"   Great Sage      "+bindings.label("absorb")+"   Predator      M   Map")
@@ -140,8 +147,8 @@ func _partner_bar() -> void:
 	var model := ally.party
 	if ally.member<0:
 		return
-	var x := 308 if battle.boss else 156
-	var y := 49 if battle.boss else 8
+	var x := 9 if region and battle.boss else 308 if battle.boss else 156
+	var y := 178 if region and battle.boss else 49 if battle.boss else 8
 	var ink := Color(PartyBook.COLORS[ally.member])
 	draw_rect(Rect2i(x,y,158,37),PANEL)
 	draw_rect(Rect2i(x,y,2,37),ink)
@@ -171,11 +178,11 @@ func _bars() -> void:
 		label(18,82, "POISON" if hero.poisoned > 0 else "WEBBED", GOLD, 9)
 	if battle.boss:
 		var boss := battle.boss
-		for i in 3:
+		for i in (0 if region else 3):
 			var color := GOLD if i < battle.skills.book.charge_sources.size() else Color("364565")
 			draw_rect(Rect2i(204+i*35,40,31,3),color)
 		draw_rect(Rect2i(165,8,182,32), PANEL)
-		label(174,21,"PIT SERPENT", GOLD, 9)
+		label(174,21,Adversary.PROFILES[boss.role][0].to_upper() if boss is Adversary else "PIT SERPENT", GOLD, 9)
 		label(291,21,"Phase %d" % boss.phase, WHITE, 9)
 		draw_rect(Rect2i(174,27,164,6), Color("42243d"))
 		draw_rect(Rect2i(174,27,roundi(164.0*boss.hp/boss.maximum),6), Color("ec6958"))
@@ -185,17 +192,27 @@ func _bars() -> void:
 
 func _field_guide() -> void:
 	draw_rect(Rect2i(0, 0, 480, 270), Color("051126f5"))
-	label(35, 37, "CAVE FIELD GUIDE", GOLD, 15)
+	label(35, 37, "JURA FIELD GUIDE" if region else "CAVE FIELD GUIDE", GOLD, 15)
 	var entries := [
 		["Amber beetle", "Its shell resists light hits while chasing. Charge a heavy blow."],
 		["Web spider", "Sidestep the web. A hit slows you for a short time."],
 		["Brood keeper", "The gold bar marks an elite. It calls one hatchling when hurt."],
 		["Pit serpent", "Leave the red lane. Punish the lunge and avoid the poison trail."]]
+	if region:
+		var cave := entries
+		entries = []
+		for foe in battle.foes:
+			var entry: Array = Adversary.PROFILES[foe.role] if foe is Adversary else cave[int(foe.kind=="spider")]
+			var row := [entry[0],entry.back()]
+			if row not in entries:
+				entries.append(row)
+		if not entries:
+			entries.append(["Field notes","Follow the green marker. Blue speech bubbles are optional."])
 	for i in entries.size():
 		label(35, 62+i*39, entries[i][0], AQUA, 11)
 		label(35, 77+i*39, entries[i][1])
 	label(35, 215, "Time a guard or dodge just before impact for a critical counter.", GOLD)
-	label(35, 232, "Break green crystals to restore up to 15 HP.")
+	label(35, 232, "Select a quick item in the village bag before setting out." if region else "Break green crystals to restore up to 15 HP.")
 	label(35, 252, "B    Back" if controller else "Esc    Back", AQUA)
 
 

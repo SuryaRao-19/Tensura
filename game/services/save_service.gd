@@ -31,7 +31,7 @@ func _decode(file: String, slot: int) -> Dictionary:
 	var map := Registry.lookup("maps", data.map_id)
 	if not map or not Registry.lookup("chapters", data.chapter_id) or data.spawn_id != map.field("spawn"):
 		return {}
-	if data.companion != "":
+	if data.chapter_id not in Road.CHAPTERS and data.companion != "":
 		return {}
 	for key: String in ["skills", "forms"]:
 		if not data.get(key) is Array:
@@ -48,6 +48,8 @@ func _decode(file: String, slot: int) -> Dictionary:
 			return {}
 	if data.player.level != 1 or data.player.hp < 1 or data.player.hp > 100 or data.player.mp > 40:
 		return {}
+	if data.chapter_id in Road.CHAPTERS:
+		return data if Chronicle.restore(data,slot)!=null else {}
 	if data.chapter_id == "c1":
 		return data if ChapterRecord.valid(data) else {}
 	if data.chapter_id != "prologue" or data.map_id != "modern_world":
@@ -110,6 +112,8 @@ func slot_status(slot: int) -> String:
 	if not data.is_empty():
 		if data.chapter_id == "prologue":
 			return "Prologue"
+		if data.chapter_id in Road.CHAPTERS:
+			return "Free roam" if data.flags.credits_seen else Road.title(data.flags.stop)
 		if data.flags.has("exit"):
 			return "Chapter clear"
 		return ["Entrance","Mirror Pool","Echo Depths","Chamber"][ChapterRecord.MAPS.find(data.map_id)]

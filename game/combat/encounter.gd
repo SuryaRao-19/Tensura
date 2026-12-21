@@ -132,7 +132,7 @@ func step(move: ActionCommand, delta: float, guard: bool) -> void:
 		if effect == "web":
 			for angle: float in foe.web_angles():
 				hazards.append({"source": foe, "pos": foe.position, "v": foe.strike.direction.rotated(angle)*150,
-					"life": 1.1, "amount": foe.strike.power})
+					"bolt": foe is Adversary, "life": 1.1, "amount": foe.strike.power})
 		elif effect == "pool":
 			for i in foe.phase:
 				var pos := foe.position.lerp(foe.lunge_start, float(i+1) / (foe.phase+1))
@@ -198,7 +198,7 @@ func resolve_hit(foe: CaveEnemy, attack: Strike, source: StringName = &"player")
 		EventBus.enemy_defeated.emit(foe.uid)
 		if foe.boss:
 			hazards.clear()
-			won = true
+			won = not foe is Adversary
 	elif phase != foe.phase:
 		hazards.clear()
 		note(foe.position + Vector2(-18, -20), "Phase %d" % foe.phase, Color("ffc59a"))
@@ -241,6 +241,6 @@ func _hazards(delta: float) -> void:
 		if partner and partner.visible and partner.position.distance_to(hazard.pos)<=(19 if pool else 10):
 			partner.hurt(hazard.amount)
 		if player.position.distance_to(hazard.pos) <= (19 if pool else 10):
-			_receive(hazard.source, hazard.amount, hazard.pos, false, "poison" if pool else "web")
+			_receive(hazard.source, hazard.amount, hazard.pos, false, "poison" if pool else "" if hazard.get("bolt",false) else "web")
 			if not pool:
 				hazards.erase(hazard)

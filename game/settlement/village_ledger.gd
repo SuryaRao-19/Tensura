@@ -50,7 +50,7 @@ func _projects() -> void:
 		add("Restore backup" if save.recovery else "Damaged profile","", "recover" if save.recovery else "info","",
 			"Preserve the damaged file and restore the previous checkpoint." if save.recovery else "No valid backup. The original file is protected.")
 		return
-	if v.step<7 and not v.need_build():
+	if not save is Chronicle and v.step<7 and not v.need_build():
 		add(P.MILESTONES[v.step],"Practice","event",P.EVENTS[v.step],
 			"Preview the next story milestone. Campaign slots stay unchanged.\n\n"+P.NOTES[v.step])
 	for id: String in P.SITES:
@@ -151,7 +151,7 @@ func _goods() -> void:
 
 
 func _profile() -> void:
-	add("Save and return","Title","leave","","Every change saves automatically in this separate practice profile.")
+	add("Save and return","Title","leave","","Changes save automatically at the checkpoint.")
 	for i in 5:
 		var id: String = v.outfit[i]
 		add(P.SLOTS[i],Goods.label(id),"remove" if id else "info",P.SLOTS[i],

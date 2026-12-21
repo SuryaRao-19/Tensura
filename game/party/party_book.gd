@@ -61,6 +61,18 @@ var sets := [null,null,null]
 var cooldown := 0.0
 var mounted := false
 var story := false
+var town: Village
+var routes := ["cave_entry","cave_pool","cave_depths","serpent_pit"]
+
+
+func campaign(world: Village, places: Array, current_chapter: String) -> void:
+	town = world
+	routes = places
+	chapter = current_chapter
+	flags = {"wolf_named":world.step>=1,"gobta_joined":world.step>=1,
+		"shizu_complete":world.step>=3,"ogres_named":world.step>=4}
+
+
 var chapter := "c5"
 var flags := {"wolf_named":true,"gobta_joined":true,"ogres_named":true,"shizu_complete":true}
 
@@ -101,14 +113,14 @@ func score(i: int) -> int:
 	if i<0 or i>=CAST.size():
 		return 0
 	var total := 0
-	for room in ["cave_entry","cave_pool","cave_depths","serpent_pit"]:
+	for room: String in routes:
 		for action in ["link","clear"]:
 			total += int(marks.has(CAST[i]+"/"+room+"/"+action))
-	return total
+	return mini(8,total)
 
 
 func credit(room: String, action: String) -> bool:
-	if selected<0 or not eligible(selected) or CAST[selected] not in recruited or room not in ["cave_entry","cave_pool","cave_depths","serpent_pit"] or action not in ["clear","link"]:
+	if selected<0 or not eligible(selected) or CAST[selected] not in recruited or room not in routes or action not in ["clear","link"]:
 		return false
 	var id: String = CAST[selected]+"/"+room+"/"+action
 	if marks.has(id):
@@ -156,10 +168,14 @@ func outfit(n: int) -> bool:
 
 
 func errand_done(i: int) -> bool:
+	if town:
+		return score(i)>=2
 	return marks.has(CAST[i]+"/"+ERRANDS[i][1])
 
 
 func equip(index: int, item: int) -> bool:
+	if town:
+		return item==0 and index in range(4)
 	if story or not human_ready() or index<0 or index>3 or item<0 or item>=(4 if index<2 else 6):
 		return false
 	if index>=2 and item!=0 and gear[5-index]==item:
@@ -172,6 +188,8 @@ func stats(human: bool) -> Vector3i:
 	# Melee damage, flat protection and skill power.
 	if not human or not human_ready():
 		return Vector3i.ZERO
+	if town:
+		return Vector3i(town.power()-6,town.armor(),Goods.effect(town.outfit[2]))
 	var value: Vector3i = [Vector3i.ZERO,Vector3i(3,0,0),Vector3i(5,0,-1),Vector3i(1,0,3)][gear[0]]
 	value += [Vector3i.ZERO,Vector3i(0,3,0),Vector3i(0,0,2),Vector3i(2,1,0)][gear[1]]
 	for item: int in gear.slice(2):
@@ -202,8 +220,10 @@ func _load_kit(data: Variant) -> bool:
 	if not data.get("look") is Dictionary or data.look.size()!=STYLE.size():
 		return false
 	for key: String in STYLE:
-		if not _number(data.look.get(key),LIMITS[key]) or not edit(key,int(data.look[key])):
+		if not _number(data.look.get(key),LIMITS[key]) or (data.look[key]!=0 and not edit(key,int(data.look[key]))):
 			return false
+	for key: String in STYLE:
+		look[key] = int(data.look[key])
 	selected = CAST.find(data.member)
 	order = int(data.order)
 	return true
@@ -247,12 +267,14 @@ func snapshot() -> Dictionary:
 		"marks":marks.duplicate(),"talks":talks.duplicate()}
 
 
-static func decode(data: Variant) -> PartyBook:
+static func decode(data: Variant, world: Village = null, places := [], current_chapter := "") -> PartyBook:
 	if not data is Dictionary or data.size()!=6 or not _number(data.get("version"),2) or data.version!=1:
 		return null
 	if not data.get("recruited") is Array or not data.get("marks") is Dictionary or not data.get("talks") is Dictionary:
 		return null
 	var result := PartyBook.new()
+	if world:
+		result.campaign(world,places,current_chapter)
 	for id: Variant in data.recruited:
 		if not id is String or id in result.recruited or not result.invite(CAST.find(id)):
 			return null
@@ -285,7 +307,7 @@ static func read(path := FILE) -> PartyBook:
 
 
 func save(path := FILE) -> bool:
-	if story or (FileAccess.file_exists(path) and not read(path)):
+	if town or story or (FileAccess.file_exists(path) and not read(path)):
 		return false
 	var file := FileAccess.open(path+".tmp",FileAccess.WRITE)
 	if not file:

@@ -24,7 +24,7 @@ func _draw() -> void:
 			for i in 6:
 				draw_circle(at + Vector2.from_angle(i) * 11, 2 + sin(hazard.life*6+i), Color("cff788"))
 		else:
-			draw_line(at, at-hazard.v*0.09, Color("b1b7ff"), 2)
+			draw_line(at, at-hazard.v*0.09, Color("ff8956") if hazard.get("bolt",false) else Color("b1b7ff"), 2)
 			draw_circle(at, 5, Color("e4c5ff"))
 			draw_circle(at, 3, Color.WHITE)
 	for foe in battle.foes:

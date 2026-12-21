@@ -4,6 +4,7 @@ extends RefCounted
 const GUARDS := ["regeneration", "barrier", "recovery_shield"]
 const THREADS := ["sticky_thread", "steel_thread", "venom_web"]
 const COLORS := {
+	"sword_slash":"ffe4a4",
 	"tempest_burst":"ffe88a",
 	"water_blade":"64e9ff", "sticky_thread":"c6bbff", "steel_thread":"f6ebff",
 	"poison_breath":"bede61", "body_slam":"ffb260", "regeneration":"79ffc8",
@@ -12,6 +13,7 @@ const COLORS := {
 	"thunder_dash":"ffe887", "recovery_shield":"75ffca"
 }
 const NOTES := {
+	"sword_slash":"Human form. A powerful close cut.",
 	"tempest_burst":"Finisher. Hit with three different skills first.",
 	"water_blade":"Piercing water line. Soaks foes for lightning.",
 	"sticky_thread":"Binds a single foe. Bosses resist binding.",
@@ -167,6 +169,7 @@ func cast(slot: int, direction: Vector2) -> String:
 	direction = direction.normalized()
 	var reach := 180
 	match id:
+		"sword_slash": reach = 58
 		"body_slam": reach = 48
 		"poison_breath", "thunder_dash": reach = 84
 		"flame_tornado": reach = 96
@@ -199,7 +202,7 @@ func cast(slot: int, direction: Vector2) -> String:
 		effective = battle.foes.any(func(f: CaveEnemy): return f.hp > 0 and f.aggro)
 	else:
 		battle.cues.play("swing")
-		var attack := _strike(id, power, id == "body_slam")
+		var attack := _strike(id, power, id in ["body_slam","sword_slash"])
 		attack.direction = direction
 		var victims := battle.foes.duplicate()
 		victims.sort_custom(func(a: CaveEnemy,b: CaveEnemy):
@@ -209,7 +212,7 @@ func cast(slot: int, direction: Vector2) -> String:
 				continue
 			var offset := foe.position - start
 			var closest := Geometry2D.get_closest_point_to_segment(foe.position, start, tip)
-			var width := 20 if id in ["tempest_cutter", "venom_web"] else 7
+			var width := 20 if id in ["tempest_cutter", "venom_web","sword_slash"] else 7
 			if id in ["body_slam","flame_tornado","tempest_burst"]:
 				if offset.length() > reach + foe.radius:
 					continue

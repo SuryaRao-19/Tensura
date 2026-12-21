@@ -86,7 +86,7 @@ func player(c: CanvasItem, at: Vector2, book: PartyBook, human: bool, facing: in
 	c.draw_texture_rect_region(texture,dest,Rect2(Vector2(src.position.x,0),size))
 	if human and look.mask:
 		c.draw_texture_rect_region(atlas.GEAR,dest,src)
-	if human and (book.gear[0] or look.sword):
+	if human and (book.gear[0] or look.sword or (book.town and book.town.outfit[0]!="")):
 		var x := [-10,-6,10,6][facing] as int
 		var blade := Color(STEEL[look.sword])
 		c.draw_rect(Rect2(x-2,-21,4,18),Color("10152c"))
