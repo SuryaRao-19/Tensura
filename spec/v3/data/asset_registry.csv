@@ -123,3 +123,7 @@ m08_village,Village roads trees river tents and twelve completed sites,game/sett
 m08_ledger,Settlement ledger and inventory panels,game/settlement/village_ledger.gd,original plus V3 adaptations / rights review pending,private prototype,pending
 m08_lanterns,Festival arches markers and V3 resident poses,game/settlement/hub.gd,original plus V3 adaptations / rights review pending,private prototype,pending
 m08_stories,Original settlement interludes,game/settlement/village_plan.gd,original plus V3 adaptations / rights review pending,private prototype,pending
+m09_routes,Six regional palettes and road landmarks,game/journey/road_art.gd,original plus V3 adaptations / rights review pending,private prototype,pending
+m09_forces,Wolves orcs cinders and V3 opponent studies,game/journey/adversary.gd,original plus V3 adaptations / rights review pending,private prototype,pending
+m09_dialogue,Original chapter conversations and memories,game/journey/voices.gd,original plus V3 adaptations / rights review pending,private prototype,pending
+m09_signs,Field markers portraits and credits,game/journey/journey.gd,original plus V3 adaptations / rights review pending,private prototype,pending

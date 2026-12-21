@@ -1,4 +1,4 @@
-"""Offline, clean-room M08 gate. Requires the pinned Godot binary and prepared archive cache."""
+"""Offline, clean-room M09 gate. Requires the pinned Godot binary and prepared archive cache."""
 import argparse
 import hashlib
 import os
@@ -27,7 +27,7 @@ def run(label, command, *, env, cwd, expected_failure=False):
     clean = not re.search(r"ERROR:|WARNING:|\d+ Orphans|crashed with signal", log)
     ok = result.returncode == 0
     if expected_failure:
-        ok = result.returncode != 0 and "M08_SENTINEL" in log and re.search(r"Failing Tests\s+1\b", log)
+        ok = result.returncode != 0 and "M09_SENTINEL" in log and re.search(r"Failing Tests\s+1\b", log)
     if not ok or not clean:
         print(log[-3500:])
         raise SystemExit(f"Check {label} failed. See {LOGS / (label + '.log')}")
@@ -82,14 +82,15 @@ def pipeline(tmp, export):
     godot("cave-boot", "res://world/exploration.tscn", "--quit-after", "8")
     godot("trial-boot", "res://world/trial.tscn", "--quit-after", "8")
     godot("gallery-boot", "res://art/gallery.tscn", "--quit-after", "8")
-    story = ("world/maps/modern_world", "chapter/campaign", "party/party_run", "world/maps/goblin_village")
+    story = ("world/maps/modern_world", "chapter/campaign", "party/party_run", "world/maps/goblin_village",
+             "journey/journey")
     for scene in story:
         godot(scene.split("/")[-1]+"-boot", f"res://{scene}.tscn", "--quit-after", "8")
     gut = ("-s", "addons/gut/gut_cmdln.gd", "-gexit")
     suite = godot("tests", *gut, "-gdir=res://tests", "-ginclude_subdirs")
     total = re.search(r"^Tests\s+(\d+)$", suite, re.M)
     passed = re.search(r"^Passing Tests\s+(\d+)$", suite, re.M)
-    check(total and passed and int(total[1]) >= 111 and total[1] == passed[1],
+    check(total and passed and int(total[1]) >= 120 and total[1] == passed[1],
           "Incomplete test run")
     check("res://tests/test_skills.gd" in suite and "test_trial_finisher_requires_three_unique_hits" in suite,
           "Missing M04 skills suite")
@@ -103,11 +104,14 @@ def pipeline(tmp, export):
     check("res://tests/test_village.gd" in suite and
           "test_fixed_prices_and_no_crafting_arbitrage" in suite and
           "test_hub_paths_and_campaign_isolation" in suite, "Missing M08 settlement suite")
+    check("res://tests/test_journey.gd" in suite and
+          "test_play_campaign_skip_choices_predator_and_credits" in suite and
+          "test_five_defeats_reload_exact_checkpoint" in suite, "Missing M09 campaign suite")
     for fps in ("30", "60"):
         replay = godot(f"combat-{fps}", "--max-fps", fps, *gut, "-gtest=res://tests/test_combat.gd")
         check(re.search(r"^Passing Tests\s+17$", replay, re.M), f"Combat replay incomplete at {fps}")
     sentinel = game / "negative.gd"
-    sentinel.write_text('extends GutTest\nfunc test_failure():\n\tassert_true(false, "M08_SENTINEL")\n')
+    sentinel.write_text('extends GutTest\nfunc test_failure():\n\tassert_true(false, "M09_SENTINEL")\n')
     godot("runner-negative-control", *gut, "-gtest=res://negative.gd", fail=True)
     if not export:
         return
@@ -135,6 +139,12 @@ def pipeline(tmp, export):
     required.extend(["ui/sage_panel.gdc", "inventory/goods.gdc"])
     required.extend(f"settlement/{module}.gdc" for module in
                     ("hub", "village", "village_plan", "village_save", "village_art", "village_ledger"))
+    required.extend(f"journey/{module}.gdc" for module in
+                    ("road", "road_art", "trail", "journey", "adversary", "chronicle", "voices"))
+    required.extend(f"world/maps/{name}.tscn.remap" for name in
+                    ("jura_path", "wolf_glade", "trade_road", "dwargon_gate", "dwargon_market",
+                     "smithy", "forest_camp", "ifrit_arena", "ogre_ruins", "training_ground",
+                     "marsh_gate", "lizard_camp", "marsh_crossing", "battlefield", "orc_arena", "council"))
     required.extend(f"party/{module}.gdc" for module in
                     ("party_book", "party_art", "party_panel", "partner", "party_run"))
     required.extend(["data/art_studies.json", "art/gallery.tscn.remap"])
@@ -164,7 +174,7 @@ def pipeline(tmp, export):
         shutil.copy2(file, LOGS.parent / file.name)
     notices_file = LOGS.parent / "NOTICES.txt"
     shutil.copy2(ROOT / "game/assets/notices.txt", notices_file)
-    with zipfile.ZipFile(LOGS.parent / "TempestOrigins-M08-Windows.zip", "w", zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(LOGS.parent / "TempestOrigins-M09-Windows.zip", "w", zipfile.ZIP_DEFLATED) as z:
         for item in [exe, pck, notices_file]:
             z.write(item, item.name)
 
@@ -177,4 +187,4 @@ if __name__ == "__main__":
     LOGS.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="tempest-ci-") as folder:
         pipeline(Path(folder), args.export)
-    print("M08 gate passed")
+    print("M09 gate passed")
