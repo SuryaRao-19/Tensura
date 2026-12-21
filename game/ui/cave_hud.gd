@@ -175,14 +175,19 @@ func _bars() -> void:
 	draw_rect(Rect2i(9,41,143,29), PANEL)
 	draw_rect(Rect2i(9,41,143,29), BORDER, false, 1.0)
 	draw_rect(Rect2i(18,44,94,5), Color("2a1a2e"))
-	draw_rect(Rect2i(18,44,roundi(0.94*hero.hp),5), Color("f43f5e"))
-	draw_rect(Rect2i(18,44,roundi(0.94*hero.hp),2), Color("fda4af"))
+	draw_rect(Rect2i(18,44,roundi(94.0*hero.hp/hero.max_hp()),5), Color("f43f5e"))
+	draw_rect(Rect2i(18,44,roundi(94.0*hero.hp/hero.max_hp()),2), Color("fda4af"))
 	draw_rect(Rect2i(18,52,roundi(94*(1-hero.cooldown/HeroCombat.COOLDOWN)),2), AQUA)
 	label(120,52,str(hero.hp), WHITE, 9)
 	draw_rect(Rect2i(18,59,94,5),Color("1a1e38"))
-	draw_rect(Rect2i(18,59,roundi(battle.skills.book.mp*2.35),5),VIOLET)
-	draw_rect(Rect2i(18,59,roundi(battle.skills.book.mp*2.35),2),Color("c4b5fd"))
+	draw_rect(Rect2i(18,59,roundi(battle.skills.book.mp*94/battle.skills.book.max_mp),5),VIOLET)
+	draw_rect(Rect2i(18,59,roundi(battle.skills.book.mp*94/battle.skills.book.max_mp),2),Color("c4b5fd"))
 	label(120,65,str(int(battle.skills.book.mp)),Color("acd9ff"),9)
+	if not hero.stats.is_empty():
+		draw_rect(Rect2i(18,55,roundi(94*hero.stamina/hero.stats.max_stamina),2),Color("90e68e"))
+		if battle.flow.toast_time>0:
+			draw_rect(Rect2i(93,191,294,18),PANEL)
+			label(101,204,battle.flow.toast,GOLD,9)
 	if hero.poisoned > 0 or hero.slow > 0:
 		var hc := Settings.color_access == 1
 		draw_rect(Rect2i(9,70,84 if hc else 70,16), Color.BLACK if hc else PANEL)
@@ -233,11 +238,11 @@ func _field_guide() -> void:
 
 func _skill_slots() -> void:
 	var book := battle.skills.book
-	for i in 4:
-		var id: String = book.active[i]
-		var x := 130+i*56
+	for i in book.bar().size():
+		var id: String = book.bar()[i]
+		var x := 101+i*56
 		draw_rect(Rect2i(x,238,52,25),PANEL)
-		var key: String = ["RT X","RT Y","RT A","RT B"][i] if controller else bindings.label("slot%d"%i)
+		var key: String = ["RT X","RT Y","RT A","RT B","RT RB"][i] if controller else bindings.label("slot%d"%i)
 		label(x+5,254,key,AQUA,8 if controller else 10)
 		if id == "":
 			label(x+33,254,"–",Color("7288a1"))
@@ -246,7 +251,7 @@ func _skill_slots() -> void:
 		else:
 			SkillArt.glyph(self,Vector2(x+33,246),id)
 		if id != "":
-			var enough := book.mp >= maxi(4,Registry.lookup("skills",id).field("mp"))
+			var enough := book.mp >= battle.skills.mana_cost(id)
 			draw_rect(Rect2i(x,261,52,2),Color(SkillRunner.COLORS[id]) if enough else Color("844e65"))
 	if battle.skills.barrier > 0:
 		var shield_text := "[SHD] Shield %d"%battle.skills.barrier if Settings.color_access == 1 else "Shield %d"%battle.skills.barrier

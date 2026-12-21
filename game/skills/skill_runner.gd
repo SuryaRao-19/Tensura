@@ -4,6 +4,7 @@ extends RefCounted
 const GUARDS := ["regeneration", "barrier", "recovery_shield"]
 const THREADS := ["sticky_thread", "steel_thread", "venom_web"]
 const COLORS := {
+	"acid_shot":"c1fb54",
 	"sword_slash":"ffe4a4",
 	"tempest_burst":"ffe88a",
 	"water_blade":"64e9ff", "sticky_thread":"c6bbff", "steel_thread":"f6ebff",
@@ -13,6 +14,7 @@ const COLORS := {
 	"thunder_dash":"ffe887", "recovery_shield":"75ffca"
 }
 const NOTES := {
+	"acid_shot":"Follow with a physical strike to shred armor.",
 	"sword_slash":"Human form. A powerful close cut.",
 	"tempest_burst":"Finisher. Hit with three different skills first.",
 	"water_blade":"Piercing water line. Soaks foes for lightning.",
@@ -66,7 +68,9 @@ func consume() -> String:
 		return "Boss absorption sealed" if battle.boss else "Move near a weakened or defeated foe"
 	var message := book.absorb(foe)
 	if foe.absorbed:
-		battle.hero.hp = mini(100, battle.hero.hp + 4*book.bonus(0))
+		if battle.flow:
+			battle.flow.kill(foe)
+		battle.hero.hp = mini(battle.hero.max_hp(), battle.hero.hp + 4*book.bonus(0))
 		battle.hazards = battle.hazards.filter(func(h: Dictionary): return h.source != foe)
 		_effect("predator", foe.position, battle.player.position)
 		battle.cues.play("mend")
@@ -91,6 +95,8 @@ func switch_form() -> String:
 	if not book.change_form(next, true, battle.hero):
 		return "Form sealed"
 	actor.collider.shape = circle
+	if battle.flow:
+		battle.flow.refresh()
 	return next.capitalize()
 
 
@@ -116,7 +122,15 @@ func tick(delta: float) -> void:
 		fighting = fighting or foe.aggro or foe.strike != null
 		foe.soaked = maxf(0, foe.soaked-delta)
 		foe.bound = maxf(0, foe.bound-delta)
-		if foe.venom_hits > 0:
+		foe.acid = maxf(0,foe.acid-delta)
+		foe.shred = maxf(0,foe.shred-delta)
+		if foe.scorch > 0:
+			foe.venom_time -= delta
+			if foe.venom_time<=0:
+				foe.scorch -= 1
+				foe.venom_time += 0.4
+				battle.resolve_hit(foe,_strike("burn",7,false))
+		elif foe.venom_hits > 0:
 			foe.venom_time -= delta
 			if foe.venom_time <= 0:
 				foe.venom_hits -= 1
@@ -124,6 +138,8 @@ func tick(delta: float) -> void:
 				var dot := _strike("poison", 4, false)
 				battle.resolve_hit(foe, dot)
 	book.tick(delta, fighting)
+	if battle.flow:
+		battle.flow.tick(delta,fighting)
 
 
 func _strike(id: String, power: int, heavy: bool) -> Strike:
@@ -144,14 +160,19 @@ func _line(start: Vector2, aim: Vector2, reach: int) -> Vector2:
 	return tip
 
 
+func mana_cost(id: String) -> int:
+	var cost := maxi(4,int(Registry.lookup("skills",id).field("mp")))
+	return ceili(cost*battle.hero.stats.mp_cost) if battle.flow else cost
+
+
 func cast(slot: int, direction: Vector2) -> String:
-	if slot < 0 or slot >= 4 or busy():
+	if slot < 0 or slot >= book.bar().size() or busy():
 		return "Action unavailable"
-	var id: String = book.active[slot]
+	var id: String = book.bar()[slot]
 	if not book.can_use(id) or not NOTES.has(id):
 		return "Empty or sealed slot"
 	var data := Registry.lookup("skills", id)
-	var cost := maxi(4, int(data.field("mp")))
+	var cost := mana_cost(id)
 	if id == "tempest_burst" and book.charge_sources.size() < 3:
 		return "Land three different skills"
 	if book.cooldowns.has(id):
@@ -181,9 +202,12 @@ func cast(slot: int, direction: Vector2) -> String:
 			tip = start + collision.get_travel()
 		if start.distance_to(tip) < 8:
 			return "Path blocked"
-	if id == "regeneration" and h.hp >= 100 and h.poisoned <= 0:
+	if id == "regeneration" and h.hp >= h.max_hp() and h.poisoned <= 0:
 		return "Already healthy"
 	var power := int(data.field("power")) + book.bonus(1)*2 + int(book.mastery.get(id,0)/3)*3
+	if battle.flow:
+		var rank: int = battle.flow.p.skill_ranks.get(id,1)
+		power = roundi((power+h.stats.magic)*h.stats.mana_boost*(1.0+0.15*(rank-1)))
 	if id == "tempest_burst":
 		book.charge_sources.clear()
 		power *= 2
@@ -193,7 +217,7 @@ func cast(slot: int, direction: Vector2) -> String:
 	var effective := false
 	if id in GUARDS:
 		if id != "barrier":
-			h.hp = mini(100, h.hp + power)
+			h.hp = mini(h.max_hp(), h.hp + power)
 			h.poisoned = 0
 		if id != "regeneration":
 			barrier = power
@@ -222,7 +246,7 @@ func cast(slot: int, direction: Vector2) -> String:
 			elif closest.distance_to(foe.position) > foe.radius + width:
 				continue
 			var combo := (foe.soaked > 0 and id in ["lightning_arc","thunder_dash"]) or (
-				foe.bound > 0 and id in ["fire_bolt","flame_tornado"])
+				(foe.bound > 0 or foe.venom_hits>0) and id in ["fire_bolt","flame_tornado"])
 			attack.critical = combo
 			var prior_phase := foe.phase
 			if not battle.resolve_hit(foe, attack):

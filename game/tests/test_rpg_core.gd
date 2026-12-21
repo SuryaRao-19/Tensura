@@ -83,3 +83,80 @@ func test_legacy_slot_migration_and_malformed_rpg() -> void:
 		data.rpg = bad
 		assert_eq(SaveService._write_verified(file,data,1),ERR_INVALID_DATA)
 	DirAccess.remove_absolute(file)
+
+
+func _fight() -> Encounter:
+	var world := preload("res://world/exploration.tscn").instantiate()
+	add_child_autofree(world)
+	world.set_physics_process(false)
+	var fight: Encounter = world.battle
+	fight.flow = CombatFlow.new(fight,P.initial())
+	return fight
+
+
+func test_stamina_parry_counter_and_exhaustion() -> void:
+	var f := _fight()
+	var h := f.hero
+	h.step(0.016,true)
+	f._receive(f.foes[0],18,f.foes[0].position)
+	assert_gt(h.hitstop,0.0)
+	var frozen := f.foes[0].timer
+	f.step(ActionCommand.new(&"player",&"move",Vector2.ZERO,2),0.016,false)
+	assert_eq(f.foes[0].timer,frozen)
+	assert_eq(f.foes[0].mode,CaveEnemy.Mode.STAGGER)
+	h.queue(ActionCommand.new(&"player",&"light",Vector2.RIGHT,1))
+	h.step(0.016,false)
+	assert_true(h.strike.predator)
+	h.strike.advance(0.11)
+	f.skills.book.mp = 0
+	assert_true(f.resolve_hit(f.foes[0],h.strike))
+	assert_eq(f.skills.book.mp,18.0)
+	assert_lt(h.stamina,100.0)
+	h.strike = null
+	h.stamina = 1.0
+	f.command(&"dodge",Vector2.RIGHT)
+	h.step(0.016,false)
+	assert_false(h.evading())
+	h.stamina = 80.0
+	h.step(0.016,false)
+	assert_true(h.evading())
+
+
+func test_predator_grants_once_for_kill_and_live_absorption() -> void:
+	var f := _fight()
+	var foe := f.foes[0]
+	f.hero.hp = 40
+	f.skills.book.mp = 0
+	f.player.position = foe.position
+	foe.hp = 1
+	f.skills.consume()
+	f.flow.kill(foe)
+	assert_eq([f.flow.p.xp,f.flow.p.coins,f.flow.p.cargo.herb],[25,48,1])
+	assert_eq([f.hero.hp,f.skills.book.mp],[50,7.0])
+	f.flow.p.cargo.herb = 99
+	assert_true(f.resolve_hit(f.foes[1],f.skills._strike("water_blade",200,false)))
+	assert_eq([f.flow.p.xp,f.flow.p.coins,f.flow.p.cargo.herb],[50,59,99])
+
+
+func test_fifth_slot_and_elemental_reactions() -> void:
+	var f := _fight()
+	var b := f.skills.book
+	b.journey = true
+	for id in ["lightning_arc","fire_bolt","sticky_thread","acid_shot"]:
+		b._learn(id,false)
+	assert_eq(b.bar()[4],"acid_shot")
+	var foe := f.foes[0]
+	foe.hp = 500
+	foe.position = f.player.position+Vector2(12,0)
+	assert_eq(f.skills.cast(4,Vector2.RIGHT),"Acid Shot")
+	assert_gt(foe.acid,0.0)
+	f.resolve_hit(foe,f.skills._strike("body_slam",2,false))
+	assert_eq(foe.shred,5.0)
+	foe.soaked = 2
+	f.resolve_hit(foe,f.skills._strike("lightning_arc",3,false))
+	assert_eq(foe.timer,1.2)
+	foe.bound = 2
+	f.resolve_hit(foe,f.skills._strike("fire_bolt",3,false))
+	assert_eq(foe.scorch,3)
+	assert_true(b.equip(4,"water_blade"))
+	assert_eq(b.active[0],"acid_shot")

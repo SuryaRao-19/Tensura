@@ -129,7 +129,7 @@ func support() -> String:
 	var target := victim(160)
 	var combo: bool = window>0 and target and target==linked
 	if member==6 or member==7:
-		battle.hero.hp = mini(100,battle.hero.hp+22)
+		battle.hero.hp = mini(battle.hero.max_hp(),battle.hero.hp+22)
 		hp = mini(60,hp+16)
 		battle.skills.barrier = maxi(battle.skills.barrier,25 if member==7 else 14)
 		battle.skills.shield_time = 5

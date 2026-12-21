@@ -1,7 +1,7 @@
 class_name SkillInput
 extends RefCounted
 
-const DEFAULTS := {"slot0":KEY_Q,"slot1":KEY_E,"slot2":KEY_R,"slot3":KEY_F,
+const DEFAULTS := {"slot0":KEY_Q,"slot1":KEY_E,"slot2":KEY_R,"slot3":KEY_F,"slot4":KEY_X,
 	"absorb":KEY_G,"sage":KEY_T,"form":KEY_C,
 	"party":KEY_P,"call":KEY_V,"order":KEY_H,"ride":KEY_N,"medicine":KEY_B,"diary":KEY_I,"requests":KEY_O,"roads":KEY_Y}
 const PAD := [JOY_BUTTON_X,JOY_BUTTON_Y,JOY_BUTTON_A,JOY_BUTTON_B]
@@ -41,6 +41,8 @@ func read(event: InputEvent) -> String:
 			return "medicine" if modifier else "absorb"
 		if event.button_index == JOY_BUTTON_DPAD_UP:
 			return "diary" if modifier else "form"
+		if event.button_index==JOY_BUTTON_RIGHT_SHOULDER and Input.get_joy_axis(event.device,JOY_AXIS_TRIGGER_RIGHT)>0.45:
+			return "slot4"
 		if event.button_index in PAD and Input.get_joy_axis(event.device, JOY_AXIS_TRIGGER_RIGHT) > 0.45:
 			return "slot%d" % PAD.find(event.button_index)
 	return ""

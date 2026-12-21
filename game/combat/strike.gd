@@ -19,6 +19,7 @@ var elapsed := 0.0
 var phase := Phase.WINDUP
 var victims := {}
 var serial: int
+var predator := false
 var critical := false
 var skill_id := ""
 

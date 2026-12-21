@@ -3,6 +3,7 @@ extends RefCounted
 ## Five-pixel rune masks. Distinct silhouettes remain visible during cooldown.
 
 const GLYPHS := {
+	"acid_shot":[4,14,31,10,17],
 	"sword_slash":[3,6,12,30,8],
 	"tempest_burst":[4,21,14,31,4],
 	"water_blade":[1,3,6,12,24], "sticky_thread":[21,14,31,14,21],

@@ -67,6 +67,7 @@ func _start_room() -> void:
 		player.party = party
 		player.costume = PartyArt.new()
 		_enter(anchor,true)
+		battle.flow = CombatFlow.new(battle,c.rpg,c.current)
 		player.collider.shape.radius = 10 if player.human else 6
 		room.add_child(signs)
 		signs.draw.connect(_markers)
@@ -422,10 +423,10 @@ func _input(event: InputEvent) -> void:
 				return
 			"medicine":
 				var item: String = c.current.outfit[4]
-				if item=="" or battle.hero.hp>=100:
+				if item=="" or battle.hero.hp>=battle.hero.max_hp():
 					_message("Choose a quick item in the village bag" if item=="" else "Already at full health")
 				elif Goods.exchange(c.current.bag,{item:1},{},Goods.SLOTS)=="":
-					battle.hero.hp = mini(100,battle.hero.hp+Goods.effect(item))
+					battle.hero.hp = mini(battle.hero.max_hp(),battle.hero.hp+roundi(Goods.effect(item)*battle.hero.stats.potion))
 					if not c.current.bag.has(item):
 						c.current.outfit[4] = ""
 					battle.cues.play("mend")

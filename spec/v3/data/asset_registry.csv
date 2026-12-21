@@ -162,3 +162,4 @@ anime_portraits_ifrit,Painted anime bust portrait Ifrit,game/assets/anime_portra
 anime_portraits_sage,Painted anime emblem portrait Great Sage,game/assets/anime_portraits/great_sage.png,original / private fan art,private prototype,pending
 rpg_progression,Campaign progression and equipment,game/rpg/player_progression.gd,original / rights review pending,private prototype,pending
 rpg_core_tests,RPG regression suite,game/tests/test_rpg_core.gd,original / rights review pending,private prototype,pending
+rpg_combat,Stamina and Predator combat rewards,game/rpg/combat_flow.gd,original / rights review pending,private prototype,pending

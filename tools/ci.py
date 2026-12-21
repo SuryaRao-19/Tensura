@@ -105,10 +105,11 @@ def pipeline(tmp, export):
     suite = godot("tests", *gut, "-gdir=res://tests", "-ginclude_subdirs")
     total = re.search(r"^Tests\s+(\d+)$", suite, re.M)
     passed = re.search(r"^Passing Tests\s+(\d+)$", suite, re.M)
-    check(total and passed and int(total[1]) >= 157 and total[1] == passed[1],
+    check(total and passed and int(total[1]) >= 160 and total[1] == passed[1],
           "Incomplete test run")
     for needle in [
         "res://tests/test_rpg_core.gd", "test_legacy_slot_migration_and_malformed_rpg",
+        "test_fifth_slot_and_elemental_reactions",
         "res://tests/test_skills.gd", "test_trial_finisher_requires_three_unique_hits",
         "res://tests/test_art.gd", "test_finish_is_isolated",
         "res://tests/test_chapter.gd", "test_pact_exit_recap_without_optional_rewards",
@@ -184,6 +185,7 @@ def pipeline(tmp, export):
     required.extend(f"skills/{module}.gdc" for module in
                     ("sage", "skill_art", "skill_input", "skill_book", "skill_runner"))
     required.extend(['rpg/player_progression.gdc'])
+    required.extend(['rpg/combat_flow.gdc'])
     required.extend(["ui/sage_panel.gdc", "inventory/goods.gdc"])
     required.extend(f"settlement/{module}.gdc" for module in
                     ("hub", "village", "village_plan", "village_save", "village_art", "village_ledger"))

@@ -37,6 +37,8 @@ var ranks := [0,0,0,0,0,0]
 var passives := []
 var presets := {}
 var charge_sources := []
+var progression := {}
+var max_mp := 40
 var mp := 40.0
 var form := "slime"
 var shizu_complete := false
@@ -71,7 +73,7 @@ func can_use(id: String) -> bool:
 	if training:
 		return id in PRACTICE or id in RECIPES or id == "tempest_burst"
 	if journey:
-		return (form=="human" and shizu_complete) if id=="sword_slash" else id in PRACTICE or id=="recovery_shield"
+		return (form=="human" and shizu_complete) if id=="sword_slash" else id in PRACTICE or id in ["recovery_shield","acid_shot"]
 	if id in ["sword_slash", "cyclone_slash"]:
 		return shizu_complete and form == "human" and chapter in ["c4","c5","c6","c7"]
 	if id == "wolf_charge":
@@ -117,6 +119,8 @@ func _learn(id: String, announce := true) -> bool:
 	known.append(id)
 	if "" in active:
 		active[active.find("")] = id
+	elif not progression.is_empty() and progression.hotbar[4]=="":
+		progression.hotbar[4] = id
 	if announce:
 		EventBus.skill_unlocked.emit(StringName(id))
 	return true
@@ -159,13 +163,34 @@ func synthesize(id: String, confirmed: bool, commit := Callable()) -> String:
 	return "Learned " + title(id)
 
 
+func bar() -> Array:
+	if progression.is_empty():
+		return active
+	var fifth: String = progression.hotbar[4]
+	if fifth=="" or fifth in active or fifth not in known:
+		fifth = ""
+		for skill: String in known:
+			if skill not in active:
+				fifth = skill
+				break
+	progression.hotbar = active+[fifth]
+	return progression.hotbar
+
+
 func equip(slot: int, id: String) -> bool:
-	if slot < 0 or slot >= 4 or not can_use(id):
+	if slot < 0 or slot >= bar().size() or not can_use(id):
 		return false
-	var other := active.find(id)
+	var slots := bar()
+	var other := slots.find(id)
 	if other >= 0:
-		active[other] = active[slot]
-	active[slot] = id
+		slots[other] = slots[slot]
+	slots[slot] = id
+	if slots.size()==5:
+		# Old builds require a non-empty first page.
+		if slots.slice(0,4).count("")==4:
+			progression.hotbar = active+[""]
+			return false
+		active = slots.slice(0,4)
 	return true
 
 
@@ -272,7 +297,7 @@ func tick(delta: float, fighting: bool) -> void:
 		if cooldowns[id] <= Strike.EPS:
 			cooldowns.erase(id)
 	if not fighting:
-		mp = minf(40, mp + delta * (1.0 + 0.2 * bonus(3)))
+		mp = minf(max_mp, mp + delta * (1.0 + 0.2 * bonus(3)))
 
 
 func change_form(next: String, clear: bool, hero: HeroCombat) -> bool:

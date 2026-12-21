@@ -59,7 +59,7 @@ func handle(event: InputEvent, cancel: bool, toggle: bool) -> void:
 			hide()
 	elif slot >= 0:
 		if up or down or left or right:
-			slot = posmod(slot + (-1 if up or left else 1),4)
+			slot = posmod(slot + (-1 if up or left else 1),book.bar().size())
 		elif accept:
 			notice = "Equipped" if book.equip(slot,book.known[row]) else "Sealed"
 			slot = -1
@@ -84,7 +84,7 @@ func _choose() -> void:
 			tab = 1
 			row = 0
 		1:
-			slot = maxi(0, book.active.find(book.known[row]))
+			slot = maxi(0, book.bar().find(book.known[row]))
 			notice = ""
 		2:
 			notice = "Rank gained" if book.invest(row,book.ranks[row]) else "Max rank or too few points"
@@ -202,13 +202,13 @@ func _list(names: Array) -> void:
 
 
 func _slots() -> void:
-	for i in 4:
-		var x := 186 + i*66
-		draw_rect(Rect2i(x,170,60,31),SELECT if slot == i else Color("122c43"))
+	for i in book.bar().size():
+		var x := 186 + i*53
+		draw_rect(Rect2i(x,170,50,31),SELECT if slot == i else Color("122c43"))
 		if slot == i:
-			draw_rect(Rect2i(x,170,60,31),GOLD,false)
-		SkillArt.glyph(self,Vector2(x+34,181),book.active[i])
-		text(x+8,190,["X","Y","A","B"][i] if controller else bindings.label("slot%d"%i),CYAN)
+			draw_rect(Rect2i(x,170,50,31),GOLD,false)
+		SkillArt.glyph(self,Vector2(x+34,181),book.bar()[i])
+		text(x+8,190,["X","Y","A","B","RB"][i] if controller else bindings.label("slot%d"%i),CYAN)
 
 
 func _skills() -> void:
@@ -216,7 +216,7 @@ func _skills() -> void:
 	var id: String = book.known[row]
 	var data := Registry.lookup("skills",id)
 	text(185,99,SkillBook.title(id),CYAN,13)
-	text(185,117,"%d MP     %.2f s     Mastery %d / 12" % [maxi(4,data.field("mp")),data.field("cooldown_seconds"),book.mastery.get(id,0)],GOLD)
+	text(185,117,"%d MP     %.2f s     Mastery %d / 12" % [battle.skills.mana_cost(id),data.field("cooldown_seconds"),book.mastery.get(id,0)],GOLD)
 	text(185,138,SkillRunner.NOTES[id],WHITE,9)
 	var rank := int(book.mastery.get(id,0) / 3)
 	text(185,157,"Pick a slot with arrows" if slot >= 0 else "Power +%d    /    +3 per 3 mastery" % (rank*3),MUTED,9)

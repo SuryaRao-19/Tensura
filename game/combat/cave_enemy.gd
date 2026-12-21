@@ -24,6 +24,10 @@ var miniboss := false
 var summoned := false
 var absorbed := false
 var bound := 0.0
+var acid := 0.0
+var shred := 0.0
+var scorch := 0
+var rewarded := false
 var soaked := 0.0
 var venom_time := 0.0
 var venom_hits := 0
@@ -69,8 +73,9 @@ func hit(attack: Strike) -> int:
 	if mode in [Mode.TRANSITION, Mode.DEAD] or not attack.claim(uid, &"cave"):
 		return 0
 	var shell := kind == "beetle" and mode == Mode.CHASE and not attack.heavy
-	var amount := Strike.damage(attack.power, 5 if attack.skill_id == "" else 0, 1.0, 70 if shell else 8,
-		1.25 if kind == "beetle" and attack.heavy else 1.0, 1.6 if attack.critical else 1.0)
+	var defense := roundi((70 if shell else 8)*(0.65 if shred>0 else 1.0))
+	var amount := Strike.damage(attack.power, 5 if attack.skill_id == "" else 0, 1.0, defense,
+		1.25 if kind == "beetle" and attack.heavy else 1.0, 2.0 if attack.predator else 1.6 if attack.critical else 1.0)
 	var before := hp
 	hp = maxi(health_floor(), hp - amount)
 	flash = 0.09

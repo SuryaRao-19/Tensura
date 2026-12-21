@@ -8,6 +8,11 @@ const COOLDOWN := 0.65
 const PARRY := 0.12
 const FULL_CHARGE := 0.5
 
+var stats := {}
+var stamina := 100.0
+var stamina_delay := 0.0
+var wind_time := 0.0
+var parried := false
 var hp := 100
 var strike: Strike
 var combo := 0
@@ -36,6 +41,28 @@ var flash := 0.0
 var hitstop := 0.0
 
 
+func max_hp() -> int:
+	return stats.get("max_hp",100)
+
+
+func evading() -> bool:
+	return dash_left > DODGE - minf(DODGE,IMMUNE*stats.get("dodge",1.0)) + Strike.EPS
+
+
+func perfect() -> bool:
+	return guarding and guard_time < stats.get("parry",PARRY) - Strike.EPS
+
+
+func pay(cost: float) -> bool:
+	if stats.is_empty():
+		return true
+	if stamina < cost:
+		return false
+	stamina -= cost
+	stamina_delay = 0.45
+	return true
+
+
 func queue(command: ActionCommand) -> void:
 	if command.action_id == &"heavy":
 		held = true
@@ -56,8 +83,11 @@ func _start_attack(direction: Vector2, heavy: bool) -> void:
 		frames = Vector3(0.10 if charged else 0.20, 0.15, 0.32)
 		strength = 38 if charged else 19
 		reach = 53.0 if charged else 42.0
+	frames /= stats.get("attack_speed",1.0)
 	strike = Strike.new(sequence, &"hero", direction, frames, strength, reach, heavy)
-	strike.critical = counter > 0
+	strike.predator = counter>0 and parried
+	strike.critical = counter>0 or (stats.get("crit",0.0)>0 and randf()<stats.crit)
+	parried = false
 	counter = 0
 	combo = 0 if heavy else (index + 1) % 3
 	combo_window = 0.0 if heavy else frames.x + frames.y + frames.z + 0.32
@@ -67,6 +97,10 @@ func _start_attack(direction: Vector2, heavy: bool) -> void:
 
 
 func step(delta: float, guard_down: bool) -> void:
+	wind_time = maxf(0,wind_time-delta)
+	stamina_delay = maxf(0,stamina_delay-delta)
+	if not stats.is_empty() and not guarding and stamina_delay==0:
+		stamina = minf(stats.max_stamina,stamina+stats.stamina_regen*delta*(1.2 if wind_time>0 else 1.0))
 	cooldown = maxf(0, cooldown - delta)
 	dash_left = maxf(0, dash_left - delta)
 	hurt = maxf(0, hurt - delta)
@@ -95,21 +129,24 @@ func step(delta: float, guard_down: bool) -> void:
 	var can_act := hurt <= Strike.EPS and dash_left <= Strike.EPS
 	var can_guard := can_act and not strike and not charging and guard_cooldown <= Strike.EPS
 	guard_time = guard_time + delta if guarding else 0.0
-	guarding = guard_down and can_guard
+	guarding = guard_down and can_guard and stats.get("block",1.0)>0
+	if guarding and not pay(4.0*delta*stats.get("block_cost",1.0)):
+		guarding = false
+		guard_cooldown = 0.75
 	if not pending:
 		return
 	var action := pending.action_id
 	if can_act and action == &"dodge" and cooldown <= Strike.EPS and (
-			not strike or strike.phase == Strike.Phase.RECOVERY):
+			not strike or strike.phase == Strike.Phase.RECOVERY) and pay(22):
 		charging = false
 		charge = 0.0
 		strike = null
 		guarding = false
 		dash_left = DODGE
-		dash_velocity = pending.direction.normalized() * 220.0
+		dash_velocity = pending.direction.normalized() * 220.0 * stats.get("dash",1.0)
 		cooldown = COOLDOWN
 		pending = null
-	elif can_act and not strike and not charging and action != &"dodge":
+	elif can_act and not strike and not charging and action != &"dodge" and pay(18 if action==&"heavy" else 8):
 		if action == &"heavy":
 			aim = pending.direction
 			charging = true
@@ -133,34 +170,40 @@ func motion(walk: Vector2, delta: float) -> Vector2:
 	var factor := 0.55 if slow > 0 else 1.0
 	if strike or charging or guarding:
 		factor *= 0.48
-	return walk * factor + push
+	return walk * factor * stats.get("speed",1.0) + push
 
 
 func receive(amount: int, origin: Vector2, heavy := false, status := "") -> String:
 	if hp <= 0 or grace > Strike.EPS:
 		return ""
-	if dash_left > DODGE - IMMUNE + Strike.EPS:
+	if evading():
+		parried = false
 		counter = 0.65
 		return "Perfect dodge"
-	if guarding and guard_time < PARRY - Strike.EPS:
+	if perfect():
+		parried = not stats.is_empty()
 		counter = 0.8
 		return "Parry"
 	var result := ""
 	if guarding:
-		if heavy:
+		var cost: float = (amount+10)*(2 if heavy else 1)*stats.get("block_cost",1.0)
+		cost *= 1.0-stats.get("stability",0)*0.01
+		if (heavy and stats.is_empty()) or not pay(cost):
+			stamina = 0
 			guard_cooldown = 0.75
 			guarding = false
 			result = "Guard break"
 		else:
-			amount = maxi(1, roundi(amount * 0.2))
+			amount = maxi(1, roundi(amount * (1.0-stats.get("block",0.8))))
 			result = "Block"
-	if not guarding:
+	if not guarding and (heavy or not stats.get("slime",false)):
 		hurt = 0.15
 		push = -origin.normalized() * 90.0
 		strike = null
 		charging = false
 		charge = 0.0
 		combo_window = 0.0
+	if not guarding:
 		if status == "poison" and poisoned <= 0:
 			poisoned = 1.81
 			next_tick = 0.6

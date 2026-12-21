@@ -112,6 +112,7 @@ func advance(answer: int) -> bool:
 	if previous in Road.ENDS:
 		book.points += 2
 	if previous=="pack":
+		book._learn("acid_shot",false)
 		party.invite(1)
 		party.invite(0)
 	if previous=="farewell":
@@ -206,6 +207,7 @@ func claim_rare(id: String) -> String:
 
 
 func record() -> Dictionary:
+	book.bar()
 	var data := GameState.initial()
 	data.rpg = rpg.duplicate(true)
 	data.rpg.coins = current.coins
@@ -293,6 +295,8 @@ static func restore(data: Dictionary,active: int) -> Chronicle:
 		progress += int(Road.EVENTS.has(id))
 		for skill: String in Road.GRANTS.get(id,[]):
 			c.book._learn(skill,false)
+		if id=="pack" and "acid_shot" in data.skills:
+			c.book._learn("acid_shot",false)
 	if q.history.size()!=c.history.size() or data.skills!=c.book.known:
 		return null
 	if q.has("grove"):
@@ -384,4 +388,11 @@ static func restore(data: Dictionary,active: int) -> Chronicle:
 	var actual := data.duplicate()
 	actual.rpg = JSON.parse_string(JSON.stringify(c.rpg))
 	actual.erase("slot")
-	return c if JSON.parse_string(JSON.stringify(c.record()))==actual else null
+	if JSON.parse_string(JSON.stringify(c.record()))!=actual:
+		return null
+	# Migrate a pre-rotation chapter without rewriting historical unlock order.
+	if "pack" in c.history and "acid_shot" not in c.book.known:
+		c.book._learn("acid_shot",false)
+		c.book.known.erase("acid_shot")
+		c.book.known.insert(c.book.known.find("regeneration")+1,"acid_shot")
+	return c

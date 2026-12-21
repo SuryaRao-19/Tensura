@@ -9,6 +9,8 @@ var battle: Encounter
 
 func _draw() -> void:
 	SkillArt.effects(self, battle.skills)
+	if battle.flow:
+		battle.flow.paint(self)
 	var p := battle.player.position
 	var hero := battle.hero
 	for shard in battle.shards:
@@ -69,6 +71,11 @@ func _warning(foe: CaveEnemy) -> void:
 	var origin := foe.position
 	var active := a.phase == Strike.Phase.ACTIVE
 	var ink := Color.WHITE if active else RED
+	if battle.flow and not active:
+		var theta := a.direction.angle()
+		var progress := clampf(a.elapsed/maxf(0.001,a.timing.x),0,1)
+		draw_arc(origin,a.reach,theta-0.7,theta+0.7,18,Color(1,0.28,0.12,0.22),7)
+		draw_arc(origin,a.reach,theta-0.7,theta-0.7+1.4*progress,18,ink,2)
 	if a.heavy or foe.kind == "spider":
 		var width := 31 if a.heavy else 10
 		var remaining := maxf(0, a.timing.y - maxf(0, a.elapsed - a.timing.x))

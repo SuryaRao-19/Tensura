@@ -63,11 +63,12 @@ func _enter(id: String, recall := false) -> void:
 		anchor = id
 		anchor_mark = "+" if recall and flags.has("rest") else "E"
 	super._enter(id,recall)
+	if pit:
+		battle.flow = CombatFlow.new(battle,rpg)
 	if not pit:
 		anchor_name = room.room_name
 		hud.checkpoint = anchor_name
-		battle.hero.hp = 100
-		book.mp = 40
+		battle.flow = CombatFlow.new(battle,rpg)
 		book.cooldowns.clear()
 		hud.discoveries = found.size()
 		for patrol: Array in PATROLS.get(id,[]):
@@ -114,6 +115,7 @@ func _save(rest: bool) -> bool:
 	else:
 		flags.erase("rest")
 	var next := ChapterRecord.capture(book,room.map_id,flags,found,int(elapsed),fashion.style_snapshot())
+	book.bar()
 	next.rpg = rpg.duplicate(true)
 	save_failed = SaveService.checkpoint(hud.campaign_slot,next)!=OK
 	if save_failed:
@@ -205,15 +207,15 @@ const FIELD := {"rubble":["body_slam","Clear the rubble","gold"],"current":["wat
 
 func _skill_hint(mark: String) -> String:
 	var skill: String = FIELD[mark][0]
-	var index := book.active.find(skill)
+	var index := book.bar().find(skill)
 	if index==-1:
 		return ("Equip " if skill in book.known else "Learn ")+SkillBook.title(skill)+" first"
-	var key := ["RT X","RT Y","RT A","RT B"][index] as String if hud.controller else bindings.label("slot%d"%index)
+	var key := ["RT X","RT Y","RT A","RT B","RT RB"][index] as String if hud.controller else bindings.label("slot%d"%index)
 	return key+"   "+SkillBook.title(skill)+"    /    "+FIELD[mark][1]
 
 
 func _cast(slot: int) -> void:
-	var skill: String = book.active[slot]
+	var skill: String = book.bar()[slot]
 	var ready := not book.cooldowns.has(skill)
 	super._cast(slot)
 	if battle.boss or not ready or not book.cooldowns.has(skill):
@@ -306,9 +308,8 @@ func interact() -> void:
 				_message("Move away from enemies before resting.")
 				return
 			super.interact()
-			battle.hero.hp = 100
+			battle.flow.refresh(true)
 			battle.hero.poisoned = 0
-			book.mp = 40
 			book.cooldowns.clear()
 			battle.cues.play("mend")
 			_save(true)

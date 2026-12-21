@@ -7,6 +7,7 @@ const GROUPS := {
 	"cave_pool": [Vector2(208,304), Vector2(336,176)],
 	"cave_depths": [Vector2(144,208), Vector2(528,304)]
 }
+var flow: CombatFlow
 var partner: Partner
 var room: CaveMap
 var player: CaveExplorer
@@ -91,6 +92,9 @@ func note(at: Vector2, message: String, color := Color("fff79a")) -> void:
 func step(move: ActionCommand, delta: float, guard: bool) -> void:
 	if won or hero.hp <= 0:
 		return
+	if flow and hero.parried and hero.hitstop>0:
+		hero.hitstop = maxf(0,hero.hitstop-delta)
+		return
 	for label in labels.duplicate():
 		label.life -= delta
 		if label.life <= 0:
@@ -166,7 +170,7 @@ func _resolve(attack: Strike) -> void:
 		if attack.overlaps(shard-player.position, 7) and clear_path(player.position, shard):
 			shards.erase(shard)
 			cues.play("mend")
-			hero.hp = mini(100, hero.hp + 15)
+			hero.hp = mini(hero.max_hp(), hero.hp + 15)
 			note(shard, "Mend", Color("83ffdb"))
 	for foe in foes:
 		if not attack.overlaps(foe.position - player.position, foe.radius) or not clear_path(player.position, foe.position):
@@ -180,12 +184,16 @@ func resolve_hit(foe: CaveEnemy, attack: Strike, source: StringName = &"player")
 		attack.power += skills.book.bonus(2) + _equipment().x
 	elif source==&"player":
 		attack.power = maxi(1,attack.power+_equipment().z)
+	if flow and source==&"player" and attack.skill_id=="":
+		attack.power += roundi(hero.stats.melee)
 	var phase := foe.phase
 	var amount := foe.hit(attack)
 	attack.power = original
 	if not amount:
 		return false
 	cues.play("impact")
+	if flow and source==&"player":
+		flow.landed(foe,attack)
 	if source==&"player":
 		hero.hitstop = 0.04
 		shake = 0.07 if attack.heavy else 0.035
@@ -194,7 +202,9 @@ func resolve_hit(foe: CaveEnemy, attack: Strike, source: StringName = &"player")
 	EventBus.damage_applied.emit(source, foe.uid, amount)
 	note(foe.position, ("Crit! " if attack.critical else "") + str(amount))
 	if foe.hp == 0:
-		hero.hp = mini(100, hero.hp + 2*skills.book.bonus(5))
+		hero.hp = mini(hero.max_hp(), hero.hp + 2*skills.book.bonus(5))
+		if flow:
+			flow.kill(foe)
 		EventBus.enemy_defeated.emit(foe.uid)
 		if foe.boss:
 			hazards.clear()
@@ -211,8 +221,13 @@ func _equipment() -> Vector3i:
 
 func _receive(foe: CaveEnemy, amount: int, at: Vector2, heavy := false, status := "") -> void:
 	var before := hero.hp
-	if hero.grace <= Strike.EPS and hero.dash_left <= HeroCombat.DODGE - HeroCombat.IMMUNE + Strike.EPS and not (
-			hero.guarding and hero.guard_time < HeroCombat.PARRY - Strike.EPS):
+	if hero.grace <= Strike.EPS and not hero.evading() and not hero.perfect():
+		if flow:
+			var fire: bool = foe is Adversary and foe.role=="ifrit"
+			var resist: float = hero.stats.magic_resist if fire or status!="" else 0.0
+			if fire:
+				resist += hero.stats.fire_resist
+			amount = roundi((amount-hero.stats.armor)*(1.0-resist))
 		amount = skills.mitigate(maxi(1,amount-_equipment().y))
 		if amount == 0:
 			note(player.position, "Barrier", Color("91fff2"))
@@ -221,7 +236,11 @@ func _receive(foe: CaveEnemy, amount: int, at: Vector2, heavy := false, status :
 	if result.is_empty():
 		return
 	cues.play("impact" if hero.hp < before else "parry")
-	if result == "Parry" and status.is_empty():
+	if result=="Parry" and flow:
+		hero.hitstop = 0.075
+		flow.effect("parry",player.position,0.24)
+		flow.report("Perfect Parry    /    Strike now")
+	if result == "Parry" and (flow or status.is_empty()):
 		foe.stagger(0.65)
 	if hero.hp < before:
 		EventBus.damage_applied.emit(foe.uid, &"player", before - hero.hp)
