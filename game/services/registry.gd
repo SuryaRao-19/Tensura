@@ -28,7 +28,7 @@ func load_catalog(source: Variant) -> String:
 	if world.get("tile_size") != 16 or not world.get("edges") is Array:
 		return "Invalid world layout"
 	var staged := {}
-	for group: String in ["chapters", "maps", "characters", "skills"]:
+	for group: String in ["chapters", "maps", "characters", "skills", "quests"]:
 		var rows: Variant = world.get(group) if group == "maps" else source.get(group)
 		if not rows is Array or rows.is_empty():
 			return "Missing " + group
@@ -73,6 +73,11 @@ func load_catalog(source: Variant) -> String:
 	for actor: Dictionary in source.characters:
 		if not staged.chapters.has(actor.get("first_chapter")):
 			return "Invalid character: " + actor.id
+	if source.quests.size()!=20:
+		return "Expected twenty side quests"
+	for quest: Dictionary in source.quests:
+		if not _valid_quest(quest,staged):
+			return "Invalid quest: "+quest.id
 	_routes = routes
 	_indexes = staged
 	return ""
@@ -84,3 +89,31 @@ func can_travel(origin: String, target: String, unlocked: Array, credits_seen :=
 	if target == "developer_room" and not credits_seen:
 		return false
 	return lookup("maps", target).field("chapter") in unlocked
+
+
+func quest_ids() -> Array:
+	return _indexes.quests.keys()
+
+
+func _valid_quest(row: Dictionary,staged: Dictionary) -> bool:
+	if row.size()!=11:
+		return false
+	for key in ["title","hint","opening","map","gate","speaker","action","reward"]:
+		if not row.get(key) is String or row[key].strip_edges().is_empty():
+			return false
+	for key in ["choices","outcomes"]:
+		if not row.get(key) is Array or row[key].size()!=2 or row[key][0]==row[key][1]:
+			return false
+		for line in row[key]:
+			if not line is String or line.strip_edges().is_empty():
+				return false
+	if row.gate not in Road.ORDER or row.gate=="freedom" or not Goods.ITEMS.has(row.reward):
+		return false
+	if not staged.maps.has(row.map) or (row.map not in Road.maps() and row.map!="secret_grove"):
+		return false
+	if row.action not in ["search","track","puzzle","gather","fish","slip"]:
+		return false
+	var minimum: Dictionary = {"ranga":"pack","gobta":"pack","rigurd":"pack","kaijin":"gate",
+		"treyni":"request","gabiru":"request","shuna":"names","benimaru":"names",
+		"shion":"names","hakurou":"names","souei":"names","kurobe":"names"}
+	return staged.characters.has(row.speaker) and minimum.has(row.speaker) and Road.ORDER.find(row.gate)>=Road.ORDER.find(minimum[row.speaker])

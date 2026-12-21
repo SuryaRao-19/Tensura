@@ -65,7 +65,7 @@ def prepare(game, fetch=False, release=False):
         addon(game, "gut", fetch)
     data = ROOT / "spec/v3/data"
     catalog = {key: json.loads((data / (key + ".json")).read_text(encoding="utf-8"))
-               for key in ("chapters", "skills", "world", "characters")}
+               for key in ("chapters", "skills", "world", "characters", "quests")}
     # Keep reference URLs and unapproved art directions out of runtime data.
     catalog["characters"] = [{k: row[k] for k in ("id", "name", "first_chapter")}
                              for row in catalog["characters"]]

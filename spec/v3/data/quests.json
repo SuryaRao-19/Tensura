@@ -1,0 +1,382 @@
+[
+  {
+    "id": "pawprints",
+    "title": "The crooked paw",
+    "speaker": "ranga",
+    "gate": "pack",
+    "map": "wolf_glade",
+    "action": "track",
+    "hint": "Follow the uneven prints to a hollow log.",
+    "opening": "One pup always walks in my prints. Today I can only smell rain.",
+    "choices": [
+      "Whistle from the trail",
+      "Wait beside the log"
+    ],
+    "outcomes": [
+      "A wet nose pokes out. Ranga answers your whistle with a howl.",
+      "One little paw lands in yours. The pack walks home at his pace."
+    ],
+    "reward": "hide"
+  },
+  {
+    "id": "bell",
+    "title": "The quiet bell",
+    "speaker": "gobta",
+    "gate": "pack",
+    "map": "jura_path",
+    "action": "search",
+    "hint": "Find the watch bell beneath the cedars.",
+    "opening": "I put wool in the bell so it wouldn't wake the pups. Then I lost it.",
+    "choices": [
+      "Tie on a bright ribbon",
+      "Hang it on the fence"
+    ],
+    "outcomes": [
+      "A splash of red marks the start of Gobta's rounds.",
+      "A breeze rings the bell. Three pups come running for supper."
+    ],
+    "reward": "cord"
+  },
+  {
+    "id": "bread",
+    "title": "The first oven",
+    "speaker": "rigurd",
+    "gate": "shelter",
+    "map": "trade_road",
+    "action": "gather",
+    "hint": "Gather dry bark by the cart ruts.",
+    "opening": "The first batch came out black. Every family still asked for a slice.",
+    "choices": [
+      "Heat the stones first",
+      "Bake smaller loaves"
+    ],
+    "outcomes": [
+      "The stones hold their warmth until the last loaf is done.",
+      "Every child gets an end piece. Somehow those are the best ones."
+    ],
+    "reward": "bread"
+  },
+  {
+    "id": "hinge",
+    "title": "A door left open",
+    "speaker": "kaijin",
+    "gate": "gate",
+    "map": "dwargon_market",
+    "action": "search",
+    "hint": "Search the stalls for a mismatched hinge.",
+    "opening": "My first apprentice filed one leaf too thin. I kept it for luck.",
+    "choices": [
+      "Polish the old leaf",
+      "Keep the file marks"
+    ],
+    "outcomes": [
+      "Kaijin sees his reflection. He says the beard used to be shorter.",
+      "He runs a thumb over each groove and remembers the boy's name."
+    ],
+    "reward": "ingot"
+  },
+  {
+    "id": "chime",
+    "title": "The last shift",
+    "speaker": "kaijin",
+    "gate": "commission",
+    "map": "smithy",
+    "action": "puzzle",
+    "hint": "Listen to three hammers echo off the forge.",
+    "opening": "I could tell which of my brothers was working by the sound alone.",
+    "choices": [
+      "Answer the quiet hammer",
+      "Let all three finish"
+    ],
+    "outcomes": [
+      "A hesitant tap comes back. The youngest has found his rhythm.",
+      "Three notes fade together. Nobody rushes to start again."
+    ],
+    "reward": "coal"
+  },
+  {
+    "id": "lantern",
+    "title": "Coal for the gate",
+    "speaker": "gobta",
+    "gate": "trial",
+    "map": "dwargon_gate",
+    "action": "gather",
+    "hint": "Collect spilled charcoal near the gate.",
+    "opening": "The watchman who let us through is still here in the cold.",
+    "choices": [
+      "Light his brazier",
+      "Share a warm drink"
+    ],
+    "outcomes": [
+      "The watchman turns the brazier so the road is lit too.",
+      "He slides the cup down the bench. There are two more guards on duty."
+    ],
+    "reward": "tea"
+  },
+  {
+    "id": "ash",
+    "title": "A kettle gone cold",
+    "speaker": "rigurd",
+    "gate": "farewell",
+    "map": "forest_camp",
+    "action": "search",
+    "hint": "Find the enamel cup among the cold ashes.",
+    "opening": "You keep setting out one cup too many. Shall I put it somewhere safe?",
+    "choices": [
+      "Leave it by the fire",
+      "Take it to the school table"
+    ],
+    "outcomes": [
+      "Rain fills the cup. For a moment it sounds like a distant train.",
+      "Five little scratches line the rim. You turn them toward the light."
+    ],
+    "reward": "bloom"
+  },
+  {
+    "id": "ember",
+    "title": "The seed under ash",
+    "speaker": "ranga",
+    "gate": "farewell",
+    "map": "ifrit_arena",
+    "action": "track",
+    "hint": "Follow the scent of green shoots through the cinders.",
+    "opening": "The fire took every tree I knew here. Something still smells of spring.",
+    "choices": [
+      "Shelter the shoot",
+      "Mark a path around it"
+    ],
+    "outcomes": [
+      "Ranga lies beside the shoot until the wind dies down.",
+      "Each wolf steps over the tiny green leaves without a sound."
+    ],
+    "reward": "resin"
+  },
+  {
+    "id": "loom",
+    "title": "A pattern for six",
+    "speaker": "shuna",
+    "gate": "names",
+    "map": "ogre_ruins",
+    "action": "search",
+    "hint": "Look for a shuttle beside the fallen beams.",
+    "opening": "I remember the pattern of our hall curtains. My fingers remember more.",
+    "choices": [
+      "Weave the old border",
+      "Add a new thread"
+    ],
+    "outcomes": [
+      "The border curls around a space big enough for six names.",
+      "Shuna slips a blue thread between the old red ones. It holds."
+    ],
+    "reward": "silk"
+  },
+  {
+    "id": "grain",
+    "title": "The blunt edge",
+    "speaker": "hakurou",
+    "gate": "names",
+    "map": "training_ground",
+    "action": "puzzle",
+    "hint": "Study the cuts on a weathered practice post.",
+    "opening": "My best pupil never struck this post twice in the same place.",
+    "choices": [
+      "Trace the shallow cut",
+      "Trace the deepest cut"
+    ],
+    "outcomes": [
+      "The mark bends away from a knot. Even wood deserves care.",
+      "Beneath the splinters you find a child's first determined swing."
+    ],
+    "reward": "oil"
+  },
+  {
+    "id": "scout",
+    "title": "No signal tonight",
+    "speaker": "souei",
+    "gate": "names",
+    "map": "jura_path",
+    "action": "track",
+    "hint": "Trace the scouts' trail to a forked branch.",
+    "opening": "A child copied my trail signs. Now half the watch is guarding a rabbit.",
+    "choices": [
+      "Change the last sign",
+      "Teach the child a signal"
+    ],
+    "outcomes": [
+      "The guards turn back. The rabbit stays on duty.",
+      "A new sign appears beside the old one. It means safe passage."
+    ],
+    "reward": "ink"
+  },
+  {
+    "id": "supper",
+    "title": "A second helping",
+    "speaker": "shion",
+    "gate": "names",
+    "map": "forest_camp",
+    "action": "gather",
+    "hint": "Pick wild plums where the firelight ends.",
+    "opening": "I know what you're thinking. Tonight someone else is handling the pot.",
+    "choices": [
+      "Suggest a tart sauce",
+      "Save them for dessert"
+    ],
+    "outcomes": [
+      "Shion measures each drop. Even the cook asks for the recipe.",
+      "She counts the plums twice and slips you the extra one."
+    ],
+    "reward": "fruit"
+  },
+  {
+    "id": "watch",
+    "title": "The empty watch",
+    "speaker": "benimaru",
+    "gate": "names",
+    "map": "wolf_glade",
+    "action": "track",
+    "hint": "Check the wolf patrol at the far fence.",
+    "opening": "I used to know every voice that called the watch. I still listen for them.",
+    "choices": [
+      "Take the first watch",
+      "Walk the fence together"
+    ],
+    "outcomes": [
+      "Benimaru sleeps through the change of guard for the first time in weeks.",
+      "By dawn he knows the names of three wolves and their favorite paths."
+    ],
+    "reward": "stew"
+  },
+  {
+    "id": "float",
+    "title": "Against the current",
+    "speaker": "gabiru",
+    "gate": "request",
+    "map": "lizard_camp",
+    "action": "fish",
+    "hint": "Cast at the eddy beside the reed boats.",
+    "opening": "An officer should be able to feed his patrol. The fish disagree.",
+    "choices": [
+      "Release the small one",
+      "Feed the youngest scout"
+    ],
+    "outcomes": [
+      "Gabiru salutes the little rival as it darts upstream.",
+      "The youngest scout shows him where the larger fish shelter."
+    ],
+    "reward": "fish"
+  },
+  {
+    "id": "reeds",
+    "title": "A bridge that bends",
+    "speaker": "treyni",
+    "gate": "request",
+    "map": "marsh_gate",
+    "action": "gather",
+    "hint": "Gather reeds bent by the flood.",
+    "opening": "A rigid bridge will split. The reeds have already learned what to do.",
+    "choices": [
+      "Braid a handrail",
+      "Weave a floating step"
+    ],
+    "outcomes": [
+      "The first traveler across is a very small frog.",
+      "The step rises and falls with the marsh. So do the children on it."
+    ],
+    "reward": "reed"
+  },
+  {
+    "id": "drum",
+    "title": "A drum in the fog",
+    "speaker": "gabiru",
+    "gate": "rescue",
+    "map": "marsh_crossing",
+    "action": "puzzle",
+    "hint": "Read the drum marks on the causeway.",
+    "opening": "We lost sight of one another in the fog. Our drummer never lost the beat.",
+    "choices": [
+      "Answer from the bank",
+      "Send a quiet echo"
+    ],
+    "outcomes": [
+      "The patrol rows toward your answer in perfect time.",
+      "A distant paddle answers. The drummer grins at the familiar rhythm."
+    ],
+    "reward": "scale"
+  },
+  {
+    "id": "banner",
+    "title": "Two sides of a banner",
+    "speaker": "shuna",
+    "gate": "hunger",
+    "map": "battlefield",
+    "action": "search",
+    "hint": "Lift the torn cloth from the old supply line.",
+    "opening": "The stitching is the same on both sides of this field. Someone taught us both.",
+    "choices": [
+      "Make a blanket",
+      "Mend a grain sack"
+    ],
+    "outcomes": [
+      "The first orc child to sleep beneath it traces the old stitches.",
+      "The mended sack holds the first grain bound for the marsh."
+    ],
+    "reward": "cloth"
+  },
+  {
+    "id": "well",
+    "title": "Enough for tomorrow",
+    "speaker": "rigurd",
+    "gate": "hunger",
+    "map": "orc_arena",
+    "action": "gather",
+    "hint": "Collect spring water near the broken crown.",
+    "opening": "The survivors always leave half a cup. They expect the well to run dry.",
+    "choices": [
+      "Fill the shared cistern",
+      "Mark the spring"
+    ],
+    "outcomes": [
+      "A child asks for a second cup. Rigurd fills it to the brim.",
+      "Two families volunteer to keep the path clear through winter."
+    ],
+    "reward": "potion"
+  },
+  {
+    "id": "roots",
+    "title": "Under the roots",
+    "speaker": "souei",
+    "gate": "names",
+    "map": "secret_grove",
+    "action": "slip",
+    "hint": "In slime form squeeze through the roots.",
+    "opening": "The oldest cedar remembers the river that used to flow here.",
+    "choices": [
+      "Follow the cool air",
+      "Listen for running water"
+    ],
+    "outcomes": [
+      "Behind the roots a cool spring has carved a tiny arch.",
+      "A drop falls into a pool. The roots carry the sound like a bell."
+    ],
+    "reward": "crystal"
+  },
+  {
+    "id": "bench",
+    "title": "One more seat",
+    "speaker": "rigurd",
+    "gate": "feast",
+    "map": "council",
+    "action": "puzzle",
+    "hint": "Check the notches in the council bench.",
+    "opening": "We counted every delegation. We forgot the people who carried the benches.",
+    "choices": [
+      "Widen the circle",
+      "Set a second table"
+    ],
+    "outcomes": [
+      "The last carpenter sits down. Nobody has to stand behind a speaker.",
+      "By midnight both tables are sharing bread and arguing over the same map."
+    ],
+    "reward": "lamp"
+  }
+]

@@ -2,14 +2,15 @@
 
 Repository SuryaRao-19/Tensura, branch **work**. Latest remote SHA is the first field of `git ls-remote origin refs/heads/work`. Compare with `git rev-parse HEAD` before resuming. Each entry records the confirmed remote tip immediately before its own commit so it never predicts its own hash.
 
-Last verified push before this update: c3bb936fcfc158d49d911a41c288ccb59de7c51b
+Last verified push before this update: 56261291acb746932b5ffbe39c2627e1ac279829
 Rollback **75fd91d3513e8ec7c2961f9e1a757ba135ce1422** (M08). Use a separate worktree and separate saves. M09 approved at c3bb936, [120/120 tests, combat at 30/60 FPS, Windows x64 export](m09/evidence.txt). Native Windows, physical controller, pacing, art approvals, canon and distribution rights remain open.
 
 ## M10 in progress
 
 - 0 · M08 and M09 pushed and verified. [Environment](HANDOFF_ENV.md) and [plan](m10/PLAN.md) written. Tool versions checked. No M10 runtime changes yet.
+- 1 · Catalog and Registry done. Preparation, quest tests 2/2 and foundation 13/13 passed. The grove request now comes from Souei after naming. Run python3 tools/prepare.py on checkout.
 
-Next step: Slice 1, author and validate the 20 quest definitions.
+Next step: Slice 2, implement inactive, active, completed and claimed states plus atomic rewards.
 Pending: Remaining ordered slices in PLAN. No known failing checks. Only fast targeted headless tests for now. Manual playtests, screenshots, full regression and exports deferred.
 
 ## Resume prompt
