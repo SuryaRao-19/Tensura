@@ -142,3 +142,6 @@ hd2d_shaders,Animated GLSL water shader,game/shaders/water_hd2d.gdshader,origina
 hd2d_textures,Procedural PBR stone cliff and slime billboard textures,game/hd2d/hd2d_textures.gd,original / private project only,private prototype,pending
 hd2d_sanctuary,True 3D HD-2D Storm Dragon Sanctuary scene,game/hd2d/hd2d_cave.gd,original / private project only,private prototype,pending
 hd2d_transition,Cinematic JRPG shader scene transitions,game/ui/screen_transition.gd,original / private project only,private prototype,pending
+rpg3d_blender,Blender 5.3 scripted .glb 3D asset generator,tools/blender/build_assets.py,original / private project only,private prototype,pending
+rpg3d_shaders,Three-band cel toon shading shader,game/shaders/toon_cel.gdshader,original / private project only,private prototype,pending
+rpg3d_world,Full 3D cel-shaded 3-realm Action RPG scene,game/rpg3d/world3d.gd,original / private project only,private prototype,pending

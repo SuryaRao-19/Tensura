@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rpg3d/world3d.gd" id="1"]
+
+[node name="World3D" type="Node3D"]
+script = ExtResource("1")

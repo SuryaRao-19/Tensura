@@ -46,7 +46,7 @@ func _ready() -> void:
 		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		vp.transparent_bg = false
 		vp.own_world_3d = true
-		var hd2d: Node3D = preload("res://hd2d/hd2d_cave.tscn").instantiate()
+		var hd2d: Node3D = preload("res://rpg3d/world3d.tscn").instantiate()
 		hd2d.diorama_only = true
 		vp.add_child(hd2d)
 		diorama_holder.add_child(vp)
@@ -111,7 +111,7 @@ func _show_page(next: String, selected := 0) -> void:
 	items.clear()
 	licenses_view = null
 	_label("L U C I D F O R G E   S T U D I O S", 31, 21, 8, TEAL)
-	_label("M13   /   HD-2D  ·  0.13.0", 31, 254, 8, Color("b4a7d6"))
+	_label("M13   /   FULL 3D  ·  0.14.0", 31, 254, 8, Color("b4a7d6"))
 	match page:
 		"home":
 			_label("T E M P E S T   O R I G I N S", 32, 84, 11, GOLD)
@@ -125,15 +125,16 @@ func _show_page(next: String, selected := 0) -> void:
 			_button("Character art", 206, SceneRouter.go.bind(&"art"))
 			_button("Exit", 227, _show_page.bind("exit"))
 		"practice":
-			_label("Practice & Showcase", 30, 44, 16)
-			_button("Play 2.5D (HD-2D)", 77, ScreenTransition.transition_to.bind(&"hd2d", 0))
-			_button("Companions", 99, ScreenTransition.transition_to.bind(&"party", 1))
-			_button("Explore the cave", 121, ScreenTransition.transition_to.bind(&"cave", 2))
-			_button("Serpent trial", 143, ScreenTransition.transition_to.bind(&"trial", 0))
-			_button("Settlement", 165, ScreenTransition.transition_to.bind(&"village", 1))
-			_button("Boss rush", 187, ScreenTransition.transition_to.bind(&"endgame", 2))
-			_button("Back", 209, _back)
-			_label("Separate from story saves",31,236,9,TEAL)
+			_label("Practice & Modes", 30, 38, 15)
+			_button("Play Full 3D (Option B)", 64, ScreenTransition.transition_to.bind(&"rpg3d", 0))
+			_button("Play 2.5D (HD-2D)", 86, ScreenTransition.transition_to.bind(&"hd2d", 1))
+			_button("Companions", 108, ScreenTransition.transition_to.bind(&"party", 2))
+			_button("Explore the cave", 130, ScreenTransition.transition_to.bind(&"cave", 0))
+			_button("Serpent trial", 152, ScreenTransition.transition_to.bind(&"trial", 1))
+			_button("Settlement", 174, ScreenTransition.transition_to.bind(&"village", 2))
+			_button("Boss rush", 196, ScreenTransition.transition_to.bind(&"endgame", 0))
+			_button("Back", 218, _back)
+			_label("Separate from story saves",31,240,8,TEAL)
 		"slots":
 			_label("Story slots", 30, 48, 18)
 			for slot in range(1, 6):

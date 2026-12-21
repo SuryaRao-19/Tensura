@@ -12,6 +12,7 @@ const ROUTES := {
 	&"art": "res://art/gallery.tscn",
 	&"endgame": "res://endgame/endgame_arena.tscn",
 	&"hd2d": "res://hd2d/hd2d_cave.tscn",
+	&"rpg3d": "res://rpg3d/world3d.tscn",
 }
 
 

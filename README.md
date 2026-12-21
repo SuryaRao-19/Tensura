@@ -2,7 +2,9 @@
 
 Surya Rao · LucidForge Studios · Unofficial fan project · Rights review pending
 
-![Tempest Origins HD-2D Title Screen](docs/hd2d/title.png)
+![Tempest Origins Full 3D Title Screen](docs/3d/3d_title.png)
+
+**Full Cel-Shaded 3D Upgrade (Option B · `0.14.0`).** Built with **Blender `5.3.1`** headless `.glb` pipeline (`cedar_tree`, `rune_arch`, `crystal_cluster`, `brazier`, `tempest_gate`, `boulder`, `rimuru_human_3d`, `ifrit_3d`, `direwolf_3d`), custom 3-band anime cel-shading (`toon_cel.gdshader`), wobbling glossy 3D slime (`slime_3d.gdshader`), inverted-hull ink outlines (`ink_outline.gdshader`), 3rd-person **orbitable camera** (right-drag orbit, wheel zoom), live Full 3D Title diorama, and **Practice → Play Full 3D (Option B)** across 3 connected realms. [Full 3D guide & roadmap](docs/3d/README.md) · [Tempest 3D](docs/3d/3d_tempest.png) · [Ifrit 3D](docs/3d/3d_ember.png)
 
 **HD-2D Visual, Transition & Audio Upgrade.** Live 3D HD-2D Storm Dragon Sanctuary behind the obsidian + violet Title Screen (plus **Practice → HD-2D Showcase**), ACES bloom/fog, animated GLSL water & rotating arcane ring, hexagonal crystal spires, razor-sharp crescent slashes (`slash_arc.gdshader`), diagonal/iris/crystal JRPG transitions, upgraded obsidian/violet HUD & dialogue frames, layered dash afterimages, and multi-voice chord-pad + melody + delay offline music across all 8 regional themes. [HD-2D guide & screenshots](docs/hd2d/README.md) · [Sanctuary VFX](docs/hd2d/sanctuary.png)
 

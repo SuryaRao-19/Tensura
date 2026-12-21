@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Tempest Origins"
 config/description="TENSURA · A private unofficial fan project by Surya Rao, LucidForge Studios"
-config/version="0.13.0"
+config/version="0.14.0"
 run/main_scene="res://ui/title.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0.023, 0.051, 0.105, 1)

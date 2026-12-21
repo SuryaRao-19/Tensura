@@ -98,14 +98,14 @@ def pipeline(tmp, export):
     godot("trial-boot", "res://world/trial.tscn", "--quit-after", "8")
     godot("gallery-boot", "res://art/gallery.tscn", "--quit-after", "8")
     story = ("world/maps/modern_world", "chapter/campaign", "party/party_run", "world/maps/goblin_village",
-             "journey/journey", "endgame/endgame_arena", "hd2d/hd2d_cave")
+             "journey/journey", "endgame/endgame_arena", "hd2d/hd2d_cave", "rpg3d/world3d")
     for scene in story:
         godot(scene.split("/")[-1] + "-boot", f"res://{scene}.tscn", "--quit-after", "8")
     gut = ("-s", "addons/gut/gut_cmdln.gd", "-gexit")
     suite = godot("tests", *gut, "-gdir=res://tests", "-ginclude_subdirs")
     total = re.search(r"^Tests\s+(\d+)$", suite, re.M)
     passed = re.search(r"^Passing Tests\s+(\d+)$", suite, re.M)
-    check(total and passed and int(total[1]) >= 148 and total[1] == passed[1],
+    check(total and passed and int(total[1]) >= 150 and total[1] == passed[1],
           "Incomplete test run")
     for needle in [
         "res://tests/test_skills.gd", "test_trial_finisher_requires_three_unique_hits",
@@ -120,6 +120,7 @@ def pipeline(tmp, export):
         "res://tests/test_presentation.gd", "test_music_themes_crossfade_and_map_routing",
         "res://tests/test_endgame.gd", "test_developer_room_locked_before_credits_and_open_after",
         "res://tests/test_hd2d.gd", "test_hd2d_sanctuary_scene_structure_and_actions",
+        "res://tests/test_3d.gd", "test_world3d_realms_forms_and_boss_weakness",
     ]:
         check(needle in suite, f"Missing suite check: {needle}")
     print(suite[suite.rindex("Totals"):].strip())
@@ -157,6 +158,11 @@ def pipeline(tmp, export):
                 "assets/hd2d_cast/manifest.json",
                 "shaders/water_hd2d.gdshader", "shaders/magic_ring.gdshader", "shaders/transition.gdshader",
                 "shaders/slash_arc.gdshader",
+                "shaders/toon_cel.gdshader", "shaders/slime_3d.gdshader", "shaders/ink_outline.gdshader",
+                "rpg3d/world3d.gdc",
+                "assets/models3d/rimuru_human_3d.glb.import", "assets/models3d/ifrit_3d.glb.import",
+                "assets/models3d/direwolf_3d.glb.import", "assets/models3d/rune_arch.glb.import",
+                "assets/models3d/cedar_tree.glb.import", "assets/models3d/tempest_gate.glb.import",
                 "world/exploration.tscn.remap", "world/trial.tscn.remap"]
     required.extend(f"skills/{module}.gdc" for module in
                     ("sage", "skill_art", "skill_input", "skill_book", "skill_runner"))
