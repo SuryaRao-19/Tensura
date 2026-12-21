@@ -4,6 +4,10 @@ extends CharacterBody2D
 const WALK := 90.0
 const RUN := 130.0
 const DEAD_ZONE := 0.22
+var party: PartyBook
+var costume: PartyArt
+var human := false
+var form_glow := 0.0
 var facing := Vector2.DOWN
 var stride := 0.0
 var moving := false
@@ -48,6 +52,9 @@ static func read_command() -> ActionCommand:
 
 func advance(command: ActionCommand, delta: float, combat: HeroCombat = null) -> void:
 	velocity = command.direction * (RUN if command.action_id == &"run" else WALK)
+	form_glow = maxf(0,form_glow-delta)
+	if party and party.mounted:
+		velocity *= 1.35
 	if combat:
 		velocity = combat.motion(velocity, delta)
 	if velocity != Vector2.ZERO:
@@ -64,6 +71,15 @@ func advance(command: ActionCommand, delta: float, combat: HeroCombat = null) ->
 
 
 func _draw() -> void:
+	if party and (human or party.mounted or party.look.coat or party.look.aura or form_glow>0):
+		var face := PartyArt.direction(facing)
+		draw_circle(Vector2.ZERO,10,Color("11152c99"))
+		if form_glow>0 and not Settings.reduced_motion:
+			draw_arc(Vector2.ZERO,26-40*form_glow,0,TAU,16,Color("a2fff2"),2)
+		if party.mounted:
+			costume.companion(self,Vector2(0,3),0,face)
+		costume.player(self,Vector2(0,-29 if party.mounted else 3),party,human,face)
+		return
 	# A 24-pixel study based on the supplied blue slime silhouette.
 	var bounce := 0 if Settings.reduced_motion else roundi(sin(stride) * (2 if moving else 1))
 	draw_rect(Rect2(-10, -2, 20, 5), Color("11152c99"))

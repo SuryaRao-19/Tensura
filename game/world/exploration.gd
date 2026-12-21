@@ -134,7 +134,7 @@ func _input(event: InputEvent) -> void:
 		sage.handle(event,cancel,skill == "sage")
 		get_viewport().set_input_as_handled()
 		return
-	if hud.selection < 0 and skill != "":
+	if hud.selection < 0 and skill in ["sage","absorb","form","slot0","slot1","slot2","slot3"]:
 		if skill == "sage":
 			battle.hero.pending = null
 			camera.offset = Vector2.ZERO

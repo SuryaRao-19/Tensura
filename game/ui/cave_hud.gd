@@ -55,6 +55,8 @@ func _draw() -> void:
 		if not battle.boss:
 			label(122, 35, "%d / 4" % discoveries, AQUA, 9)
 		_bars()
+		if battle.partner:
+			_partner_bar()
 		if campaign_slot and not battle.boss:
 			draw_rect(Rect2i(156,8,244,20), PANEL)
 			label(164,22,objective,AQUA,10)
@@ -80,7 +82,7 @@ func _draw() -> void:
 			label(36, 221, "Gold     Echo stone", GOLD)
 			label(36, 236, "Aqua    Checkpoint", AQUA)
 			label(36, 251, "White   Passage")
-		label(245, 43, "CHAPTER 1    /    0%d"%campaign_slot if campaign_slot else "SERPENT TRIAL" if battle.boss else "CAVE SURVEY", GOLD, 14)
+		label(245, 43, "COMPANIONS" if battle.partner else "CHAPTER 1    /    0%d"%campaign_slot if campaign_slot else "SERPENT TRIAL" if battle.boss else "CAVE SURVEY", GOLD, 14)
 		if campaign_slot:
 			label(36,48,objective,AQUA,9)
 			label(36,186,journal,GOLD,9)
@@ -119,12 +121,39 @@ func _draw() -> void:
 		if text.is_empty():
 			text = "L3   Great Sage      Down   Predator      Back   Map" if controller else (
 				bindings.label("sage")+"   Great Sage      "+bindings.label("absorb")+"   Predator      M   Map")
+			if battle.partner:
+				text = "Right   Party     Left   Support     LT + Left   Order     Up   Form     LT + Right   Ride" if controller else (
+					"%s   Party      %s   Support      %s   Order      %s   Form      %s   Ride      M   Map"%[
+					bindings.label("party"),bindings.label("call"),bindings.label("order"),bindings.label("form"),bindings.label("ride")])
+			elif campaign_slot:
+				text += "      Right   Style" if controller else "      "+bindings.label("party")+"   Style"
 		var w := ceili(ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x) + 16
 		draw_rect(Rect2i((480-w)/2,220,w,16), PANEL)
 		label((480-w)/2+8,232,text,WHITE if hint.is_empty() else GOLD,9)
 		_skill_slots()
 	if fade > 0:
 		draw_rect(Rect2i(0, 0, 480, 270), Color(0.04, 0.07, 0.14, fade))
+
+
+func _partner_bar() -> void:
+	var ally := battle.partner
+	var model := ally.party
+	if ally.member<0:
+		return
+	var x := 308 if battle.boss else 156
+	var y := 49 if battle.boss else 8
+	var ink := Color(PartyBook.COLORS[ally.member])
+	draw_rect(Rect2i(x,y,158,37),PANEL)
+	draw_rect(Rect2i(x,y,2,37),ink)
+	label(x+8,y+13,PartyBook.NAMES[ally.member],ink)
+	label(x+73,y+13,"Riding" if model.mounted else PartyBook.ORDERS[model.order],WHITE,9)
+	label(x+130,y+13,str(ally.hp),ink,9)
+	draw_rect(Rect2i(x+8,y+17,140,2),Color("493449"))
+	draw_rect(Rect2i(x+8,y+17,roundi(140.0*ally.hp/60),2),ink)
+	var move: String = "Rescue" if not ally.hp else PartyBook.MOVES[ally.member]
+	var state := "%.1f s"%model.cooldown if model.cooldown>0 else "Link!" if ally.window>0 else "Ready"
+	label(x+8,y+31,move,AQUA,9)
+	label(x+108,y+31,"Off" if model.mounted else state,GOLD,9)
 
 
 func _bars() -> void:

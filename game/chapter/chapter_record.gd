@@ -15,7 +15,7 @@ const FLAGS := ["awake","umbrella","dinner","ticket","herb","rubble","silk","cur
 	"prison","lonely","family","pact","exit","rest"]
 
 
-static func capture(book: SkillBook, map: String, flags: Dictionary, echoes: Dictionary, seconds: int) -> Dictionary:
+static func capture(book: SkillBook, map: String, flags: Dictionary, echoes: Dictionary, seconds: int, style := {}) -> Dictionary:
 	var data := GameState.initial()
 	data.chapter_id = "c1"
 	data.map_id = map
@@ -33,6 +33,8 @@ static func capture(book: SkillBook, map: String, flags: Dictionary, echoes: Dic
 	data.quests = {"echoes":echoes.duplicate(), "claims":book.claimed.duplicate(), "earned":book.earned.duplicate()}
 	data.equipment = {"slots":book.active.duplicate(), "ranks":book.ranks.duplicate(),
 		"traits":book.passives.duplicate(), "builds":[book.presets.get(0),book.presets.get(1)]}
+	if not style.is_empty():
+		data.equipment.style = style.duplicate()
 	if flags.has("pact"):
 		data.relationships.veldora = 1 + int(flags.has("lonely")) + int(flags.has("prison"))
 	return data.duplicate(true)
@@ -159,7 +161,10 @@ static func valid(data: Dictionary) -> bool:
 	for branch: int in book.passives:
 		if book.ranks[branch]==0:
 			return false
-	var clean := capture(book,data.map_id,flags,quests.echoes,int(data.playtime))
+	var style := PartyBook.chapter_style(kit.get("style"))
+	if kit.has("style") and style.is_empty():
+		return false
+	var clean := capture(book,data.map_id,flags,quests.echoes,int(data.playtime),style)
 	var actual := data.duplicate()
 	actual.erase("slot")
 	# Serialized JSON uses floats for every numeric field, including trait arrays.

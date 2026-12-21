@@ -131,7 +131,7 @@ func _draw() -> void:
 		draw_arc(Vector2(36,30),11-i*4,0,TAU,4,CYAN if i == 0 else GOLD,1)
 	draw_circle(Vector2(36,30),2,WHITE)
 	text(55,35,"GREAT SAGE",WHITE,15)
-	text(184,34,"CHAPTER 1" if chapter_hint else "TRIAL RESEARCH" if book.training else "CAVE SURVEY",CYAN,9)
+	text(184,34,"COMPANIONS" if battle.partner else "CHAPTER 1" if chapter_hint else "TRIAL RESEARCH" if book.training else "CAVE SURVEY",CYAN,9)
 	text(317,34,"%d MP     %d points" % [book.mp,book.points],GOLD)
 	for i in TABS.size():
 		var x := 24 + 87*i
@@ -174,7 +174,7 @@ func _analysis() -> void:
 	else:
 		text(31,116,"No hostiles in this chamber.",CYAN,13)
 	text(31,184,"GUIDANCE",GOLD,9)
-	text(31,202,chapter_hint if chapter_hint else Sage.objective(battle,survey))
+	text(31,202,"Link with an ally after landing a hit." if battle.partner else chapter_hint if chapter_hint else Sage.objective(battle,survey))
 	var key := "D-pad down" if controller else bindings.label("absorb")
 	text(31,220,key+"   Predator near a violet mark.    Slime form active.",MUTED,9)
 

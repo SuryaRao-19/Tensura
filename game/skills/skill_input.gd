@@ -2,7 +2,8 @@ class_name SkillInput
 extends RefCounted
 
 const DEFAULTS := {"slot0":KEY_Q,"slot1":KEY_E,"slot2":KEY_R,"slot3":KEY_F,
-	"absorb":KEY_G,"sage":KEY_T,"form":KEY_C}
+	"absorb":KEY_G,"sage":KEY_T,"form":KEY_C,
+	"party":KEY_P,"call":KEY_V,"order":KEY_H,"ride":KEY_N}
 const PAD := [JOY_BUTTON_X,JOY_BUTTON_Y,JOY_BUTTON_A,JOY_BUTTON_B]
 var keys := DEFAULTS.duplicate()
 
@@ -27,6 +28,11 @@ func read(event: InputEvent) -> String:
 			if event.physical_keycode == keys[action]:
 				return action
 	if event is InputEventJoypadButton and event.pressed:
+		var modifier := Input.get_joy_axis(event.device,JOY_AXIS_TRIGGER_LEFT)>0.45
+		if event.button_index==JOY_BUTTON_DPAD_RIGHT:
+			return "ride" if modifier else "party"
+		if event.button_index==JOY_BUTTON_DPAD_LEFT:
+			return "order" if modifier else "call"
 		if event.button_index == JOY_BUTTON_LEFT_STICK:
 			return "sage"
 		if event.button_index == JOY_BUTTON_DPAD_DOWN:

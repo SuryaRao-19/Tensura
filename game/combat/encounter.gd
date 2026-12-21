@@ -7,6 +7,7 @@ const GROUPS := {
 	"cave_pool": [Vector2(208,304), Vector2(336,176)],
 	"cave_depths": [Vector2(144,208), Vector2(528,304)]
 }
+var partner: Partner
 var room: CaveMap
 var player: CaveExplorer
 var cues := CombatCues.new()
@@ -115,6 +116,11 @@ func step(move: ActionCommand, delta: float, guard: bool) -> void:
 	player.advance(move, delta, hero)
 	if hero.strike and hero.strike.phase == Strike.Phase.ACTIVE:
 		_resolve(hero.strike)
+	if partner and not won:
+		partner.step(delta)
+	if won:
+		draw_layer.queue_redraw()
+		return
 	for foe in foes:
 		if foe.hp <= 0:
 			continue
@@ -136,6 +142,9 @@ func step(move: ActionCommand, delta: float, guard: bool) -> void:
 		if attack and foe.kind != "spider" and attack.overlaps(player.position-foe.position, 6) and clear:
 			if attack.claim(&"player", &"hero"):
 				_receive(foe, attack.power, foe.position, attack.heavy)
+		if partner and partner.visible and attack and foe.kind!="spider":
+			if attack.overlaps(partner.position-foe.position,6) and clear_path(foe.position,partner.position) and attack.claim(&"partner",&"hero"):
+				partner.hurt(attack.power)
 		if foe.elite and foe.hp < foe.maximum * 0.6 and not foe.summoned:
 			foe.summoned = true
 			note(foe.position, "Brood call")
@@ -165,19 +174,24 @@ func _resolve(attack: Strike) -> void:
 		resolve_hit(foe, attack)
 
 
-func resolve_hit(foe: CaveEnemy, attack: Strike) -> bool:
+func resolve_hit(foe: CaveEnemy, attack: Strike, source: StringName = &"player") -> bool:
 	var original := attack.power
 	if attack.skill_id == "":
-		attack.power += skills.book.bonus(2)
+		attack.power += skills.book.bonus(2) + _equipment().x
+	elif source==&"player":
+		attack.power = maxi(1,attack.power+_equipment().z)
 	var phase := foe.phase
 	var amount := foe.hit(attack)
 	attack.power = original
 	if not amount:
 		return false
 	cues.play("impact")
-	hero.hitstop = 0.04
-	shake = 0.07 if attack.heavy else 0.035
-	EventBus.damage_applied.emit(&"player", foe.uid, amount)
+	if source==&"player":
+		hero.hitstop = 0.04
+		shake = 0.07 if attack.heavy else 0.035
+		if partner:
+			partner.tag(foe)
+	EventBus.damage_applied.emit(source, foe.uid, amount)
 	note(foe.position, ("Crit! " if attack.critical else "") + str(amount))
 	if foe.hp == 0:
 		hero.hp = mini(100, hero.hp + 2*skills.book.bonus(5))
@@ -191,11 +205,15 @@ func resolve_hit(foe: CaveEnemy, attack: Strike) -> bool:
 	return true
 
 
+func _equipment() -> Vector3i:
+	return partner.party.stats(skills.book.form=="human") if partner else Vector3i.ZERO
+
+
 func _receive(foe: CaveEnemy, amount: int, at: Vector2, heavy := false, status := "") -> void:
 	var before := hero.hp
 	if hero.grace <= Strike.EPS and hero.dash_left <= HeroCombat.DODGE - HeroCombat.IMMUNE + Strike.EPS and not (
 			hero.guarding and hero.guard_time < HeroCombat.PARRY - Strike.EPS):
-		amount = skills.mitigate(amount)
+		amount = skills.mitigate(maxi(1,amount-_equipment().y))
 		if amount == 0:
 			note(player.position, "Barrier", Color("91fff2"))
 			return
@@ -219,7 +237,10 @@ func _hazards(delta: float) -> void:
 		var pool: bool = hazard.v == Vector2.ZERO
 		if hazard.life <= 0 or not clear_path(from, hazard.pos):
 			hazards.erase(hazard)
-		elif player.position.distance_to(hazard.pos) <= (19 if pool else 10):
+			continue
+		if partner and partner.visible and partner.position.distance_to(hazard.pos)<=(19 if pool else 10):
+			partner.hurt(hazard.amount)
+		if player.position.distance_to(hazard.pos) <= (19 if pool else 10):
 			_receive(hazard.source, hazard.amount, hazard.pos, false, "poison" if pool else "web")
 			if not pool:
 				hazards.erase(hazard)

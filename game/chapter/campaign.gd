@@ -7,6 +7,8 @@ const PATROLS := {
 	"cave_pool":[["beetle",Vector2(496,112)],["spider",Vector2(624,176)]],
 	"cave_depths":[["spider",Vector2(368,112)],["beetle",Vector2(848,336)]]
 }
+var fashion := PartyBook.new(true)
+var wardrobe := PartyPanel.new()
 var flags := {}
 var panel := StoryPanel.new()
 var duet := EchoDuet.new()
@@ -18,6 +20,11 @@ var save_failed := false
 
 
 func _start_room() -> void:
+	player.party = fashion
+	player.costume = PartyArt.new()
+	hud.get_parent().add_child(wardrobe)
+	wardrobe.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	wardrobe.hide()
 	hud.get_parent().add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	panel.finished.connect(_answer)
@@ -44,6 +51,8 @@ func _enter(id: String, recall := false) -> void:
 		var data := GameState.state
 		if data.chapter_id=="c1":
 			id = data.map_id
+			fashion.look = PartyBook.STYLE.duplicate()
+			fashion.look.merge(PartyBook.chapter_style(data.equipment.get("style")),true)
 			flags = data.flags.duplicate()
 			found = data.quests.echoes.duplicate()
 			book = ChapterRecord.restore(data)
@@ -102,7 +111,7 @@ func _save(rest: bool) -> bool:
 		flags.rest = true
 	else:
 		flags.erase("rest")
-	var next := ChapterRecord.capture(book,room.map_id,flags,found,int(elapsed))
+	var next := ChapterRecord.capture(book,room.map_id,flags,found,int(elapsed),fashion.style_snapshot())
 	save_failed = SaveService.checkpoint(hud.campaign_slot,next)!=OK
 	if save_failed:
 		anchor = GameState.state.map_id
@@ -141,11 +150,20 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		panel.handle(event)
 		return
+	if wardrobe.visible:
+		get_viewport().set_input_as_handled()
+		wardrobe.handle(event)
+		player.queue_redraw()
+		return
+	if not sage.visible and hud.selection<0 and battle.hero.hp>0 and not battle.won and bindings.read(event)=="party":
+		get_viewport().set_input_as_handled()
+		wardrobe.open(battle,bindings,event is InputEventJoypadButton)
+		return
 	super._input(event)
 
 
 func _physics_process(delta: float) -> void:
-	if changing or hud.selection>=0 or sage.visible:
+	if changing or hud.selection>=0 or sage.visible or wardrobe.visible:
 		return
 	elapsed += delta
 	if panel.visible or duet.visible or battle.hero.hp<=0:
