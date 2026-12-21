@@ -1,33 +1,38 @@
-# Full Cel-Shaded 3D Upgrade (Option B · `0.14.0`)
+# Tempest Origins — Next-Gen Cel-Shaded 3D Edition (`0.15.0`)
 
-**Surya Rao · LucidForge Studios**
+Private unofficial fan-game 3D redesign powered by **Blender `5.3.1`**, **Godot `4.7.2-stable`**, **custom GLSL cel-shading/sky/grass/lava shaders**, **hand-painted anime UV textures**, and verified **CC0-1.0 Poly Haven** offline resources.
 
-![Full 3D Title Screen](3d_title.png)
+## What's New in `0.15.0`
+- **Rigged & Animated Anime 3D Cast** ([build_characters.py](../../tools/blender/build_characters.py)):
+  - **Rimuru Tempest (Human Form)** (`rimuru_human_3d.glb`): full humanoid armature, painted golden anime eyes, bangs/side-locks/flowing back hair, tilted Shizu mask, Tempest navy coat, cream fur mantle, violet scarf, katana, and 6 baked NLA clips (`Idle`, `Run`, `Jump`, `Attack1`, `Attack2`, `Cast`).
+  - **Rimuru Tempest (Slime Form)** (`rimuru_slime_3d.glb`): custom Fresnel wobbling slime shader + `Idle` animation.
+  - **Ranga** (`direwolf_3d.glb`): quadruped Star Wolf armature with `Idle` + gallop `Run` animations.
+  - **Shuna** (`shuna_3d.glb`), **Benimaru** (`benimaru_3d.glb`), **Gobta** (`gobta_3d.glb`): living Tempest Square NPCs with painted anime faces, `Idle` / `Wave` animations, and interactive dialogue (`F` / `Enter`).
+  - **Ifrit, Lord of Flame** (`ifrit_3d.glb`): blazing boss rig with orbiting obsidian-ember halo shards, clawed gauntlets, `Idle` / `Cast` animations, telegraphed ground eruption rings, and 2-phase combat.
+- **Sprawling Open-Horizon Anime Worlds** ([build_world.py](../../tools/blender/build_world.py), [world3d.gd](../../game/rpg3d/world3d.gd)):
+  - **Storm Dragon Sanctuary**: subterranean crystal lake, sealing rune arch, giant glowing crystal clusters, slate dais, braziers, distant mountain horizon.
+  - **Tempest Square (Great Forest of Jura)**: golden-hour anime village with Grand Great Hall, vermilion Torii gate, 6 timber cottages with glowing shoji windows, arched wooden bridge over a sparkling river, clustered foliage trees, 360+ wind-swaying `MultiMeshInstance3D` grass tufts, living NPCs, and toggleable sky lighting (`T`: Golden Hour / Crisp Day / Starlit Twilight).
+  - **The Ember Ring**: flowing molten caldera sea, carved volcanic basalt arena, magma spires, fire braziers, animated 2-phase Ifrit boss.
+- **Custom Shaders & Painted Textures** ([gen_textures.py](../../tools/blender/gen_textures.py)):
+  - `toon_cel.gdshader` (texture-aware 3-band anime cel shading), `ink_outline.gdshader`, `slime_3d.gdshader`, `anime_sky.gdshader` (procedural clouds/sun/twinkling stars), `anime_grass.gdshader` (curved 3-blade wind tufts), `lava_flow.gdshader`.
+  - Offline **CC0-1.0** Poly Haven HDRI & normal maps tracked in [SOURCES.md](../../game/assets/textures3d/SOURCES.md).
+- **Smooth HD Live Title Screen**: 1920×1080 linear-filtered live Tempest Square diorama behind the obsidian/violet UI.
 
-![Storm Dragon Sanctuary 3D](3d_sanctuary.png)
+## Controls
+- **Move / Dash / Jump:** `WASD` / Arrows, `Shift` (sprint & dodge dash w/ i-frames), `Space`
+- **Camera:** **Right-mouse drag** to orbit, **Scroll wheel** to zoom
+- **Combat:** `J` / LMB Slash, `Q` Water Blade (2× vs Ifrit), `E` Black Lightning, `R` Surge, `C` swap Slime ↔ Human
+- **World:** `F` / `Enter` talk to NPCs or enter portals, `1`/`2`/`3` quick-travel realms, `T` cycle sky lighting, `Esc` title
 
-![Tempest Square 3D at Dusk](3d_tempest.png)
+## Screenshots
+- `3d_title.png` — Live HD Tempest Square title diorama
+- `3d_sanctuary.png` — Storm Dragon Sanctuary crystal lake
+- `3d_tempest.png` — Tempest Square, Great Hall, Ranga, Shuna, Benimaru, Gobta
+- `3d_rimuru_closeup.png` — Rimuru Human close-up (anime face, eyes, hair, coat)
+- `3d_cast_npcs.png` — NPC interaction & dialogue card
+- `3d_ember.png` — Volcanic Ember Ring & animated Ifrit boss
 
-![The Ember Ring — 3D Ifrit Boss](3d_ember.png)
-
-## Architecture
-
-- **Headless Blender `5.3.1` Asset Pipeline ([tools/blender/build_assets.py](../../tools/blender/build_assets.py)):** Exports 9 multi-material `.glb` models into `game/assets/models3d/` (editable anytime in Blender GUI):
-  - Environments: `cedar_tree.glb`, `rune_arch.glb`, `crystal_cluster.glb`, `brazier.glb`, `tempest_gate.glb`, `boulder.glb`
-  - Characters & Bosses: `rimuru_human_3d.glb`, `ifrit_3d.glb`, `direwolf_3d.glb`
-- **Custom Godot 4.7 Cel-Shading & Ink Shaders (`game/shaders/`):**
-  - `toon_cel.gdshader` — 3-band anime cel ramp with cool shadow tint, specular dot & Fresnel rim light
-  - `slime_3d.gdshader` — glossy translucent wobbling 3D Rimuru Slime with core glow & Fresnel rim
-  - `ink_outline.gdshader` — inverted-hull anime ink outlines (`cull_front`)
-- **Playable Full 3D Action RPG ([game/rpg3d/world3d.gd](../../game/rpg3d/world3d.gd)):**
-  - `Practice → Play Full 3D (Option B)` (plus live 3D diorama behind the Title Screen)
-  - 3rd-person **orbitable camera** (**right-mouse drag** orbit, **mouse wheel** zoom)
-  - 3 connected realms (`Storm Dragon Sanctuary` → `Tempest Square at Dusk` with 3D Ranga → `Ember Ring` 2-phase 3D **Ifrit** boss)
-  - `C` switches **3D Slime ↔ 3D Human Rimuru**, `J`/`Q`/`E`/`R` slashes & magic (`Q` Water Blade deals 2× weakness damage), `Space` jump dodge, `Enter` portal travel, `Esc` return via wipe transition.
-
-## Multi-Week Roadmap (Free Tools Only)
-
-1. **Rigged Skeletal Characters:** Open `rimuru_human_3d.glb`, `direwolf_3d.glb`, and `ifrit_3d.glb` in **Blender 5.3** to refine facial topology, add an armature/rig, and export idle/run/attack/cast animations (or adapt CC0/VRM base meshes with license verification).
-2. **Painted Stylised Textures:** Author crisp hand-painted textures in **Pixelorama 1.2.4** / **Blender Texture Paint** and wire UV albedo/roughness/normal maps into `toon_cel.gdshader`.
-3. **Full 3D World Port:** Expand the 3 showcase realms into all 24 campaign maps (`world.json`) with NPC dialogues, quest markers, Predator absorption cinematics, and companion AI driven by the existing tested domain logic (`Chronicle`, `Requests`, `Village`, `PartyBook`).
-4. **Polish & Sound:** Layer richer ambient SFX, footsteps, voice-free synth swells, and boss entrance cutscenes using **FFmpeg** + offline Godot audio buses.
+## Verified Build (`0.15.0`)
+- Clean-room CI (`tools/ci.py --export`): **15 scripts, 151/151 tests (5,755 asserts)**, `combat-30` & `combat-60` passed, zero errors/warnings/leaks.
+- `TempestOrigins.exe` SHA-256: `d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562`
+- `TempestOrigins.pck` SHA-256: `3627efe9cb2d8722fa2ae380ee5522a0c82a2042bd69b76bf501df762d23042d`

@@ -105,7 +105,7 @@ def pipeline(tmp, export):
     suite = godot("tests", *gut, "-gdir=res://tests", "-ginclude_subdirs")
     total = re.search(r"^Tests\s+(\d+)$", suite, re.M)
     passed = re.search(r"^Passing Tests\s+(\d+)$", suite, re.M)
-    check(total and passed and int(total[1]) >= 150 and total[1] == passed[1],
+    check(total and passed and int(total[1]) >= 151 and total[1] == passed[1],
           "Incomplete test run")
     for needle in [
         "res://tests/test_skills.gd", "test_trial_finisher_requires_three_unique_hits",
@@ -120,7 +120,8 @@ def pipeline(tmp, export):
         "res://tests/test_presentation.gd", "test_music_themes_crossfade_and_map_routing",
         "res://tests/test_endgame.gd", "test_developer_room_locked_before_credits_and_open_after",
         "res://tests/test_hd2d.gd", "test_hd2d_sanctuary_scene_structure_and_actions",
-        "res://tests/test_3d.gd", "test_world3d_realms_forms_and_boss_weakness",
+        "res://tests/test_3d.gd", "test_rigged_characters_have_skeletal_animations",
+        "test_world3d_realms_forms_npcs_and_boss_weakness",
     ]:
         check(needle in suite, f"Missing suite check: {needle}")
     print(suite[suite.rindex("Totals"):].strip())
@@ -159,10 +160,19 @@ def pipeline(tmp, export):
                 "shaders/water_hd2d.gdshader", "shaders/magic_ring.gdshader", "shaders/transition.gdshader",
                 "shaders/slash_arc.gdshader",
                 "shaders/toon_cel.gdshader", "shaders/slime_3d.gdshader", "shaders/ink_outline.gdshader",
+                "shaders/anime_sky.gdshader", "shaders/anime_grass.gdshader", "shaders/lava_flow.gdshader",
                 "rpg3d/world3d.gdc",
-                "assets/models3d/rimuru_human_3d.glb.import", "assets/models3d/ifrit_3d.glb.import",
-                "assets/models3d/direwolf_3d.glb.import", "assets/models3d/rune_arch.glb.import",
-                "assets/models3d/cedar_tree.glb.import", "assets/models3d/tempest_gate.glb.import",
+                "assets/models3d/rimuru_human_3d.glb.import", "assets/models3d/rimuru_slime_3d.glb.import",
+                "assets/models3d/ifrit_3d.glb.import", "assets/models3d/direwolf_3d.glb.import",
+                "assets/models3d/shuna_3d.glb.import", "assets/models3d/benimaru_3d.glb.import",
+                "assets/models3d/gobta_3d.glb.import",
+                "assets/models3d/anime_tree.glb.import", "assets/models3d/tempest_house.glb.import",
+                "assets/models3d/tempest_shrine_hall.glb.import", "assets/models3d/stone_bridge.glb.import",
+                "assets/models3d/lantern_post.glb.import", "assets/models3d/mountain_ridge.glb.import",
+                "assets/models3d/magma_pillar.glb.import", "assets/models3d/bush_flower.glb.import",
+                "assets/models3d/rune_arch.glb.import", "assets/models3d/tempest_gate.glb.import",
+                "assets/textures3d/anime_grass.png.import", "assets/textures3d/anime_cobble.png.import",
+                "assets/textures3d/face_rimuru.png.import", "assets/textures3d/magma_basalt.png.import",
                 "world/exploration.tscn.remap", "world/trial.tscn.remap"]
     required.extend(f"skills/{module}.gdc" for module in
                     ("sage", "skill_art", "skill_input", "skill_book", "skill_runner"))

@@ -145,3 +145,8 @@ hd2d_transition,Cinematic JRPG shader scene transitions,game/ui/screen_transitio
 rpg3d_blender,Blender 5.3 scripted .glb 3D asset generator,tools/blender/build_assets.py,original / private project only,private prototype,pending
 rpg3d_shaders,Three-band cel toon shading shader,game/shaders/toon_cel.gdshader,original / private project only,private prototype,pending
 rpg3d_world,Full 3D cel-shaded 3-realm Action RPG scene,game/rpg3d/world3d.gd,original / private project only,private prototype,pending
+rpg3d_characters,Blender 5.3 rigged and animated anime cast generator,tools/blender/build_characters.py,original / private project only,private prototype,pending
+rpg3d_world_assets,Blender 5.3 anime village and nature architecture generator,tools/blender/build_world.py,original / private project only,private prototype,pending
+rpg3d_textures,Hand-painted anime UV texture generator,tools/blender/gen_textures.py,original / private project only,private prototype,pending
+rpg3d_sky_shader,Procedural anime sky dome shader,game/shaders/anime_sky.gdshader,original / private project only,private prototype,pending
+rpg3d_cc0_sources,Poly Haven CC0-1.0 offline HDRI and normal maps manifest,game/assets/textures3d/SOURCES.md,CC0-1.0 Public Domain,private prototype,pending

@@ -120,7 +120,9 @@ class Planning(unittest.TestCase):
                       "m11_audio", "m11_crt", "m11_settings", "m11_dialogue",
                       "m12_endgame", "m12_arena", "m12_sanctuary",
                       "hd2d_shaders", "hd2d_textures", "hd2d_sanctuary", "hd2d_transition",
-                      "rpg3d_blender", "rpg3d_shaders", "rpg3d_world"})
+                      "rpg3d_blender", "rpg3d_shaders", "rpg3d_world",
+                      "rpg3d_characters", "rpg3d_world_assets", "rpg3d_textures",
+                      "rpg3d_sky_shader", "rpg3d_cc0_sources"})
         for asset in assets[90:]:
             self.assertEqual(asset["status"], "private prototype")
             self.assertTrue((HERE.parents[1] / asset["source"]).is_file())

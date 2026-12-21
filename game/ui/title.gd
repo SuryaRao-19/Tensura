@@ -23,7 +23,7 @@ var page := ""
 var items: Array[Button] = []
 var panel := Control.new()
 var licenses_view: TextEdit
-var diorama_holder: SubViewportContainer
+var diorama_holder: Control
 var scrim_tex: GradientTexture2D
 
 
@@ -36,20 +36,29 @@ func _ready() -> void:
 		scrim_tex.gradient = grad
 		scrim_tex.fill_from = Vector2(0, 0.5)
 		scrim_tex.fill_to = Vector2(1, 0.5)
-		diorama_holder = SubViewportContainer.new()
-		diorama_holder.stretch = true
+		diorama_holder = Control.new()
 		diorama_holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		diorama_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		diorama_holder.z_index = -2
 		var vp := SubViewport.new()
-		vp.size = Vector2i(1280, 720)
+		vp.size = Vector2i(1920, 1080)
 		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		vp.transparent_bg = false
 		vp.own_world_3d = true
 		var hd2d: Node3D = preload("res://rpg3d/world3d.tscn").instantiate()
 		hd2d.diorama_only = true
+		hd2d.initial_realm = "tempest"
+		hd2d.initial_human = true
 		vp.add_child(hd2d)
 		diorama_holder.add_child(vp)
+		var tex_rect := TextureRect.new()
+		tex_rect.texture = vp.get_texture()
+		tex_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tex_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		tex_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		tex_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		tex_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		diorama_holder.add_child(tex_rect)
 		add_child(diorama_holder)
 		move_child(diorama_holder, 0)
 		var vista := get_node_or_null("Vista")
@@ -111,7 +120,7 @@ func _show_page(next: String, selected := 0) -> void:
 	items.clear()
 	licenses_view = null
 	_label("L U C I D F O R G E   S T U D I O S", 31, 21, 8, TEAL)
-	_label("M13   /   FULL 3D  ·  0.14.0", 31, 254, 8, Color("b4a7d6"))
+	_label("M13   /   NEXT-GEN 3D  ·  0.15.0", 31, 254, 8, Color("b4a7d6"))
 	match page:
 		"home":
 			_label("T E M P E S T   O R I G I N S", 32, 84, 11, GOLD)
