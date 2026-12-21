@@ -2,7 +2,7 @@
 
 Repository SuryaRao-19/Tensura, branch **work**. Latest remote SHA is the first field of `git ls-remote origin refs/heads/work`. Compare with `git rev-parse HEAD` before resuming. Each entry records the confirmed remote tip immediately before its own commit so it never predicts its own hash.
 
-Last verified push before this update: 38ea3d9fd5189db89896e62f137e9fd09212e80b
+Last verified push before this update: ff37bdffa241651d7dccdc091906aae4305115a6
 Rollback **75fd91d3513e8ec7c2961f9e1a757ba135ce1422** (M08). Use a separate worktree and separate saves. M09 approved at c3bb936, [120/120 tests, combat at 30/60 FPS, Windows x64 export](m09/evidence.txt). Native Windows, physical controller, pacing, art approvals, canon and distribution rights remain open.
 
 ## M10 in progress
@@ -13,8 +13,9 @@ Rollback **75fd91d3513e8ec7c2961f9e1a757ba135ce1422** (M08). Use a separate work
 - 3 · Chronicle carries decisions and bond counts. M09 slots retain their original shape until acceptance. Quest suite 6/6 passed with reload and simulated save failure.
 - 4 · O or LT + L3 opens Requests from the village or peaceful fields. Pink markers accept Enter. Quest tests 7/7 passed including village to free-roam choice and claim. Combat locations currently need free roam. Grove not open yet.
 - 5a · Reopen active requests at the village to visit known roads. Return east with the same story checkpoint. Quest tests 8/8 passed including locked destinations and an unfinished village phase.
+- 5b · Cedar Hollow added. An active Under the roots letter points to Jura before discovery. Gold marker after naming, mint steps for slime, east to return. Headless quest checks 9/9 passed including grid path and durable discovery.
 
-Next step: Slice 5b, build the C5 secret grove via Jura Path with durable discovery, slime traversal and safe return.
+Next step: Slice 6a, give the four puzzle requests individual environmental clues and retryable mechanics.
 Pending: Remaining ordered slices in PLAN. No known failing checks. Only fast targeted headless tests for now. Manual playtests, screenshots, full regression and exports deferred.
 
 ## Resume prompt

@@ -247,3 +247,39 @@ func test_precredits_excursion_returns_without_skipping_story() -> void:
 	assert_eq(next.history,c.history)
 	next.visit = "orc_arena"
 	assert_false(next.checkpoint())
+
+
+func test_hidden_grove_needs_naming_discovery_and_slime() -> void:
+	var c := _campaign()
+	c.grove = true
+	assert_false(c.checkpoint())
+	c.grove = false
+	_finish_story(c)
+	assert_false(c.can_visit("secret_grove"))
+	c.visit = "jura_path"
+	assert_eq(c.request("roots","accept"),"")
+	var game := _open_scene()
+	game.player.position = Vector2(0,game.room.points.E.y)+Trail.GROVE_TURN
+	_press(game,KEY_ENTER)
+	assert_eq(game.dialogue.key,"grove")
+	_press(game,KEY_ENTER)
+	game.free()
+	assert_eq(SaveService.resume_slot(1),OK)
+	game = _open_scene()
+	assert_eq(game.anchor,"secret_grove")
+	assert_true(game.c.can_visit("secret_grove"))
+	var point: Vector2 = game.room.request_point("roots")
+	var path: Array = game.room.grid.get_id_path(Vector2i(game.room.points.E/16),Vector2i(point/16))
+	assert_false(path.is_empty())
+	assert_true(path.any(func(cell): return not game.room.walkable(cell,false)))
+	game.player.position = point
+	_press(game,KEY_C)
+	_press(game,KEY_ENTER)
+	_press(game,KEY_ENTER)
+	assert_eq(game.c.requests.stage("roots"),"completed")
+	_press(game,KEY_ENTER)
+	game.player.position = game.room.points[">"]
+	_press(game,KEY_ENTER)
+	_press(game,KEY_ENTER)
+	assert_eq(GameState.state.map_id,"jura_path")
+	game.free()

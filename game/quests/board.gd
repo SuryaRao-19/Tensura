@@ -28,6 +28,11 @@ func open(game: Node) -> void:
 		"Read a letter to accept it. Look for pink markers on your travels. Claim rewards here."]],options)
 
 
+func destination(c: Chronicle,id: String) -> String:
+	var target: String = Registry.lookup("quests",id).field("map")
+	return "jura_path" if target=="secret_grove" and not c.grove else target
+
+
 func detail(game: Node) -> void:
 	var c: Chronicle = game.c
 	var q := Registry.lookup("quests",selected)
@@ -36,6 +41,8 @@ func detail(game: Node) -> void:
 	var reward := Goods.label(q.field("reward"))
 	var location: String = q.field("map").capitalize()
 	var lines := [[speaker,q.field("opening")]]
+	if selected=="roots" and not c.grove:
+		lines.append(["Scout's directions","From Jura Path head south off the road near the first third of the trail. Look for a gold marker."])
 	var options := ["Back"]
 	if state in ["completed","claimed"]:
 		var answer: int = c.requests.rows[selected].answer
@@ -46,8 +53,8 @@ func detail(game: Node) -> void:
 		lines.append([location,q.field("hint")+"   /   "+reward])
 		if state=="inactive":
 			options.push_front("Accept")
-		elif game.host and c.can_visit(q.field("map")):
-			options.push_front("Travel to "+location)
+		elif game.host and c.can_visit(destination(c,selected)):
+			options.push_front("Travel to "+destination(c,selected).capitalize())
 		elif game.anchor!=q.field("map"):
 			lines.append(["Travel","Visit the area in the story first. Reopen this letter at the village to travel there."])
 	game._tell("request_detail",lines,options)
@@ -65,7 +72,7 @@ func handle(game: Node,key: String,choice: int) -> bool:
 				open(game)
 		"request_detail":
 			var state := c.requests.stage(selected)
-			var target: String = Registry.lookup("quests",selected).field("map")
+			var target := destination(c,selected)
 			if choice==0 and state=="active" and game.host and c.can_visit(target):
 				c.visit = target
 				game._save_and_go()

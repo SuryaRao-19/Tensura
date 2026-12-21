@@ -5,6 +5,7 @@ extends CaveMap
 @export var features: Array[Vector3i] = []
 # Third component indexes an authored obstacle or landmark, relative to center row.
 const MARKS := ["C","~","B","A","F","X"]
+const GROVE_TURN := Vector2(352,58)
 var middle: int
 
 
@@ -27,6 +28,8 @@ func _ready() -> void:
 			for feature: Vector3i in features:
 				if feature.x==i and j==middle+feature.y:
 					mark = MARKS[feature.z]
+			if map_id=="secret_grove" and j==middle-2 and i>0 and i<cols-1:
+				mark = "g" if i==10 else "C"
 			line += mark
 		plan.append(line)
 	terrain = RoadArt.new().paint(plan,theme,map_id)
@@ -54,5 +57,7 @@ func aside_point(index: int) -> Vector2:
 
 func request_point(id: String) -> Vector2:
 	# A road can carry two different letters. Keep them away from both exits and story markers.
+	if id=="roots":
+		return Vector2(344,144)
 	var x := 0.66 if id in ["scout","watch","supper"] else 0.44
 	return Vector2(roundf(size.x*x),points.E.y)

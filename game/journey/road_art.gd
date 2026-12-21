@@ -95,6 +95,10 @@ func paint(plan: PackedStringArray,theme: String,id: String) -> ImageTexture:
 					if abs(y+16-y0)==32:
 						r(x,y+15,32,2,LIT)
 						r(x+12,y+12,8,8,SUN)
+			if mark=="g":
+				post(x+6,y+29,26)
+				for k in 4:
+					r(x+18,y+k*8,12,2,0xc0f0a5)
 			if mark=="~":
 				r(x,y,32,32,0x265d74 if theme!="fire" else 0xe84d28)
 				for k in 10:

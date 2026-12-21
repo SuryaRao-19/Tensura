@@ -194,9 +194,14 @@ func _answer(key: String,choice: int) -> void:
 			else:
 				_depart()
 		"credits": _depart()
+		"grove":
+			if choice==0 and c.grove_path():
+				c.grove = true
+				c.visit = "secret_grove"
+				_save_and_go()
 		"return":
 			if choice==0:
-				c.visit = ""
+				c.visit = "jura_path" if anchor=="secret_grove" else ""
 				_save_and_go()
 		"travel":
 			if choice<destinations.size():
@@ -205,7 +210,7 @@ func _answer(key: String,choice: int) -> void:
 					c.visit = ""
 				_save_and_go()
 			elif choice==destinations.size():
-				page = (page+1)%ceili(Road.maps().size()/3.0)
+				page = (page+1)%ceili(c.routes().size()/3.0)
 				_travel()
 		"task":
 			done += 1
@@ -218,7 +223,9 @@ func _answer(key: String,choice: int) -> void:
 
 
 func _close() -> void:
-	if c.stop=="freedom":
+	if anchor=="secret_grove":
+		_tell("return",[["Cedar hollow","The stream leads back to Jura Path."]],["Return to Jura","Stay"])
+	elif c.stop=="freedom":
 		_travel()
 	elif c.visit:
 		_tell("return",[["Village road","Return to the square? Unfinished requests stay in your journal."]],["Return","Stay"])
@@ -262,7 +269,7 @@ func _save_and_go() -> void:
 
 
 func _travel() -> void:
-	var maps := Road.maps()
+	var maps := c.routes()
 	destinations = maps.slice(page*3,page*3+3)
 	var options := destinations.map(func(id: String): return id.capitalize())
 	options.append_array(["Next page","Stay here"])
@@ -363,11 +370,17 @@ func _near_contact() -> int:
 	return -1
 
 
+func _at_grove() -> bool:
+	return c.grove_path() and player.position.distance_to(Vector2(0,room.points.E.y)+Trail.GROVE_TURN)<28
+
+
 func _focus() -> void:
 	var destination: Vector2 = room.points[">"]
 	var goal: String = "Go east   /   "+anchor_name if not c.visit else "Travel east   /   Choose destination"
 	if c.visit and c.stop!="freedom":
 		goal = "Go east   /   Return to the square"
+	if anchor=="secret_grove":
+		goal = "Slime form    /    Follow the mint steps north. East to return"
 	if done<tasks.size():
 		destination = room.task_point(done,tasks.size())
 		goal = "%s    %d / %d"%[tasks[done],done+1,tasks.size()]
@@ -391,7 +404,9 @@ func _focus() -> void:
 	var request: String = board.nearby(self) if battle.foes.is_empty() else ""
 	var contact := _near_contact()
 	var button := "A    " if hud.controller else "Enter    "
-	if request:
+	if _at_grove():
+		goal = button+"Explore the cedar hollow"
+	elif request:
 		goal = button+Registry.lookup("quests",request).field("title")
 	elif contact>=0:
 		goal = button+("Examine" if contact==2 else "Talk")
@@ -403,6 +418,9 @@ func _focus() -> void:
 func interact() -> void:
 	if battle.partner.danger():
 		_message("Reach safety first")
+		return
+	if _at_grove():
+		_tell("grove",[["Jura","A thread of cool air escapes between two roots. Someone has tied a reed to the branch above."]],["Enter the hollow","Stay on the road"])
 		return
 	if battle.foes.is_empty():
 		var request: String = board.nearby(self)
@@ -491,6 +509,9 @@ func _prop(at: Vector2,kind: String) -> void:
 
 func _markers() -> void:
 	hud.request_marks.clear()
+	if c.grove_path():
+		var turn := Vector2(0,room.points.E.y)+Trail.GROVE_TURN
+		_marker(turn,-1,Color("ffe37e"))
 	if battle.foes.is_empty():
 		for id: String in c.requests.active_at(anchor):
 			var point: Vector2 = room.request_point(id)

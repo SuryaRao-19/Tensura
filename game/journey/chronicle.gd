@@ -7,6 +7,7 @@ var history := {}
 var memories := {}
 var stop := "tracks"
 var visit := ""
+var grove := false
 var form := "slime"
 var book: SkillBook
 var party: PartyBook
@@ -35,6 +36,8 @@ func routes() -> Array:
 			places.append(map)
 		if id==stop:
 			break
+	if grove:
+		places.append("secret_grove")
 	return places
 
 
@@ -58,9 +61,16 @@ func sync() -> void:
 	journal = "%d / 22   •   %d memories"%[history.size(),memories.size()]
 
 
+func grove_path() -> bool:
+	return place()=="jura_path" and "names" in history and Registry.can_travel(
+		"jura_path","secret_grove",["c5"])
+
+
 func can_visit(target: String) -> bool:
+	if target=="secret_grove" and not grove:
+		return false
 	if stop=="freedom":
-		return target in Road.maps()
+		return target in routes()
 	if Road.STOPS[stop][1]!="goblin_village" or target=="goblin_village":
 		return false
 	return target in routes() and "pack" in history
@@ -137,6 +147,8 @@ func record() -> Dictionary:
 	data.relationships = personal()
 	data.quests = {"origin":cave,"history":history,"memories":memories,"earned":book.earned}
 	# Omit the extension until the first acceptance so existing M09 slots round-trip.
+	if grove:
+		data.quests.grove = true
 	if not requests.rows.is_empty():
 		data.quests.requests = requests.rows
 	data.equipment = {"village":current.snapshot(),"party":party.snapshot(),"slots":book.active,
@@ -205,6 +217,10 @@ static func restore(data: Dictionary,active: int) -> Chronicle:
 			c.book._learn(skill,false)
 	if q.history.size()!=c.history.size() or data.skills!=c.book.known:
 		return null
+	if q.has("grove"):
+		if not q.grove is bool or not q.grove or "names" not in c.history:
+			return null
+		c.grove = true
 	if c.visit!="" and not c.can_visit(c.visit):
 		return null
 	for key: String in q.memories:
