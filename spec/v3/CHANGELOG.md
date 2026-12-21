@@ -24,3 +24,7 @@ Added manual Predator absorption, offline Great Sage, four active slots, six fiv
 ## M05 · 2026-12-20
 
 Added a private character gallery, editable pixel drawing sources, 29 stage studies for 21 briefs, 116 directional poses, 145 portraits, separate gear and mask layers, optional finishes and an aura preview. Added stage review records, animation export checks, strike timing tests and an offline art review bundle. Updated the combat test fixtures to supply valid hazards during asynchronous redraws. Kept all 304 planned features, campaign gates and live player art intact.
+
+## M06 · 2026-12-21
+
+Added Second Life and a playable Storm Dragon Cave story, with five campaign slots, checkpoint recovery, Continue, room objectives, herbs, skill interactions, optional echo duets and serpent challenge, a three-phase brood keeper, Veldora conversations, pact and forest-edge recap. Added 14 campaign tests and packaged-scene checks. Kept Practice and the character gallery separate. Preserved all 304 feature rows and existing runtime dependencies.

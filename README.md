@@ -2,15 +2,13 @@
 
 Surya Rao · LucidForge Studios · Private, unofficial fan project
 
-![Rimuru after Shizu in the private art gallery](docs/m05/human.png)
+![Second Life at the station](docs/m06/platform.png)
 
-**M05 · Character art pipeline.** Open **Character art** on the title screen. Browse 29 stage studies with Left and Right. Use Up and Down to turn, Enter to change expression, G to toggle gear, S to check the silhouette and Z to check actual scale. A previews an aura and W changes supported weapon finishes. Esc returns to the title.
+**M06 · Second Life and Storm Dragon Cave.** Choose **New game**, pick an empty slot and follow the station platform east. Use **Continue** for the latest checkpoint or **Save slots** to choose another story. **Practice** keeps the cave survey and serpent trial separate. The character gallery includes later story spoilers.
 
-[Full lineup](docs/m05/lineup.png) · [Review guide and export instructions](docs/m05/README.md) · [Design checks](docs/m05/reviews.csv)
+[Chapter 1 review and controls](docs/m06/README.md) · [Canon and rights checks](docs/m06/canon.csv) · [Character lineup](docs/m05/lineup.png) · [Art pipeline](docs/m05/README.md)
 
-The studies adapt the supplied private briefs and silhouette sheet. They include story spoilers. All 29 need owner review before animation and licensed Season 1 comparisons for accuracy. Gallery choices never unlock campaign forms or skills. All 304 feature rows remain tracked.
-
-For combat choose **Explore the cave** or **Serpent trial**. Move with WASD, run with Shift and interact with Enter. Tap J to chain strikes, hold and release K to charge, press Space to dodge and hold L to guard. Tab locks onto an enemy. Use G for Predator, T for Great Sage and Q, E, R and F to cast. M opens the map.
+Walk with WASD, run with Shift and interact with Enter. Tap J to chain strikes, hold and release K to charge, press Space to dodge and hold L to guard. Tab locks onto an enemy. Use G for Predator, T for Great Sage and Q, E, R and F to cast. M opens the map. Read the green objective marker and use aqua crystals to save. All 304 planned features remain tracked.
 
 [M04 controls and review](docs/m04/README.md) · [Combat](docs/m03/README.md) · [Cave survey](docs/m02/README.md) · [Foundation](docs/m01/README.md) · [Board and open clearances](spec/v3/TASKS.md) · [Original specification](spec/v3/README.md) · [M00 research](docs/m00/README.md)
 

@@ -1,0 +1,145 @@
+M06 | 2026-12-21 | local implementation through f2ce91f
+$ python3 tools/ci.py --export
+== version ==
+exit 0
+4.7.2.stable.official.ed1daf0bf
+== kit ==
+exit 0
+== planning ==
+exit 0
+== art-build ==
+exit 0
+21 briefs, 29 stages, 116 facings, 145 portraits
+Passed native bounds, foot line, binary alpha, palette, uniqueness and roster checks
+== art-pack ==
+exit 0
+Stage hashes, approval gates, 156 calibration cells and three rejection cases passed
+== first-import ==
+exit 0
+== second-import ==
+exit 0
+== boot ==
+exit 0
+== cave-boot ==
+exit 0
+== trial-boot ==
+exit 0
+== gallery-boot ==
+exit 0
+== modern_world-boot ==
+exit 0
+== campaign-boot ==
+exit 0
+== tests ==
+exit 0
+Totals
+------
+Scripts               7
+Tests                82
+Passing Tests        82
+Asserts            2343
+Time              13.089s
+
+
+---- All tests passed! ----
+== combat-30 ==
+exit 0
+== combat-60 ==
+exit 0
+== runner-negative-control ==
+exit 1 (expected failure)
+== release-import ==
+exit 0
+== windows-export ==
+exit 0
+== packed-boot ==
+exit 0
+== packed-trial ==
+exit 0
+== packed-gallery ==
+exit 0
+== packed-modern_world ==
+exit 0
+== packed-campaign ==
+exit 0
+d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562 TempestOrigins.exe
+2b724f1ce05c4b9abbcb960490fea30396ac0c010776b5c71a09cb199fd1ef1f TempestOrigins.pck
+M06 gate passed
+test_asset_coverage (__main__.Planning.test_asset_coverage) ... ok
+test_chapter_order (__main__.Planning.test_chapter_order) ... ok
+test_feature_retention (__main__.Planning.test_feature_retention) ... ok
+test_kit_and_prompts (__main__.Planning.test_kit_and_prompts) ... ok
+test_link_coverage_and_pins (__main__.Planning.test_link_coverage_and_pins) ... ok
+test_map_contract (__main__.Planning.test_map_contract) ... ok
+test_progressive_reachability (__main__.Planning.test_progressive_reachability) ... ok
+test_skill_seed (__main__.Planning.test_skill_seed) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.008s
+
+OK
+res://tests/test_chapter.gd
+* test_new_continue_and_backup
+* test_durable_build_and_claims
+* test_reject_skipped_pact_and_invalid_builds
+* test_station_before_combat_and_optional_contacts
+* test_skip_stops_at_choices_and_no_background_combat
+* test_required_cast_uses_actual_slot_mp_and_position
+* test_cave_gate_retry_and_safe_return
+* test_keeper_web_phases_and_silk_gate
+* test_optional_serpent_can_be_abandoned_or_won_once
+* test_pact_exit_recap_without_optional_rewards
+* test_echo_pearl_is_idempotent_and_rest_is_safe
+* test_duet_never_grants_on_cancel_or_wrong_note
+* test_chapter_targets_and_patrol_spawns_are_reachable
+* test_relationship_and_pact_reload_do_not_repeat_dialogue
+14/14 passed.
+Combat at 30 FPS cap
+Totals
+------
+Scripts               1
+Tests                17
+Passing Tests        17
+Asserts             121
+Time              3.102s
+
+
+---- All tests passed! ----
+
+Combat at 60 FPS cap
+Totals
+------
+Scripts               1
+Tests                17
+Passing Tests        17
+Asserts             121
+Time              2.974s
+
+
+---- All tests passed! ----
+
+Offline source playtest with keyboard on isolated display
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+Exported PCK on Linux Godot with networking isolated via unshare -Urn
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+TempestOrigins.exe 109268480 bytes verified against staged files
+TempestOrigins.pck 1689544 bytes verified against staged files
+NOTICES.txt 2303 bytes verified against staged files
+ZIP SHA-256 5283cde1f96c7f3b82c0d0b5d7c5ef5dd6993b075eb247f94b782b39a44af09d
+dependencies.lock.json identical to 1e6ac2b
+spec/v3/data/feature_backlog.csv identical to 1e6ac2b
+spec/v3/data/characters.json identical to 1e6ac2b
+spec/v3/data/skills.json identical to 1e6ac2b
+spec/v3/data/world.json identical to 1e6ac2b
+spec/v3/data/chapters.json identical to 1e6ac2b
+story slot 1 veldora_chamber playtime 212 skills ['water_blade', 'body_slam', 'sticky_thread', 'steel_thread', 'poison_breath'] echoes [] relationship {'veldora': 3} flags ['awake', 'current', 'dinner', 'exit', 'family', 'herb', 'keeper', 'lonely', 'pact', 'prison', 'rubble', 'silk', 'ticket', 'umbrella']
+chamber slot 1 veldora_chamber playtime 191 skills ['water_blade', 'body_slam', 'sticky_thread', 'steel_thread', 'poison_breath'] echoes ['veldora_chamber'] relationship {'veldora': 1} flags ['awake', 'current', 'dinner', 'exit', 'herb', 'keeper', 'pact', 'rubble', 'silk', 'ticket', 'umbrella']
+chamber slot 2 cave_entry playtime 3 skills ['water_blade'] echoes [] relationship {} flags ['awake', 'umbrella']
