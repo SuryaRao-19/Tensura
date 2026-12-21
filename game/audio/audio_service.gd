@@ -85,10 +85,12 @@ func play_theme(id: String, instant := false) -> void:
 	var outgoing := decks[active_deck]
 	incoming.stream = _ensure_theme(id)
 	incoming.volume_db = -12.0 if instant else -48.0
-	incoming.play()
+	var live_audio := AudioServer.get_driver_name() != "Dummy"
+	if live_audio:
+		incoming.play()
 	if _fade and _fade.is_running():
 		_fade.kill()
-	if instant or not outgoing.playing or DisplayServer.get_name() == "headless":
+	if instant or not outgoing.playing or not live_audio or DisplayServer.get_name() == "headless":
 		outgoing.stop()
 		incoming.volume_db = -12.0
 	else:
@@ -100,6 +102,8 @@ func play_theme(id: String, instant := false) -> void:
 
 
 func play_sage_tone() -> void:
+	if AudioServer.get_driver_name() == "Dummy":
+		return
 	ui_player.stream = CombatCues.synthesize([880, 1320, 0.16, 0.0])
 	ui_player.play()
 

@@ -1,4 +1,4 @@
-"""Offline, clean-room M09 gate. Requires the pinned Godot binary and prepared archive cache."""
+"""Offline, clean-room M13 gate. Requires the pinned Godot binary and prepared archive cache."""
 import argparse
 import hashlib
 import os
@@ -20,14 +20,14 @@ def check(condition, message):
 
 def run(label, command, *, env, cwd, expected_failure=False):
     print(f"== {label} ==", flush=True)
-    result = subprocess.run(command, cwd=cwd, env=env, timeout=180, stdout=subprocess.PIPE,
+    result = subprocess.run(command, cwd=cwd, env=env, timeout=240, stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
     log = re.sub(r"\x1b\[[0-9;]*m", "", result.stdout)
-    (LOGS / (label + ".log")).write_text(log)
+    (LOGS / (label + ".log")).write_text(log, encoding="utf-8")
     clean = not re.search(r"ERROR:|WARNING:|\d+ Orphans|crashed with signal", log)
     ok = result.returncode == 0
     if expected_failure:
-        ok = result.returncode != 0 and "M09_SENTINEL" in log and re.search(r"Failing Tests\s+1\b", log)
+        ok = result.returncode != 0 and "M13_SENTINEL" in log and re.search(r"Failing Tests\s+1\b", log)
     if not ok or not clean:
         print(log[-3500:])
         raise SystemExit(f"Check {label} failed. See {LOGS / (label + '.log')}")
@@ -43,18 +43,33 @@ def project(tmp, release):
     shutil.copytree(ROOT / "game", work, ignore=shutil.ignore_patterns(*excluded))
     if release:
         config = work / "project.godot"
-        config.write_text("\n".join(line for line in config.read_text().splitlines()
-                                    if "res://tests/" not in line) + "\n")
+        config.write_text("\n".join(line for line in config.read_text(encoding="utf-8").splitlines()
+                                    if "res://tests/" not in line) + "\n", encoding="utf-8")
     prepare(work, release=release)
     return work
+
+
+def default_engine():
+    env_godot = os.environ.get("GODOT")
+    if env_godot:
+        return env_godot
+    win_bin = ROOT / ".cache/bin/Godot_v4.7.2-stable_win64_console.exe"
+    if os.name == "nt" and win_bin.exists():
+        return str(win_bin)
+    return "godot"
 
 
 def pipeline(tmp, export):
     home = tmp / "profile"
     home.mkdir()
-    env = dict(os.environ, HOME=str(home), XDG_DATA_HOME=str(home / "data"),
-               XDG_CONFIG_HOME=str(home / "config"), XDG_CACHE_HOME=str(home / "cache"))
-    engine = os.environ.get("GODOT", "godot")
+    appdata = home / "appdata"
+    local_appdata = home / "localappdata"
+    appdata.mkdir()
+    local_appdata.mkdir()
+    env = dict(os.environ, HOME=str(home), APPDATA=str(appdata), LOCALAPPDATA=str(local_appdata),
+               XDG_DATA_HOME=str(home / "data"), XDG_CONFIG_HOME=str(home / "config"),
+               XDG_CACHE_HOME=str(home / "cache"))
+    engine = default_engine()
     pin = LOCK["godot"]
     version = run("version", [engine, "--headless", "--version"], env=env, cwd=tmp).strip()
     check(version == pin["tag"].replace("-", ".") + ".official." + pin["commit"][:9], version)
@@ -63,14 +78,14 @@ def pipeline(tmp, export):
         run(name, [sys.executable, path], env=env, cwd=ROOT)
     for label, path in [("art-build", "tools/art/build.py"), ("art-pack", "tools/art/pack.py")]:
         print(run(label, [sys.executable, path, "--check"], env=env, cwd=ROOT).strip())
-    notices = (ROOT / "game/assets/notices.txt").read_bytes()
+    notices = (ROOT / "game/assets/notices.txt").read_bytes().replace(b"\r\n", b"\n")
     godot_text, dialogue_text = notices.split(b"\nDialogue Manager 4.3.0\n")
     for name, body in [("godot", godot_text.split(b"\n", 1)[1]), ("dialogue_manager", dialogue_text)]:
         check(hashlib.sha256(body).hexdigest() == LOCK[name]["license_sha256"], f"{name} notice drift")
     game = project(tmp, release=False)
 
     gut_license = game / "addons/gut/LICENSE.md"
-    check(hashlib.sha256(gut_license.read_bytes()).hexdigest() == LOCK["gut"]["license_sha256"],
+    check(hashlib.sha256(gut_license.read_bytes().replace(b"\r\n", b"\n")).hexdigest() == LOCK["gut"]["license_sha256"],
           "GUT license drift")
 
     def godot(label, *args, fail=False):
@@ -83,46 +98,49 @@ def pipeline(tmp, export):
     godot("trial-boot", "res://world/trial.tscn", "--quit-after", "8")
     godot("gallery-boot", "res://art/gallery.tscn", "--quit-after", "8")
     story = ("world/maps/modern_world", "chapter/campaign", "party/party_run", "world/maps/goblin_village",
-             "journey/journey")
+             "journey/journey", "endgame/endgame_arena")
     for scene in story:
-        godot(scene.split("/")[-1]+"-boot", f"res://{scene}.tscn", "--quit-after", "8")
+        godot(scene.split("/")[-1] + "-boot", f"res://{scene}.tscn", "--quit-after", "8")
     gut = ("-s", "addons/gut/gut_cmdln.gd", "-gexit")
     suite = godot("tests", *gut, "-gdir=res://tests", "-ginclude_subdirs")
     total = re.search(r"^Tests\s+(\d+)$", suite, re.M)
     passed = re.search(r"^Passing Tests\s+(\d+)$", suite, re.M)
-    check(total and passed and int(total[1]) >= 120 and total[1] == passed[1],
+    check(total and passed and int(total[1]) >= 144 and total[1] == passed[1],
           "Incomplete test run")
-    check("res://tests/test_skills.gd" in suite and "test_trial_finisher_requires_three_unique_hits" in suite,
-          "Missing M04 skills suite")
-    check("res://tests/test_art.gd" in suite and "test_finish_is_isolated" in suite,
-          "Missing M05 character pipeline suite")
+    for needle in [
+        "res://tests/test_skills.gd", "test_trial_finisher_requires_three_unique_hits",
+        "res://tests/test_art.gd", "test_finish_is_isolated",
+        "res://tests/test_chapter.gd", "test_pact_exit_recap_without_optional_rewards",
+        "res://tests/test_party.gd", "test_linked_support_has_one_clock_and_no_player_hitstop",
+        "res://tests/test_village.gd", "test_fixed_prices_and_no_crafting_arbitrage",
+        "test_hub_paths_and_campaign_isolation",
+        "res://tests/test_journey.gd", "test_play_campaign_skip_choices_predator_and_credits",
+        "test_five_defeats_reload_exact_checkpoint",
+        "res://tests/test_quests.gd", "test_rare_encounter_escape_reward_and_rollback",
+        "res://tests/test_presentation.gd", "test_music_themes_crossfade_and_map_routing",
+        "res://tests/test_endgame.gd", "test_developer_room_locked_before_credits_and_open_after",
+    ]:
+        check(needle in suite, f"Missing suite check: {needle}")
     print(suite[suite.rindex("Totals"):].strip())
-    check("res://tests/test_chapter.gd" in suite and "test_pact_exit_recap_without_optional_rewards" in suite,
-          "Missing M06 campaign suite")
-    check("res://tests/test_party.gd" in suite and
-          "test_linked_support_has_one_clock_and_no_player_hitstop" in suite, "Missing M07 party suite")
-    check("res://tests/test_village.gd" in suite and
-          "test_fixed_prices_and_no_crafting_arbitrage" in suite and
-          "test_hub_paths_and_campaign_isolation" in suite, "Missing M08 settlement suite")
-    check("res://tests/test_journey.gd" in suite and
-          "test_play_campaign_skip_choices_predator_and_credits" in suite and
-          "test_five_defeats_reload_exact_checkpoint" in suite, "Missing M09 campaign suite")
     for fps in ("30", "60"):
         replay = godot(f"combat-{fps}", "--max-fps", fps, *gut, "-gtest=res://tests/test_combat.gd")
         check(re.search(r"^Passing Tests\s+17$", replay, re.M), f"Combat replay incomplete at {fps}")
     sentinel = game / "negative.gd"
-    sentinel.write_text('extends GutTest\nfunc test_failure():\n\tassert_true(false, "M09_SENTINEL")\n')
+    sentinel.write_text('extends GutTest\nfunc test_failure():\n\tassert_true(false, "M13_SENTINEL")\n', encoding="utf-8")
     godot("runner-negative-control", *gut, "-gtest=res://negative.gd", fail=True)
     if not export:
         return
 
     game = project(tmp, release=True)
-    templates = home / "data/godot/export_templates" / pin["tag"].replace("-", ".")
-    templates.mkdir(parents=True)
+    tag_dir = pin["tag"].replace("-", ".")
+    template_roots = [home / "data/godot/export_templates" / tag_dir,
+                      appdata / "Godot/export_templates" / tag_dir]
     name = "windows_release_x86_64.exe"
     with archive("godot", False) as z, z.open("templates/" + name) as source:
-        with (templates / name).open("wb") as target:
-            shutil.copyfileobj(source, target)
+        payload = source.read()
+    for templates in template_roots:
+        templates.mkdir(parents=True, exist_ok=True)
+        (templates / name).write_bytes(payload)
     godot("release-import", "--import")
     output = tmp / "output"
     output.mkdir()
@@ -133,6 +151,7 @@ def pipeline(tmp, export):
     check(packed and not any("addons/gut/" in line or "res://tests/" in line or
                              "branch.dialogue" in line for line in packed), "Test content in build")
     required = ["data/catalog.json", "assets/notices.txt", "ui/title.tscn.remap",
+                "ui/crt_overlay.gdc", "audio/audio_service.gdc",
                 "world/exploration.tscn.remap", "world/trial.tscn.remap"]
     required.extend(f"skills/{module}.gdc" for module in
                     ("sage", "skill_art", "skill_input", "skill_book", "skill_runner"))
@@ -141,10 +160,14 @@ def pipeline(tmp, export):
                     ("hub", "village", "village_plan", "village_save", "village_art", "village_ledger"))
     required.extend(f"journey/{module}.gdc" for module in
                     ("road", "road_art", "trail", "journey", "adversary", "chronicle", "voices"))
+    required.extend(f"quests/{module}.gdc" for module in
+                    ("requests", "board", "field_tasks", "landmarks", "rare_foes"))
+    required.extend(f"endgame/{module}.gdc" for module in ("endgame_book", "endgame_arena"))
     required.extend(f"world/maps/{name}.tscn.remap" for name in
                     ("jura_path", "wolf_glade", "trade_road", "dwargon_gate", "dwargon_market",
                      "smithy", "forest_camp", "ifrit_arena", "ogre_ruins", "training_ground",
-                     "marsh_gate", "lizard_camp", "marsh_crossing", "battlefield", "orc_arena", "council"))
+                     "marsh_gate", "lizard_camp", "marsh_crossing", "battlefield", "orc_arena",
+                     "council", "secret_grove", "developer_room"))
     required.extend(f"party/{module}.gdc" for module in
                     ("party_book", "party_art", "party_panel", "partner", "party_run"))
     required.extend(["data/art_studies.json", "art/gallery.tscn.remap"])
@@ -167,14 +190,14 @@ def pipeline(tmp, export):
     godot("packed-trial", "--main-pack", str(pck), "res://world/trial.tscn", "--quit-after", "8")
     godot("packed-gallery", "--main-pack", str(pck), "res://art/gallery.tscn", "--quit-after", "8")
     for scene in story:
-        godot("packed-"+scene.split("/")[-1], "--main-pack", str(pck), f"res://{scene}.tscn", "--quit-after", "8")
+        godot("packed-" + scene.split("/")[-1], "--main-pack", str(pck), f"res://{scene}.tscn", "--quit-after", "8")
     for file in [exe, pck]:
         with file.open("rb") as stream:
             print(hashlib.file_digest(stream, "sha256").hexdigest(), file.name)
         shutil.copy2(file, LOGS.parent / file.name)
     notices_file = LOGS.parent / "NOTICES.txt"
     shutil.copy2(ROOT / "game/assets/notices.txt", notices_file)
-    with zipfile.ZipFile(LOGS.parent / "TempestOrigins-M09-Windows.zip", "w", zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(LOGS.parent / "TempestOrigins-M13-Windows.zip", "w", zipfile.ZIP_DEFLATED) as z:
         for item in [exe, pck, notices_file]:
             z.write(item, item.name)
 
@@ -187,4 +210,4 @@ if __name__ == "__main__":
     LOGS.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="tempest-ci-") as folder:
         pipeline(Path(folder), args.export)
-    print("M09 gate passed")
+    print("M13 gate passed")

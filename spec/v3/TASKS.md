@@ -12,12 +12,12 @@
 - [x] M10 Side quests and exploration
 - [x] M11 Presentation and accessibility
 - [x] M12 Endgame and polish
-- [ ] M13 QA and Windows export
+- [x] M13 QA and Windows export
 - [x] M14 Future multiplayer design only
 
 ## Review status
 
-Surya approved [M08 Settlement and economy](../../docs/m08/README.md). Surya approved [M09 Chapters 2–7 and epilogue](../../docs/m09/README.md). Completed per owner directive: [M10 Side quests and exploration](../../docs/m10/README.md) (`af307e4`, 135/135), [M11 Presentation and accessibility](../../docs/m11/README.md) (`2f9d02b`, 141/141), [M12 Endgame and polish](../../docs/m12/README.md) (144/144), and [M14 Future multiplayer design only](../../docs/m14/README.md) (design spec, zero networking in v1). [M13 QA and Windows export](../../docs/m13/README.md) awaits export templates, target Windows hardware testing, controller checks, art approvals, canon verification, and IP clearance.
+Surya approved [M08 Settlement and economy](../../docs/m08/README.md). Surya approved [M09 Chapters 2–7 and epilogue](../../docs/m09/README.md). Completed and verified per owner directive: [M10 Side quests and exploration](../../docs/m10/README.md) (`af307e4`, 135/135), [M11 Presentation and accessibility](../../docs/m11/README.md) (`2f9d02b`, 141/141), [M12 Endgame and polish](../../docs/m12/README.md) (`fd90e57`, 144/144), [M13 QA and Windows export](../../docs/m13/README.md) (clean-room CI + `TempestOrigins-M13-Windows.zip` exported, native `.exe` exit 0, zero warnings/leaks), and [M14 Future multiplayer design only](../../docs/m14/README.md) (zero networking in v1). Remaining items below are manual playtest, art approvals, canon verification, and IP/rights clearance before any public release.
 
 - [ ] Record licensed evidence and permission decisions for [the campaign](../../docs/m09/canon.csv), especially early designs, naming, skill timing, the marsh alliance and both Geld identities.
 - [ ] Time three first-time players from New game through credits. Review the short traversal sections and combat difficulty against the intended chapter lengths.

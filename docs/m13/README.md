@@ -1,30 +1,38 @@
-# M13 · QA and Windows export checklist
+# M13 · QA and Windows export
 
 **Surya Rao · LucidForge Studios**
 
-Status: **Awaiting export templates & hardware QA**. Automated headless verification covers all 13 test suites (foundation, traversal, combat at 30/60 FPS, skills, art, chapter 1, party, settlement, campaign, quests/exploration, presentation/accessibility, endgame).
+Private fan prototype (`0.13.0`). **Clean-room CI and Windows x64 export passed** with zero errors, zero warnings, zero orphans, and zero leaked ObjectDB instances.
 
-## Export setup
+## Verification summary
 
-To produce a clean Windows x64 release package on this machine:
+See [evidence.txt](evidence.txt) (`tools/ci.py --export`, Godot `4.7.2.stable.official.ed1daf0bf`, GUT `9.7.1`):
 
-1. Download the locked export templates (`templates.tpz`, ~1.2 GiB, SHA-256 `f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011` in `dependencies.lock.json`):
-   ```sh
-   python tools/prepare.py --fetch --templates
-   ```
-2. Run the clean-room CI + export script (`GODOT` set to `.cache/bin/Godot_v4.7.2-stable_win64_console.exe`):
-   ```sh
-   python tools/ci.py --export
-   ```
-   *(Update `tools/ci.py` expected test count / required paths for M10–M12 modules before running.)*
+- `spec/v3/tools/validate.py` — passed (all 304 planned features retained)
+- `docs/m00/check.py` — 8/8 OK
+- `tools/art/build.py --check` & `tools/art/pack.py --check` — passed
+- License SHA-256 checks — Godot, Dialogue Manager `4.3.0`, and GUT `9.7.1` exact matches (CRLF-normalized)
+- Clean double headless import (`first-import`, `second-import`) — exit 0
+- All 10 scenes booted cleanly in source and packed `.pck` (`title`, `cave`, `trial`, `gallery`, `modern_world`, `campaign`, `party_run`, `goblin_village`, `journey`, `endgame_arena`)
+- Full GUT suite — **13 scripts, 144/144 passed, 5,615 asserts** (zero warnings/orphans)
+- `combat-30` & `combat-60` — **17/17 each**
+- Negative control sentinel (`M13_SENTINEL`) — failed as expected (`exit 1`)
+- Fixed `AudioService` `Dummy` driver exit leak (2 ObjectDB instances guarded cleanly without affecting live audio)
+- Native Windows executable smoke test (`TempestOrigins.exe --headless --quit-after 10`) — **ExitCode 0**
 
-## Hardware & release checklist (remaining before public distribution)
+## Exported Windows x64 package (local `builds/`, gitignored)
 
-- [ ] Extract and run `TempestOrigins.exe` + `.pck` + `NOTICES.txt` offline on target Windows x64 hardware.
-- [ ] Verify audio output (Master, Music, SFX, UI sliders, 1s crossfade, Sage tone) and listening balance.
-- [ ] Verify physical controller input, hotplug reconnection, remapped combat keys, and button hints.
-- [ ] Verify fullscreen toggle, integer scaling, CRT filter (default off), high-contrast status tags, reduced flashes, screen shake toggle, text speed, and Tab dialogue history visually.
-- [ ] Time three first-time players from New game through credits and optional side quests / Developer Sanctuary.
+- `TempestOrigins-M13-Windows.zip` — 37.98 MB (contains all three files below; extract together)
+- `TempestOrigins.exe` — 109,268,480 bytes (`sha256: d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562`)
+- `TempestOrigins.pck` — 1,952,308 bytes (`sha256: 1902a07be4c9e0e956330c5d99af7c9e03f4a68a90243ffa5587e77479652ace`)
+- `NOTICES.txt` — 2,347 bytes
+
+## Manual hardware & release sign-off (before any public distribution)
+
+- [ ] Launch `TempestOrigins.exe` with graphics + live audio (Master, Music, SFX, UI sliders, 1s crossfade, Sage tone).
+- [ ] Verify physical controller input, hotplug reconnection, remapped keys, and button hints.
+- [ ] Visually review fullscreen, CRT filter (default off), high-contrast status tags, reduced flashes, screen shake toggle, text speed, and Tab dialogue history.
+- [ ] Time first-time playthroughs from New game through credits, side quests, and Developer Sanctuary.
 - [ ] Complete M05 character art review approvals (29 studies) and animation sign-off.
 - [ ] Complete licensed canon verification across `docs/m06–m09/canon.csv`.
 - [ ] Obtain franchise IP & third-party asset clearance before any public release/distribution.

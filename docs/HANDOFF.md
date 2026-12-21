@@ -1,13 +1,11 @@
 # Tensura · Surya Rao / LucidForge Studios
 
-Repository SuryaRao-19/Tensura, branch **work**. Latest remote SHA is the first field of `git ls-remote origin refs/heads/work`.
-
-Completed & verified on Windows Godot `4.7.2.stable.official.ed1daf0bf` / GUT `9.7.1`:
-- **M10** (`af307e4`): Side quests & exploration, including optional noncanon rare challengers (`135/135` tests, `5,444` asserts).
-- **M11** (`2f9d02b`): Presentation & accessibility — independent Music/SFX/UI bus sliders, 8 procedural offline looping themes with 1s crossfade, Sage chime, CRT scanline overlay (off by default), screen shake, reduced flashes, high-contrast tags, text speed, Tab dialogue history (`141/141` tests, `5,546` asserts).
-- **M12**: Endgame & polish — `EndgameBook`, Boss Rush, Survival, modifiers, Secret Echo, 10 achievements (3 hidden), completion %, `endgame_arena.tscn`, and post-credits `developer_room.tscn` completing all 24 maps (`144/144` tests across 13 scripts, `5,615` asserts, `combat-30`/`combat-60` `17/17`).
+Repository SuryaRao-19/Tensura, branch **work**. All **M00–M14** milestones are complete at the automated-verification & export level (`0.13.0`):
+- **M10** (`af307e4`): Side quests & exploration + optional noncanon rare challengers (`135/135` tests).
+- **M11** (`2f9d02b`): Presentation, procedural offline audio, independent Music/SFX/UI sliders, accessibility settings (`141/141` tests).
+- **M12** (`fd90e57`): Endgame (`EndgameBook`, Boss Rush, Survival, modifiers, Secret Echo, achievements, completion %, post-credits `developer_room.tscn` — 24/24 maps) (`144/144` tests).
+- **M13**: Clean-room `tools/ci.py --export` passed (zero errors/warnings/orphans/leaks, `144/144` tests, `5,615` asserts, `combat-30`/`combat-60` `17/17`, native `TempestOrigins.exe` exit 0, `builds/TempestOrigins-M13-Windows.zip` staged locally).
 - **M14**: Future multiplayer architecture spec only (`docs/m14/README.md`, zero networking in v1).
 
-Remaining (**M13** — [docs/m13/README.md](m13/README.md)):
-- Fetch export templates (`python tools/prepare.py --fetch --templates`), update `tools/ci.py` for M10–M12 modules, and run `python tools/ci.py --export`.
-- Hardware Windows x64 smoke test, physical controller checks, audio listening & visual screenshots, timed playthroughs, M05 art approvals, canon verification, and franchise/asset rights clearance.
+Remaining human sign-offs (see [docs/m13/README.md](m13/README.md) & `spec/v3/TASKS.md`):
+- Graphical/audio/controller playtest of `builds/TempestOrigins.exe`, timed playthroughs, M05 art approvals (29 studies), licensed canon checks, and IP/rights clearance before any public release.
