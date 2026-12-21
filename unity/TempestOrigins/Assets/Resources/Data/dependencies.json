@@ -1,0 +1,154 @@
+[
+  {
+    "name": "godotengine/godot",
+    "url": "https://github.com/godotengine/godot",
+    "purpose": "engine",
+    "license_status": "MIT; verify release",
+    "pinned_version": null,
+    "approved": false
+  },
+  {
+    "name": "pixel-boy/NinjaAdventure",
+    "url": "https://github.com/pixel-boy/NinjaAdventure",
+    "purpose": "reference project",
+    "license_status": "verify code license separately",
+    "pinned_version": null,
+    "approved": false
+  },
+  {
+    "name": "dialogic-godot/dialogic",
+    "url": "https://github.com/dialogic-godot/dialogic",
+    "purpose": "dialogue candidate",
+    "license_status": "verify",
+    "pinned_version": null,
+    "approved": false
+  },
+  {
+    "name": "nathanhoad/godot_dialogue_manager",
+    "url": "https://github.com/nathanhoad/godot_dialogue_manager",
+    "purpose": "alternative dialogue",
+    "license_status": "verify",
+    "pinned_version": null,
+    "approved": false
+  },
+  {
+    "name": "limbonaut/limboai",
+    "url": "https://github.com/limbonaut/limboai",
+    "purpose": "optional AI",
+    "license_status": "MIT; match engine",
+    "pinned_version": null,
+    "approved": false
+  },
+  {
+    "name": "derkork/godot-statecharts",
+    "url": "https://github.com/derkork/godot-statecharts",
+    "purpose": "optional FSM",
+    "license_status": "verify",
+    "pinned_version": null,
+    "approved": false
+  },
+  {
+    "name": "bitwes/Gut",
+    "url": "https://github.com/bitwes/Gut",
+    "purpose": "tests",
+    "license_status": "verify",
+    "pinned_version": null,
+    "approved": false
+  },
+  {
+    "name": "theantihero/godot-2d-rpg",
+    "url": "https://github.com/theantihero/godot-2d-rpg",
+    "purpose": "template candidate",
+    "license_status": "verify",
+    "pinned_version": null,
+    "approved": false
+  },
+  {
+    "name": "AbsolutionAI/godot-rpg-template",
+    "url": "https://github.com/AbsolutionAI/godot-rpg-template",
+    "purpose": "template candidate",
+    "license_status": "verify free terms",
+    "pinned_version": null,
+    "approved": false
+  },
+  {
+    "name": "gdquest",
+    "url": "https://github.com/gdquest",
+    "purpose": "reference examples",
+    "license_status": "per repo",
+    "pinned_version": null,
+    "approved": false
+  },
+  {
+    "name": "Orama-Interactive/Pixelorama",
+    "url": "https://github.com/Orama-Interactive/Pixelorama",
+    "purpose": "art tool",
+    "license_status": "verify",
+    "pinned_version": null,
+    "approved": false
+  },
+  {
+    "name": "libresprite/libresprite",
+    "url": "https://github.com/LibreSprite/LibreSprite",
+    "purpose": "art tool",
+    "license_status": "verify",
+    "pinned_version": null,
+    "approved": false
+  },
+  {
+    "name": "mapeditor/tiled",
+    "url": "https://github.com/mapeditor/tiled",
+    "purpose": "optional map tool",
+    "license_status": "verify",
+    "pinned_version": null,
+    "approved": false
+  },
+  {
+    "name": "Ninja Adventure assets",
+    "url": "https://pixel-boy.itch.io/ninja-adventure-asset-pack",
+    "purpose": "environment/audio",
+    "license_status": "CC0 listing verified",
+    "pinned_version": null,
+    "approved": false
+  },
+  {
+    "name": "Kenney",
+    "url": "https://kenney.nl/assets",
+    "purpose": "supplementary assets",
+    "license_status": "per pack",
+    "pinned_version": null,
+    "approved": false
+  },
+  {
+    "name": "OpenGameArt",
+    "url": "https://opengameart.org/",
+    "purpose": "audio/art",
+    "license_status": "per asset",
+    "pinned_version": null,
+    "approved": false
+  },
+  {
+    "name": "Godot docs",
+    "url": "https://docs.godotengine.org/",
+    "purpose": "documentation",
+    "license_status": "reference",
+    "pinned_version": null,
+    "approved": false
+  },
+  {
+    "name": "Audacity",
+    "url": "https://www.audacityteam.org/",
+    "purpose": "audio tool",
+    "license_status": "verify",
+    "pinned_version": null,
+    "approved": false
+  },
+  {
+    "name": "LMMS",
+    "url": "https://lmms.io/",
+    "purpose": "music tool",
+    "license_status": "verify",
+    "pinned_version": null,
+    "approved": false
+  }
+]

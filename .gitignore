@@ -5,3 +5,25 @@
 /game/data/catalog.json
 *.pyc
 __pycache__/
+
+# Unity 6 generated artifacts
+/unity/*/Library/
+/unity/*/Temp/
+/unity/*/Obj/
+/unity/*/Build/
+/unity/*/Builds/
+/unity/*/Logs/
+/unity/*/UserSettings/
+/unity/*/MemoryCaptures/
+/unity/*/*.csproj
+/unity/*/*.sln
+/unity/*/*.pidb
+/unity/*/*.unityproj
+/unity/*/.vs/
+/unity/*/.vscode/
+
+# .NET standalone Core test artifacts
+/unity/*/bin/
+/unity/*/obj/
+/unity/TempestOrigins.Core.Tests/TestResults/
+

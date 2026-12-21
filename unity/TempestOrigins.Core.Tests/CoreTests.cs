@@ -1,0 +1,336 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using TempestOrigins.Core;
+using Xunit;
+
+namespace TempestOrigins.Core.Tests
+{
+    public sealed class CoreTests
+    {
+        private static readonly string[] KnownSkills =
+        {
+            "water_blade", "acid_shot", "body_slam", "sword_slash",
+            "lightning_arc", "thunder_dash", "fire_bolt", "flame_tornado"
+        };
+
+        private static readonly string[] KnownPlaces = { "cave_entry", "goblin_village", "dwargon_gate" };
+
+        [Fact]
+        public void XpCurveAndMultiLevelUp_AwardsExactPointsAndCapsAt50()
+        {
+            var p = PlayerProgression.Initial();
+            Assert.Equal(73, PlayerProgression.XpToNext(1)); // 45 + 22 + 6
+            Assert.Equal(0, PlayerProgression.XpToNext(PlayerProgression.LevelCap));
+
+            int gained = PlayerProgression.GainXp(p, 73 + 113 + 10);
+            Assert.Equal(2, gained);
+            Assert.Equal(3, p.Level);
+            Assert.Equal(10, p.Xp);
+            Assert.Equal(6, p.StatPoints);
+            Assert.Equal(2, p.SkillPoints);
+
+            PlayerProgression.GainXp(p, 1_000_000);
+            Assert.Equal(PlayerProgression.LevelCap, p.Level);
+            Assert.Equal(0, p.Xp);
+            Assert.Equal(0, PlayerProgression.GainXp(p, 500));
+        }
+
+        [Fact]
+        public void Spend_AttributesAndSkillRanks_SyncsGluttonyRankAndEnforcesCap()
+        {
+            var p = PlayerProgression.Initial();
+            PlayerProgression.GainXp(p, 5000);
+
+            Assert.True(PlayerProgression.Spend(p, "vitality", KnownSkills));
+            Assert.Equal(1, p.Stats["vitality"]);
+
+            Assert.False(PlayerProgression.Spend(p, "unknown_skill", KnownSkills));
+
+            for (int i = 0; i < 4; i++)
+                Assert.True(PlayerProgression.Spend(p, "predator", KnownSkills));
+            Assert.Equal(5, p.SkillRanks["predator"]);
+            Assert.Equal(5, p.GluttonyRank);
+            Assert.False(PlayerProgression.Spend(p, "predator", KnownSkills));
+        }
+
+        [Fact]
+        public void ComputeStats_SlimeVsHumanPerks_AndKatanaBonus()
+        {
+            var p = PlayerProgression.Initial();
+            p.Equipped["weapon"] = "katana";
+            p.Equipped["shield"] = "aegis_ward";
+            p.Equipped["accessory"] = "mana_crest";
+
+            var slime = PlayerProgression.ComputeStats(p, "slime");
+            var human = PlayerProgression.ComputeStats(p, "human");
+
+            Assert.True(slime.IsSlime);
+            Assert.Equal(1.25f * 1.0f, slime.AbsorbScale, 3);
+            Assert.Equal(0.40f, slime.MagicResist, 3);
+            Assert.Equal(0.0f, slime.CritChance, 3);
+            Assert.Equal(65, slime.MaxMp);
+            Assert.Equal(1.15f, slime.ManaBoost, 3);
+
+            Assert.False(human.IsSlime);
+            Assert.Equal(0.10f, human.CritChance, 3);
+            Assert.Equal(1.15f, human.AttackSpeed, 3);
+            Assert.True(human.ParryWindow > slime.ParryWindow);
+        }
+
+        [Fact]
+        public void GluttonyRestore_AppliesSlimeAndFangMultipliers()
+        {
+            var p = PlayerProgression.Initial();
+            p.Equipped["accessory"] = "gluttony_fang";
+
+            var slimeStats = PlayerProgression.ComputeStats(p, "slime");
+            var humanStats = PlayerProgression.ComputeStats(p, "human");
+
+            var slimeGain = PlayerProgression.RestoreOnKill(slimeStats, gluttonyRank: 1, tier: "boss");
+            var humanGain = PlayerProgression.RestoreOnKill(humanStats, gluttonyRank: 1, tier: "boss");
+
+            Assert.True(slimeGain.Hp > humanGain.Hp);
+            Assert.True(slimeGain.Mp > humanGain.Mp);
+            // Normal Slime w/ fang: max_hp=100, (0.06+0.02)*1.25*1.25*1.0 = 0.125 -> 13 HP
+            var normalSlime = PlayerProgression.RestoreOnKill(slimeStats, gluttonyRank: 1, tier: "normal");
+            Assert.Equal(13, normalSlime.Hp);
+        }
+
+        [Fact]
+        public void GoodsCatalog_ZeroArbitrageAndAtomicExchange()
+        {
+            Assert.True(GoodsCatalog.Items.Count >= 62);
+            foreach (var kv in GoodsCatalog.Items)
+            {
+                int buy = GoodsCatalog.Price(kv.Key, resale: false);
+                int sell = GoodsCatalog.Price(kv.Key, resale: true);
+                Assert.Equal(buy / 2, sell);
+                Assert.True(sell < buy);
+            }
+
+            var bag = new Dictionary<string, int> { ["herb"] = 1 };
+            string err = GoodsCatalog.Exchange(
+                bag,
+                new Dictionary<string, int> { ["herb"] = 2 },
+                new Dictionary<string, int> { ["salve"] = 1 });
+            Assert.NotEqual(string.Empty, err);
+            Assert.Equal(1, bag["herb"]);
+            Assert.False(bag.ContainsKey("salve"));
+
+            // Consuming final stack frees slot before checking slot limit
+            string ok = GoodsCatalog.Exchange(
+                bag,
+                new Dictionary<string, int> { ["herb"] = 1 },
+                new Dictionary<string, int> { ["salve"] = 1 },
+                slots: 1);
+            Assert.Equal(string.Empty, ok);
+            Assert.False(bag.ContainsKey("herb"));
+            Assert.Equal(1, bag["salve"]);
+        }
+
+        [Fact]
+        public void CommitKill_LiquidatesDropWhenBagFullAndTracksAbsorbedTraits()
+        {
+            var p = PlayerProgression.Initial();
+            var stats = PlayerProgression.ComputeStats(p, "slime");
+            var fullBag = new Dictionary<string, int>();
+            var items = GoodsCatalog.Items.Keys.Where(k => k != "herb").Take(GoodsCatalog.DefaultSlots).ToList();
+            foreach (var id in items)
+                fullBag[id] = 1;
+
+            int beforeCoins = p.Coins;
+            var result = PlayerProgression.CommitKill(p, fullBag, stats, "normal");
+
+            Assert.Equal("sold Hipokute", result.LootLabel);
+            Assert.Equal(8 + GoodsCatalog.Price("herb", resale: true), result.CoinsAdded);
+            Assert.Equal(beforeCoins + result.CoinsAdded, p.Coins);
+            Assert.Contains("normal", p.AbsorbedTraits);
+            Assert.Equal(GoodsCatalog.DefaultSlots, fullBag.Count);
+        }
+
+        [Theory]
+        [InlineData(30)]
+        [InlineData(60)]
+        public void Combat_ParryRearmAndNoPoisonParry_At30And60Hz(int tickRate)
+        {
+            float dt = 1.0f / tickRate;
+            var p = PlayerProgression.Initial();
+            var hero = new CombatState(PlayerProgression.ComputeStats(p, "slime"));
+
+            // Start guarding -> fresh press opens parry window
+            hero.Step(dt, guardDown: true);
+            Assert.True(hero.IsPerfectParryOpen());
+
+            // Standing in poison must NEVER trigger Parry or Predator Counter
+            string poisonOutcome = hero.ReceiveHit(4, Vec2.Right, heavy: false, status: "poison");
+            Assert.NotEqual("Parry", poisonOutcome);
+            Assert.False(hero.Parried);
+
+            // Drop guard -> parry window goes on rearm cooldown for 0.18s
+            hero.Step(dt, guardDown: false);
+            hero.Step(dt, guardDown: true);
+            Assert.False(hero.IsPerfectParryOpen());
+
+            // Release for > 0.55s (clears both PARRY_REARM = 0.18s and post-hit GraceTimer = 0.50s)
+            hero.Step(dt, guardDown: false);
+            for (int i = 0; i < (int)Math.Ceiling(0.55f / dt); i++)
+                hero.Step(dt, guardDown: false);
+            hero.Step(dt, guardDown: true);
+            Assert.True(hero.IsPerfectParryOpen());
+
+            // Direct attack triggers Parry and arms Predator Counter
+            string directOutcome = hero.ReceiveHit(10, Vec2.Right, heavy: false, status: "");
+            Assert.Equal("Parry", directOutcome);
+            Assert.True(hero.Parried);
+            Assert.True(hero.CounterWindow > 0f);
+        }
+
+        [Theory]
+        [InlineData(30)]
+        [InlineData(60)]
+        public void Combat_HeavyChargeHoldsStaminaUntilRelease_At30And60Hz(int tickRate)
+        {
+            float dt = 1.0f / tickRate;
+            var p = PlayerProgression.Initial();
+            var hero = new CombatState(PlayerProgression.ComputeStats(p, "slime"));
+
+            hero.Queue(new ActionCommand("heavy", Vec2.Right));
+            for (int i = 0; i < tickRate * 2; i++)
+                hero.Step(dt, guardDown: false);
+
+            Assert.True(hero.Charging);
+            Assert.Equal(CombatState.FullChargeSeconds, hero.Charge, 4);
+            Assert.Equal(82.0f, hero.Stamina, 3); // 100 - 18 heavy cost, no refill while held
+
+            hero.Held = false;
+            hero.Step(dt, guardDown: false);
+            Assert.NotNull(hero.CurrentStrike);
+            Assert.True(hero.CurrentStrike.Heavy);
+            Assert.Equal(38, hero.CurrentStrike.Power);
+        }
+
+        [Fact]
+        public void Combat_SynergiesAndComboMpRecovery()
+        {
+            var p = PlayerProgression.Initial();
+            p.Equipped["accessory"] = "mana_crest";
+            var hero = new CombatState(PlayerProgression.ComputeStats(p, "slime")) { Mp = 0f };
+            var foe = new EnemyStatusSnapshot();
+
+            // 3 consecutive melee hits award combo MP bonus
+            for (int i = 0; i < 3; i++)
+            {
+                var melee = new StrikeTimeline(i + 1, "hero", Vec2.Right, 0.1f, 0.1f, 0.1f, 9, 37f);
+                var hit = hero.RegisterHitLanded(melee, foe);
+                Assert.True(hit.MpRecovered > 0);
+            }
+            Assert.Equal(3, hero.ComboHits);
+            Assert.True(hero.Mp >= 21f);
+
+            // Acid -> Melee triggers Corrode Break
+            var acid = new StrikeTimeline(10, "hero", Vec2.Right, 0.1f, 0.1f, 0.1f, 10, 40f) { SkillId = "acid_shot" };
+            hero.RegisterHitLanded(acid, foe);
+            Assert.Equal(4.0f, foe.AcidTimer, 3);
+            var slam = new StrikeTimeline(11, "hero", Vec2.Right, 0.1f, 0.1f, 0.1f, 12, 40f) { SkillId = "body_slam" };
+            Assert.Equal(SynergyReaction.CorrodeBreak, hero.RegisterHitLanded(slam, foe).Reaction);
+            Assert.Equal(5.0f, foe.ShredTimer, 3);
+
+            // Soaked -> Lightning Arc triggers Storm Shock
+            foe.SoakedTimer = 3.0f;
+            var bolt = new StrikeTimeline(12, "hero", Vec2.Right, 0.1f, 0.1f, 0.1f, 14, 40f) { SkillId = "lightning_arc" };
+            Assert.Equal(SynergyReaction.StormShock, hero.RegisterHitLanded(bolt, foe).Reaction);
+            Assert.True(foe.IsStaggered);
+
+            // Bound -> Fire Bolt triggers Ignition Burst
+            foe.BoundTimer = 2.0f;
+            var fire = new StrikeTimeline(13, "hero", Vec2.Right, 0.1f, 0.1f, 0.1f, 14, 40f) { SkillId = "fire_bolt" };
+            Assert.Equal(SynergyReaction.IgnitionBurst, hero.RegisterHitLanded(fire, foe).Reaction);
+            Assert.Equal(3, foe.ScorchStacks);
+        }
+
+        [Fact]
+        public void RestShrineService_RollsBackTradeAndEquipOnSaveFailure()
+        {
+            var p = PlayerProgression.Initial();
+            var bag = new Dictionary<string, int>();
+            var stock = RestShrineService.GetStock(ShrinePage.Apothecary, "goblin_village", p.Level);
+
+            string err = RestShrineService.BuyOrSell(p, bag, stock, "salve", sell: false, () => false);
+            Assert.Equal("Save failed. Changes rolled back.", err);
+            Assert.Equal(40, p.Coins);
+            Assert.Empty(bag);
+
+            // Successful buy then failed equip
+            err = RestShrineService.BuyOrSell(p, bag, stock, "salve", sell: false, () => true);
+            Assert.Equal("Saved", err);
+            Assert.Equal(31, p.Coins);
+            Assert.Equal(1, bag["salve"]);
+
+            bag["iron_shield"] = 1;
+            err = RestShrineService.EquipGear(p, bag, "shield", "iron_shield", () => false);
+            Assert.Equal("Save failed. Changes rolled back.", err);
+            Assert.Equal("wood_buckler", p.Equipped["shield"]);
+            Assert.Equal(1, bag["iron_shield"]);
+        }
+
+        [Fact]
+        public void SaveModel_AtomicWriteAndCorruptFallbackToBackup()
+        {
+            string tempDir = Path.Combine(Path.GetTempPath(), "tempest_origins_test_" + Guid.NewGuid().ToString("N"));
+            string savePath = Path.Combine(tempDir, "save.json");
+            try
+            {
+                var env = new SaveEnvelope { KnownSkills = new List<string>(KnownSkills) };
+                Assert.Equal(string.Empty, SaveModel.SaveAtomic(savePath, env, KnownPlaces));
+
+                // Second write creates .bak of the valid v1 save
+                env.Progression.Coins = 123;
+                Assert.Equal(string.Empty, SaveModel.SaveAtomic(savePath, env, KnownPlaces));
+                Assert.True(File.Exists(savePath + ".bak"));
+
+                // Corrupt primary file -> must fall back cleanly to valid backup
+                File.WriteAllText(savePath, "{ broken json");
+                var loaded = SaveModel.LoadWithFallback(savePath, KnownPlaces);
+                Assert.NotNull(loaded.Envelope);
+                Assert.True(loaded.UsedBackup);
+                Assert.Equal(40, loaded.Envelope.Progression.Coins);
+            }
+            finally
+            {
+                if (Directory.Exists(tempDir))
+                    Directory.Delete(tempDir, recursive: true);
+            }
+        }
+
+        [Fact]
+        public void AnimePortraitCatalog_MatchesAll13PortraitsOnDisk()
+        {
+            string portraitDir = Path.GetFullPath(
+                Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..",
+                    "TempestOrigins", "Assets", "Resources", "AnimePortraits"));
+
+            Assert.Equal(13, AnimePortraitCatalog.Roster.Count);
+            Assert.True(Directory.Exists(portraitDir), "Missing AnimePortraits folder: " + portraitDir);
+
+            foreach (var key in AnimePortraitCatalog.Roster)
+            {
+                var info = AnimePortraitCatalog.ResolveInfo(key);
+                Assert.NotNull(info);
+                Assert.False(string.IsNullOrWhiteSpace(info.Name));
+                Assert.False(string.IsNullOrWhiteSpace(info.Role));
+                Assert.False(string.IsNullOrWhiteSpace(info.Quote));
+                string file = Path.Combine(portraitDir, key + ".png");
+                Assert.True(File.Exists(file), "Missing portrait PNG: " + file);
+            }
+
+            Assert.Equal("shion", AnimePortraitCatalog.KeyFor("Shion"));
+            Assert.Equal("rigurd", AnimePortraitCatalog.KeyFor("Elder", studyId: 6));
+            Assert.Equal("souei", AnimePortraitCatalog.KeyFor("Scout", studyId: 14));
+            Assert.Equal("ifrit", AnimePortraitCatalog.KeyFor("Spirit", studyId: 28));
+            Assert.Equal("rimuru_slime", AnimePortraitCatalog.KeyFor("Rimuru Slime"));
+            Assert.Equal("rimuru_human", AnimePortraitCatalog.KeyFor("Rimuru"));
+        }
+    }
+}
