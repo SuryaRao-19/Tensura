@@ -2,7 +2,9 @@
 
 Surya Rao · LucidForge Studios · Unofficial fan project · Rights review pending
 
-![Ifrit prepares a flame attack in the Ember Ring](docs/m09/ifrit.png)
+![Tempest Origins HD-2D Title Screen](docs/hd2d/title.png)
+
+**HD-2D Visual, Transition & Audio Upgrade.** Live 3D HD-2D Storm Dragon Sanctuary behind the obsidian + violet Title Screen (plus **Practice → HD-2D Showcase**), ACES bloom/fog, animated GLSL water & rotating arcane ring, hexagonal crystal spires, razor-sharp crescent slashes (`slash_arc.gdshader`), diagonal/iris/crystal JRPG transitions, upgraded obsidian/violet HUD & dialogue frames, layered dash afterimages, and multi-voice chord-pad + melody + delay offline music across all 8 regional themes. [HD-2D guide & screenshots](docs/hd2d/README.md) · [Sanctuary VFX](docs/hd2d/sanctuary.png)
 
 **M13 · QA and Windows export (`0.13.0`).** All **M00–M14** milestones are complete at the automated-verification & export level (**13 scripts, 144/144 tests, 5,615 asserts**, `combat-30`/`combat-60` **17/17**, zero errors/warnings/orphans/leaks, **24/24** authored maps). Clean-room `python tools/ci.py --export` packages `builds/TempestOrigins-M13-Windows.zip` (`TempestOrigins.exe`, `.pck`, `NOTICES.txt`). Live hardware playtesting, art approvals, canon verification and IP/rights clearance remain open before any public release.
 

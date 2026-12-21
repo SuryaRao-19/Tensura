@@ -9,9 +9,13 @@ const LETTERS := {
 	"R": [30, 17, 17, 30, 20, 18, 17],
 	"A": [14, 17, 17, 31, 17, 17, 17],
 }
-const WHITE := Color("e7faf5")
+const WHITE := Color("f0f6fc")
 const GOLD := Color("ffd992")
-const TEAL := Color("75dad8")
+const TEAL := Color("a78bfa")
+const OBSIDIAN := Color("0b0d10e0")
+const CARD := Color("171b22ec")
+const BORDER := Color("30363d")
+const VIOLET := Color("8b5cf6")
 var chosen := 1
 var listening := ""
 var feedback: Label
@@ -19,9 +23,41 @@ var page := ""
 var items: Array[Button] = []
 var panel := Control.new()
 var licenses_view: TextEdit
+var diorama_holder: SubViewportContainer
+var scrim_tex: GradientTexture2D
 
 
 func _ready() -> void:
+	if DisplayServer.get_name() != "headless":
+		var grad := Gradient.new()
+		grad.colors = PackedColorArray([Color(0.043, 0.051, 0.063, 0.88), Color(0.043, 0.051, 0.063, 0.62), Color(0.043, 0.051, 0.063, 0.0)])
+		grad.offsets = PackedFloat32Array([0.0, 0.48, 1.0])
+		scrim_tex = GradientTexture2D.new()
+		scrim_tex.gradient = grad
+		scrim_tex.fill_from = Vector2(0, 0.5)
+		scrim_tex.fill_to = Vector2(1, 0.5)
+		diorama_holder = SubViewportContainer.new()
+		diorama_holder.stretch = true
+		diorama_holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		diorama_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		diorama_holder.z_index = -2
+		var vp := SubViewport.new()
+		vp.size = Vector2i(1280, 720)
+		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		vp.transparent_bg = false
+		vp.own_world_3d = true
+		var hd2d: Node3D = preload("res://hd2d/hd2d_cave.tscn").instantiate()
+		hd2d.diorama_only = true
+		vp.add_child(hd2d)
+		diorama_holder.add_child(vp)
+		add_child(diorama_holder)
+		move_child(diorama_holder, 0)
+		var vista := get_node_or_null("Vista")
+		if vista:
+			vista.hide()
+		var motes := get_node_or_null("Motes")
+		if motes:
+			motes.hide()
 	add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -47,9 +83,14 @@ func _button(text: String, y: int, action: Callable) -> Button:
 	button.add_theme_font_size_override("font_size", 11)
 	for state: String in ["normal", "pressed", "hover", "focus", "hover_pressed"]:
 		var style := StyleBoxFlat.new()
-		style.bg_color = Color("18435a") if state != "normal" else Color.TRANSPARENT
-		style.border_width_left = 2
-		style.border_color = GOLD if state != "normal" else Color("21435a")
+		style.bg_color = Color("1f2433ee") if state != "normal" else Color("0b0d107a")
+		style.border_width_left = 3 if state != "normal" else 2
+		style.border_width_right = 1 if state != "normal" else 0
+		style.border_width_top = 1 if state != "normal" else 0
+		style.border_width_bottom = 1 if state != "normal" else 0
+		style.border_color = VIOLET if state != "normal" else BORDER
+		style.corner_radius_top_right = 3
+		style.corner_radius_bottom_right = 3
 		style.set_content_margin_all(0)
 		style.content_margin_left = 11
 		button.add_theme_stylebox_override(state, style)
@@ -70,7 +111,7 @@ func _show_page(next: String, selected := 0) -> void:
 	items.clear()
 	licenses_view = null
 	_label("L U C I D F O R G E   S T U D I O S", 31, 21, 8, TEAL)
-	_label("M13   /   PROTOTYPE", 31, 254, 8, Color("9bbacb"))
+	_label("M13   /   HD-2D  ·  0.13.0", 31, 254, 8, Color("b4a7d6"))
 	match page:
 		"home":
 			_label("T E M P E S T   O R I G I N S", 32, 84, 11, GOLD)
@@ -84,14 +125,15 @@ func _show_page(next: String, selected := 0) -> void:
 			_button("Character art", 206, SceneRouter.go.bind(&"art"))
 			_button("Exit", 227, _show_page.bind("exit"))
 		"practice":
-			_label("Practice", 30, 51, 18)
-			_button("Companions", 91, SceneRouter.go.bind(&"party"))
-			_button("Explore the cave", 115, SceneRouter.go.bind(&"cave"))
-			_button("Serpent trial", 139, SceneRouter.go.bind(&"trial"))
-			_button("Settlement", 163, SceneRouter.go.bind(&"village"))
-			_button("Boss rush", 187, SceneRouter.go.bind(&"endgame"))
-			_button("Back", 211, _back)
-			_label("Separate from story saves",31,236,10,TEAL)
+			_label("Practice & Showcase", 30, 44, 16)
+			_button("HD-2D Showcase", 77, ScreenTransition.transition_to.bind(&"hd2d", 0))
+			_button("Companions", 99, ScreenTransition.transition_to.bind(&"party", 1))
+			_button("Explore the cave", 121, ScreenTransition.transition_to.bind(&"cave", 2))
+			_button("Serpent trial", 143, ScreenTransition.transition_to.bind(&"trial", 0))
+			_button("Settlement", 165, ScreenTransition.transition_to.bind(&"village", 1))
+			_button("Boss rush", 187, ScreenTransition.transition_to.bind(&"endgame", 2))
+			_button("Back", 209, _back)
+			_label("Separate from story saves",31,236,9,TEAL)
 		"slots":
 			_label("Story slots", 30, 48, 18)
 			for slot in range(1, 6):
@@ -203,7 +245,7 @@ func _start(slot: int, recover := false) -> void:
 		_show_page("slots",slot-1)
 		feedback.text = "Save unavailable. File preserved."
 		return
-	SceneRouter.go(&"opening" if GameState.state.chapter_id=="prologue" else &"chapter" if GameState.state.chapter_id=="c1" else &"journey")
+	ScreenTransition.transition_to(&"opening" if GameState.state.chapter_id=="prologue" else &"chapter" if GameState.state.chapter_id=="c1" else &"journey", 0)
 
 
 func _apply(level: int, reduced: bool, selected: int) -> void:
@@ -310,15 +352,18 @@ func _input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
+	# Smooth silky obsidian left gradient fade over live 3D HD-2D diorama (zero banding).
+	if diorama_holder and scrim_tex:
+		draw_texture_rect(scrim_tex, Rect2(0, 0, 290, 270), false)
 	if page != "home":
 		return
 	for index in 7:
 		var glyph: Array = LETTERS["TENSURA"[index]]
 		for row in 7:
-			var ink := WHITE.lerp(TEAL, pow(row / 6.0, 2))
+			var ink := WHITE.lerp(TEAL, pow(row / 6.0, 1.8))
 			for column in 5:
 				if glyph[row] & (16 >> column):
 					var x := 31 + (index * 6 + column) * 5
 					var y := 45 + row * 5
-					draw_rect(Rect2i(x, y + 2, 5, 5), Color("286084"))
+					draw_rect(Rect2i(x, y + 2, 5, 5), Color("3c2378"))
 					draw_rect(Rect2i(x, y, 5, 5), ink)

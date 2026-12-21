@@ -4,10 +4,10 @@ extends Control
 
 signal finished(key: String, answer: int)
 signal advanced(key: String, line: int)
-const GOLD := Color("ffcf87")
-const MINT := Color("80ecd5")
-const WHITE := Color("eff8ff")
-const NIGHT := Color("091429f8")
+const GOLD := Color("ffd992")
+const MINT := Color("a78bfa")
+const WHITE := Color("f0f6fc")
+const NIGHT := Color("0b0d10f2")
 const SPEEDS := [0.0, 95.0, 45.0]
 const MAX_HISTORY := 24
 var key := ""
@@ -194,11 +194,13 @@ func _draw() -> void:
 				draw_rect(Rect2i(200,y,264,21),Color("ffe66d"),false,1.0)
 			label(210,y+15,("›    " if cursor==i else "     ")+choices[i],Color("ffe66d") if cursor==i else WHITE,11)
 	draw_rect(Rect2i(0,154,480,116),bg)
-	draw_rect(Rect2i(0,154,480,2 if high_contrast else 1),Color.WHITE if high_contrast else Color("398785"))
+	draw_rect(Rect2i(0,154,480,2 if high_contrast else 1),Color.WHITE if high_contrast else Color("8b5cf6"))
 	var x := 130 if face else 22
 	if face:
 		var row: Dictionary = catalog.data.studies[page[2]]
-		draw_circle(Vector2(63,207),52,Color("183454"))
+		draw_circle(Vector2(63,207),55,Color("8b5cf638"))
+		draw_circle(Vector2(63,207),52,Color("171b22"))
+		draw_arc(Vector2(63,207),53,0,TAU,40,Color("8b5cf6cc"),1.5)
 		draw_texture_rect_region(catalog.HEADS,Rect2(0,130,128,128),catalog.portrait(row,page[3]))
 	label(x,174,page[0],Color("99ffea") if high_contrast else MINT,12)
 	var body: String = page[1]

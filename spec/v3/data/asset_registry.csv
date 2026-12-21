@@ -138,3 +138,7 @@ m11_dialogue,Typewriter reveal and dialogue history backlog,game/chapter/story_p
 m12_endgame,Endgame ledger ratings modifiers achievements and completion tracker,game/endgame/endgame_book.gd,original / private project only,private prototype,pending
 m12_arena,Playable noncanon Boss Rush Survival and Secret Echo arena,game/endgame/endgame_arena.gd,original / private project only,private prototype,pending
 m12_sanctuary,Post-credits noncanon Developer Sanctuary map,game/world/maps/developer_room.tscn,original / private project only,private prototype,pending
+hd2d_shaders,Animated GLSL water shader,game/shaders/water_hd2d.gdshader,original / private project only,private prototype,pending
+hd2d_textures,Procedural PBR stone cliff and slime billboard textures,game/hd2d/hd2d_textures.gd,original / private project only,private prototype,pending
+hd2d_sanctuary,True 3D HD-2D Storm Dragon Sanctuary scene,game/hd2d/hd2d_cave.gd,original / private project only,private prototype,pending
+hd2d_transition,Cinematic JRPG shader scene transitions,game/ui/screen_transition.gd,original / private project only,private prototype,pending

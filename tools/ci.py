@@ -98,14 +98,14 @@ def pipeline(tmp, export):
     godot("trial-boot", "res://world/trial.tscn", "--quit-after", "8")
     godot("gallery-boot", "res://art/gallery.tscn", "--quit-after", "8")
     story = ("world/maps/modern_world", "chapter/campaign", "party/party_run", "world/maps/goblin_village",
-             "journey/journey", "endgame/endgame_arena")
+             "journey/journey", "endgame/endgame_arena", "hd2d/hd2d_cave")
     for scene in story:
         godot(scene.split("/")[-1] + "-boot", f"res://{scene}.tscn", "--quit-after", "8")
     gut = ("-s", "addons/gut/gut_cmdln.gd", "-gexit")
     suite = godot("tests", *gut, "-gdir=res://tests", "-ginclude_subdirs")
     total = re.search(r"^Tests\s+(\d+)$", suite, re.M)
     passed = re.search(r"^Passing Tests\s+(\d+)$", suite, re.M)
-    check(total and passed and int(total[1]) >= 144 and total[1] == passed[1],
+    check(total and passed and int(total[1]) >= 148 and total[1] == passed[1],
           "Incomplete test run")
     for needle in [
         "res://tests/test_skills.gd", "test_trial_finisher_requires_three_unique_hits",
@@ -119,6 +119,7 @@ def pipeline(tmp, export):
         "res://tests/test_quests.gd", "test_rare_encounter_escape_reward_and_rollback",
         "res://tests/test_presentation.gd", "test_music_themes_crossfade_and_map_routing",
         "res://tests/test_endgame.gd", "test_developer_room_locked_before_credits_and_open_after",
+        "res://tests/test_hd2d.gd", "test_hd2d_sanctuary_scene_structure_and_actions",
     ]:
         check(needle in suite, f"Missing suite check: {needle}")
     print(suite[suite.rindex("Totals"):].strip())
@@ -151,7 +152,10 @@ def pipeline(tmp, export):
     check(packed and not any("addons/gut/" in line or "res://tests/" in line or
                              "branch.dialogue" in line for line in packed), "Test content in build")
     required = ["data/catalog.json", "assets/notices.txt", "ui/title.tscn.remap",
-                "ui/crt_overlay.gdc", "audio/audio_service.gdc",
+                "ui/crt_overlay.gdc", "ui/screen_transition.gdc", "audio/audio_service.gdc",
+                "hd2d/hd2d_textures.gdc", "hd2d/hd2d_cave.gdc",
+                "shaders/water_hd2d.gdshader", "shaders/magic_ring.gdshader", "shaders/transition.gdshader",
+                "shaders/slash_arc.gdshader",
                 "world/exploration.tscn.remap", "world/trial.tscn.remap"]
     required.extend(f"skills/{module}.gdc" for module in
                     ("sage", "skill_art", "skill_input", "skill_book", "skill_runner"))

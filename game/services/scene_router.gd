@@ -11,6 +11,7 @@ const ROUTES := {
 	&"chapter": "res://chapter/campaign.tscn",
 	&"art": "res://art/gallery.tscn",
 	&"endgame": "res://endgame/endgame_arena.tscn",
+	&"hd2d": "res://hd2d/hd2d_cave.tscn",
 }
 
 

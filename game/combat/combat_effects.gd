@@ -37,7 +37,10 @@ func _draw() -> void:
 		if foe.strike:
 			_warning(foe)
 	if hero.dash_left > 0:
-		draw_line(p-Vector2(0,6), p-Vector2(0,6)-hero.dash_velocity*0.12, Color("85fff588"), 6)
+		for step_i in 3:
+			var trail := p - Vector2(0,6) - hero.dash_velocity * (0.04 * (step_i + 1))
+			draw_circle(trail, 7.0 - step_i * 1.6, Color(0.545, 0.361, 0.965, 0.35 - step_i * 0.09))
+		draw_line(p-Vector2(0,6), p-Vector2(0,6)-hero.dash_velocity*0.13, Color("67e8f977"), 5)
 	if hero.guarding or hero.counter > 0:
 		draw_arc(p-Vector2(0,6), 17, 0, TAU, 24, AQUA if hero.guarding else GOLD, 2)
 	if hero.charging:
@@ -47,10 +50,12 @@ func _draw() -> void:
 		var angle := a.direction.angle()
 		var spread := PI/2 if a.heavy else acos(0.3)
 		var active := a.phase == Strike.Phase.ACTIVE
+		if active:
+			draw_arc(p, a.reach+2, angle-spread, angle+spread, 36, Color(0.545, 0.361, 0.965, 0.42), 11)
 		draw_arc(p, a.reach, angle-spread, angle+spread, 36,
 			(GOLD if a.heavy else AQUA) if active else Color("bfffff88"), 5 if active else 1)
 		if active:
-			draw_arc(p, a.reach-3, angle-spread, angle+spread, 36, Color.WHITE, 2)
+			draw_arc(p, a.reach-2.5, angle-spread, angle+spread, 36, Color.WHITE, 2)
 	for label in battle.labels:
 		var at: Vector2 = label.pos - Vector2(7, 34 + (0 if Settings.reduced_motion else (0.65-label.life)*24))
 		draw_string_outline(ThemeDB.fallback_font, at, label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color("161531"))

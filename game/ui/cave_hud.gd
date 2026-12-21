@@ -1,10 +1,12 @@
 class_name CaveHud
 extends Control
 
-const GOLD := Color("ffda86")
+const GOLD := Color("ffd992")
 const AQUA := Color("7bffdf")
-const PANEL := Color("091425ee")
-const WHITE := Color("edf9ff")
+const VIOLET := Color("8b5cf6")
+const BORDER := Color("30363d")
+const PANEL := Color("0b0d10e8")
+const WHITE := Color("f0f6fc")
 var bindings: SkillInput
 var battle: Encounter
 var room: CaveMap
@@ -51,7 +53,8 @@ func _draw() -> void:
 		return
 	if selection < 0:
 		draw_rect(Rect2i(9, 8, 143, 33), PANEL)
-		draw_rect(Rect2i(9, 8, 2, 33), GOLD)
+		draw_rect(Rect2i(9, 8, 143, 33), BORDER, false, 1.0)
+		draw_rect(Rect2i(9, 8, 2, 33), VIOLET)
 		label(18, 21, region if region else "CHALLENGE" if battle.boss and campaign_slot else "TRAINING" if battle.boss else "STORM DRAGON CAVE", GOLD, 8)
 		label(18, 35, room.room_name, WHITE, 11)
 		if not battle.boss and not region:
@@ -170,12 +173,15 @@ func _partner_bar() -> void:
 func _bars() -> void:
 	var hero := battle.hero
 	draw_rect(Rect2i(9,41,143,29), PANEL)
-	draw_rect(Rect2i(18,44,94,5), Color("512844"))
-	draw_rect(Rect2i(18,44,roundi(0.94*hero.hp),5), Color("ff8383"))
+	draw_rect(Rect2i(9,41,143,29), BORDER, false, 1.0)
+	draw_rect(Rect2i(18,44,94,5), Color("2a1a2e"))
+	draw_rect(Rect2i(18,44,roundi(0.94*hero.hp),5), Color("f43f5e"))
+	draw_rect(Rect2i(18,44,roundi(0.94*hero.hp),2), Color("fda4af"))
 	draw_rect(Rect2i(18,52,roundi(94*(1-hero.cooldown/HeroCombat.COOLDOWN)),2), AQUA)
 	label(120,52,str(hero.hp), WHITE, 9)
-	draw_rect(Rect2i(18,59,94,5),Color("213563"))
-	draw_rect(Rect2i(18,59,roundi(battle.skills.book.mp*2.35),5),Color("75adff"))
+	draw_rect(Rect2i(18,59,94,5),Color("1a1e38"))
+	draw_rect(Rect2i(18,59,roundi(battle.skills.book.mp*2.35),5),VIOLET)
+	draw_rect(Rect2i(18,59,roundi(battle.skills.book.mp*2.35),2),Color("c4b5fd"))
 	label(120,65,str(int(battle.skills.book.mp)),Color("acd9ff"),9)
 	if hero.poisoned > 0 or hero.slow > 0:
 		var hc := Settings.color_access == 1
