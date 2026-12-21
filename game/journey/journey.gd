@@ -233,6 +233,10 @@ func _answer(key: String,choice: int) -> void:
 				active_rare = ""
 				c.visit = "jura_path" if anchor=="secret_grove" else ""
 				_save_and_go()
+		"sanctuary":
+			if choice==0:
+				c.visit = ""
+				_save_and_go()
 		"rare":
 			if choice==0:
 				var rare_id := RareFoes.for_map(anchor)
@@ -269,6 +273,24 @@ func _answer(key: String,choice: int) -> void:
 func _close() -> void:
 	if anchor=="secret_grove":
 		_tell("return",[["Cedar hollow","The stream leads back to Jura Path."]],["Return to Jura","Stay"])
+	elif anchor=="developer_room":
+		var record := EndgameBook.read_record()
+		if not record:
+			record = EndgameBook.new()
+		record.sanctuary_visited = true
+		record.evaluate(c)
+		record.save_record()
+		var stats := EndgameBook.completion(c,record)
+		var ach_lines := []
+		for id: String in EndgameBook.ACHIEVEMENTS:
+			ach_lines.append(record.achievement_label(id))
+		_tell("sanctuary",[
+			["Developer Sanctuary (Noncanon)","Created by Surya Rao   /   LucidForge Studios\nUnofficial fan project. Original series by Fuse."],
+			["Completion   /   %d%%"%stats.percent,"Story %d/22  •  Memories %d/21  •  Requests %d/20\nLandmarks %d/17  •  Rare %d/3  •  Ach %d/10"%[
+				stats.stops,stats.memories,stats.requests,stats.landmarks,stats.rares,stats.achievements]],
+			["Achievements", "\n".join(ach_lines.slice(0,5))],
+			["More achievements", "\n".join(ach_lines.slice(5,10)) + "\n" + EndgameBook.NG_PLUS_NOTE]
+		],["Return to Tempest","Stay here"])
 	elif c.stop=="freedom":
 		_travel()
 	elif c.visit:

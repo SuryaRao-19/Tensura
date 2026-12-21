@@ -135,3 +135,6 @@ m11_audio,Procedural regional music loops and Sage UI chime,game/audio/audio_ser
 m11_crt,Optional pixel-safe CRT scanline overlay,game/ui/crt_overlay.gd,original / private project only,private prototype,pending
 m11_settings,Audio mixer and accessibility display settings,game/services/settings.gd,original / private project only,private prototype,pending
 m11_dialogue,Typewriter reveal and dialogue history backlog,game/chapter/story_panel.gd,original / private project only,private prototype,pending
+m12_endgame,Endgame ledger ratings modifiers achievements and completion tracker,game/endgame/endgame_book.gd,original / private project only,private prototype,pending
+m12_arena,Playable noncanon Boss Rush Survival and Secret Echo arena,game/endgame/endgame_arena.gd,original / private project only,private prototype,pending
+m12_sanctuary,Post-credits noncanon Developer Sanctuary map,game/world/maps/developer_room.tscn,original / private project only,private prototype,pending

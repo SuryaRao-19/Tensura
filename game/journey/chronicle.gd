@@ -41,6 +41,8 @@ func routes() -> Array:
 			break
 	if grove:
 		places.append("secret_grove")
+	if stop=="freedom":
+		places.append("developer_room")
 	return places
 
 
@@ -71,6 +73,8 @@ func grove_path() -> bool:
 
 
 func can_visit(target: String) -> bool:
+	if target=="developer_room":
+		return stop=="freedom" and Registry.can_travel("council","developer_room",["epilogue"],true)
 	if target=="secret_grove" and not grove:
 		return false
 	if stop=="freedom":

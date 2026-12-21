@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://journey/trail.gd" id="1"]
+
+[node name="developer_room" type="Node2D"]
+script = ExtResource("1")
+map_id = "developer_room"
+room_name = "Developer Sanctuary"
+theme = "hall"
+features = Array[Vector3i]([Vector3i(4, -3, 3), Vector3i(8, -3, 3), Vector3i(4, 3, 2), Vector3i(8, 3, 2)])

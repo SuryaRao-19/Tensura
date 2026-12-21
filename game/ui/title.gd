@@ -70,7 +70,7 @@ func _show_page(next: String, selected := 0) -> void:
 	items.clear()
 	licenses_view = null
 	_label("L U C I D F O R G E   S T U D I O S", 31, 21, 8, TEAL)
-	_label("M11   /   PROTOTYPE", 31, 254, 8, Color("9bbacb"))
+	_label("M12   /   PROTOTYPE", 31, 254, 8, Color("9bbacb"))
 	match page:
 		"home":
 			_label("T E M P E S T   O R I G I N S", 32, 84, 11, GOLD)
@@ -89,8 +89,9 @@ func _show_page(next: String, selected := 0) -> void:
 			_button("Explore the cave", 115, SceneRouter.go.bind(&"cave"))
 			_button("Serpent trial", 139, SceneRouter.go.bind(&"trial"))
 			_button("Settlement", 163, SceneRouter.go.bind(&"village"))
-			_button("Back", 187, _back)
-			_label("Separate from story saves",31,219,10,TEAL)
+			_button("Boss rush", 187, SceneRouter.go.bind(&"endgame"))
+			_button("Back", 211, _back)
+			_label("Separate from story saves",31,236,10,TEAL)
 		"slots":
 			_label("Story slots", 30, 48, 18)
 			for slot in range(1, 6):

@@ -10,6 +10,7 @@ const ROUTES := {
 	&"opening": "res://world/maps/modern_world.tscn",
 	&"chapter": "res://chapter/campaign.tscn",
 	&"art": "res://art/gallery.tscn",
+	&"endgame": "res://endgame/endgame_arena.tscn",
 }
 
 
