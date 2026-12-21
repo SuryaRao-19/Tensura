@@ -127,3 +127,7 @@ m09_routes,Six regional palettes and road landmarks,game/journey/road_art.gd,ori
 m09_forces,Wolves orcs cinders and V3 opponent studies,game/journey/adversary.gd,original plus V3 adaptations / rights review pending,private prototype,pending
 m09_dialogue,Original chapter conversations and memories,game/journey/voices.gd,original plus V3 adaptations / rights review pending,private prototype,pending
 m09_signs,Field markers portraits and credits,game/journey/journey.gd,original plus V3 adaptations / rights review pending,private prototype,pending
+m10_board,Request board and field markers,game/quests/board.gd,original / private project only,private prototype,pending
+m10_tasks,Environmental puzzles fishing and clue trails,game/quests/field_tasks.gd,original / private project only,private prototype,pending
+m10_landmarks,Seventeen landmarks watches weather and roadside traders,game/quests/landmarks.gd,original / private project only,private prototype,pending
+m10_rares,Optional noncanon rare challengers and tracks,game/quests/rare_foes.gd,original / private project only,private prototype,pending

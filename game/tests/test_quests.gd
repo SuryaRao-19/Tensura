@@ -403,3 +403,90 @@ func test_regional_schedule_box_prices_and_payment_rollback() -> void:
 	c = Chronicle.restore(GameState.state,1)
 	assert_eq(c.current.coins,coins-Goods.price("oil"))
 	assert_eq(c.current.bag.oil,1)
+
+
+func test_rare_markers_reachable_and_isolated() -> void:
+	const Sites := preload("res://quests/landmarks.gd")
+	var activity := preload("res://quests/field_tasks.gd").new()
+	assert_eq(RareFoes.DEFS.size(),3)
+	for id: String in RareFoes.DEFS:
+		var map_id: String = RareFoes.DEFS[id][0]
+		var room: Trail = load(Registry.lookup("maps",map_id).field("scene")).instantiate()
+		add_child(room)
+		var spot := RareFoes.point(room)
+		assert_false(room.grid.get_id_path(Vector2i(room.points.E/16),Vector2i(spot/16)).is_empty(),id)
+		var others := [room.points.E,room.points[">"],Sites.point(room)]
+		if map_id=="jura_path":
+			others.append(Vector2(0,room.points.E.y)+Trail.GROVE_TURN)
+		for key in Registry.quest_ids():
+			if Registry.lookup("quests",key).field("map")==map_id:
+				others.append(room.request_point(key))
+				if key in activity.TRAILS:
+					others.append(activity.point(room,key))
+		for other: Vector2 in others:
+			assert_gt(spot.distance_to(other),26.0,id)
+		room.free()
+
+
+func test_rare_encounter_escape_reward_and_rollback() -> void:
+	var c := _campaign()
+	_finish_story(c)
+	var before_history := c.history.duplicate()
+	var before_step := c.current.step
+	assert_false(c.record().quests.has("rares"))
+	assert_ne(c.claim_rare("gilded_beetle"),"")
+	c.visit = "jura_path"
+	assert_true(c.checkpoint())
+	var game := _open_scene()
+	assert_true(game._at_rare() == false)
+	game.player.position = RareFoes.point(game.room)
+	_press(game,KEY_ENTER)
+	assert_eq(game.dialogue.key,"rare")
+	_press(game,KEY_ENTER)
+	assert_eq(game.active_rare,"gilded_beetle")
+	assert_eq(game.battle.foes.size(),1)
+	var foe: CaveEnemy = game.battle.foes[0]
+	assert_false(foe.boss)
+	assert_true(foe.miniboss)
+	assert_string_contains(RareFoes.guide_entry(foe.uid)[0],"noncanon")
+	# Safe escape east remains available even while the rare challenger is active.
+	game.player.position = game.room.points[">"]
+	_press(game,KEY_ENTER)
+	assert_eq(game.dialogue.key,"travel")
+	_press(game,KEY_UP)
+	_press(game,KEY_ENTER)
+	assert_false(game.dialogue.visible)
+	assert_eq(game.c.visit,"jura_path")
+	# Defeating the rare foe clears back to peaceful mode and claims one-time loot.
+	foe.hp = 0
+	game._next_wave()
+	assert_eq(game.active_rare,"")
+	assert_true(game.battle.foes.is_empty())
+	assert_eq(game.dialogue.key,"note")
+	assert_eq(game.c.rares,{"gilded_beetle":true})
+	assert_eq(game.c.current.bag.crystal,1)
+	assert_eq(game.c.history,before_history)
+	assert_eq(game.c.current.step,before_step)
+	game.free()
+	assert_eq(SaveService.resume_slot(1),OK)
+	c = Chronicle.restore(GameState.state,1)
+	assert_eq(c.rares,{"gilded_beetle":true})
+	assert_eq(c.claim_rare("gilded_beetle"),"Already claimed")
+	# Full bag refuses reward without losing eligibility.
+	c.visit = "trade_road"
+	c.current.bag = {"silk":99}
+	assert_ne(c.claim_rare("ash_weaver"),"")
+	assert_false(c.rares.has("ash_weaver"))
+	# Simulated write failure rolls back both receipt and inventory.
+	c.current.bag.clear()
+	c.slot = 6
+	assert_ne(c.claim_rare("ash_weaver"),"")
+	assert_false(c.rares.has("ash_weaver"))
+	assert_false(c.current.bag.has("silk"))
+	# Tampered rare receipt fails restore validation.
+	var forged := GameState.state.duplicate(true)
+	forged.quests.rares.unknown_foe = true
+	assert_null(Chronicle.restore(forged,1))
+	forged = GameState.state.duplicate(true)
+	forged.quests.rares.gilded_beetle = "yes"
+	assert_null(Chronicle.restore(forged,1))

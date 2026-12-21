@@ -3,6 +3,7 @@ extends VillageSave
 ## The settlement and the party live in this story slot. No practice files are opened.
 const Landmarks := preload("res://quests/landmarks.gd")
 var discoveries := {}
+var rares := {}
 var requests := Requests.new()
 var cave := {}
 var history := {}
@@ -173,6 +174,24 @@ func discover() -> String:
 	return ""
 
 
+func claim_rare(id: String) -> String:
+	if not visit or not can_visit(visit) or id not in RareFoes.DEFS or RareFoes.DEFS[id][0]!=visit:
+		return "No rare challenger here"
+	if rares.has(id):
+		return "Already claimed"
+	var item: String = RareFoes.DEFS[id][4]
+	var stock := current.bag.duplicate()
+	var error := Goods.exchange(current.bag,{},{item:1})
+	if error!="":
+		return error
+	rares[id] = true
+	if not checkpoint():
+		rares.erase(id)
+		current.bag.assign(stock)
+		return "Could not save. Reward unchanged."
+	return ""
+
+
 func record() -> Dictionary:
 	var data := GameState.initial()
 	data.chapter_id = chapter()
@@ -189,6 +208,8 @@ func record() -> Dictionary:
 	# Omit the extension until the first acceptance so existing M09 slots round-trip.
 	if not discoveries.is_empty():
 		data.quests.discoveries = discoveries
+	if not rares.is_empty():
+		data.quests.rares = rares
 	if grove:
 		data.quests.grove = true
 	if not requests.rows.is_empty():
@@ -280,6 +301,14 @@ static func restore(data: Dictionary,active: int) -> Chronicle:
 		if not q.discoveries[map] is bool or not q.discoveries[map]:
 			return null
 		c.discoveries[map] = true
+	if not q.get("rares",{}) is Dictionary:
+		return null
+	for id: String in q.get("rares",{}):
+		if id not in RareFoes.DEFS or RareFoes.DEFS[id][0] not in c.routes():
+			return null
+		if not q.rares[id] is bool or not q.rares[id]:
+			return null
+		c.rares[id] = true
 	c.requests = Requests.decode(q.get("requests",{}),c.history,c.routes())
 	if not c.requests:
 		return null

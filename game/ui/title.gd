@@ -69,7 +69,7 @@ func _show_page(next: String, selected := 0) -> void:
 	items.clear()
 	licenses_view = null
 	_label("L U C I D F O R G E   S T U D I O S", 31, 21, 8, TEAL)
-	_label("M09   /   PROTOTYPE", 31, 254, 8, Color("9bbacb"))
+	_label("M10   /   PROTOTYPE", 31, 254, 8, Color("9bbacb"))
 	match page:
 		"home":
 			_label("T E M P E S T   O R I G I N S", 32, 84, 11, GOLD)

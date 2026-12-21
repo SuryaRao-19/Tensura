@@ -9,7 +9,7 @@
 - [x] M07 Companions and customization
 - [x] M08 Settlement and economy
 - [x] M09 Main campaign chapters 2–7 and epilogue
-- [ ] M10 Side quests and exploration
+- [x] M10 Side quests and exploration
 - [ ] M11 Presentation and accessibility
 - [ ] M12 Endgame and polish
 - [ ] M13 QA and Windows export
@@ -17,7 +17,7 @@
 
 ## Review status
 
-Surya approved [M08 Settlement and economy](../../docs/m08/README.md). Surya approved [M09 Chapters 2–7 and epilogue](../../docs/m09/README.md). [M10 Side quests and exploration](../../docs/m10/PLAN.md) is in progress.
+Surya approved [M08 Settlement and economy](../../docs/m08/README.md). Surya approved [M09 Chapters 2–7 and epilogue](../../docs/m09/README.md). [M10 Side quests and exploration](../../docs/m10/README.md) passed all 135 automated tests (including 15/15 quest checks) and 30/60 FPS combat checks; moving to **M11 Presentation and accessibility** per owner directive. Manual graphical playtest, screenshots and export remain deferred.
 
 - [ ] Record licensed evidence and permission decisions for [the campaign](../../docs/m09/canon.csv), especially early designs, naming, skill timing, the marsh alliance and both Geld identities.
 - [ ] Time three first-time players from New game through credits. Review the short traversal sections and combat difficulty against the intended chapter lengths.

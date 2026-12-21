@@ -18,6 +18,7 @@ var signs := Node2D.new()
 var tasks := []
 var done := 0
 var chief := ""
+var active_rare := ""
 var remains := Vector2.ZERO
 var answer := 0
 var page := 0
@@ -117,6 +118,24 @@ func _next_wave() -> void:
 		signs.queue_redraw()
 	if not cleared and _clear():
 		cleared = true
+		if active_rare!="":
+			var won_id := active_rare
+			active_rare = ""
+			battle.locked = null
+			battle.hazards.clear()
+			for old_foe: CaveEnemy in battle.foes:
+				old_foe.queue_free()
+			battle.foes.clear()
+			var reward_item: String = RareFoes.DEFS[won_id][4]
+			var err := c.claim_rare(won_id)
+			var note_text: String
+			if err=="":
+				note_text = Goods.label(reward_item)+"   /   Noncanon reward saved"
+			elif err=="Already claimed":
+				note_text = "Rematch won   /   Reward already claimed"
+			else:
+				note_text = err+"   /   Clear space and rematch"
+			_tell("note",[[RareFoes.DEFS[won_id][1],note_text]])
 		signs.queue_redraw()
 	if chief=="" or done<tasks.size() or not _clear():
 		return
@@ -210,8 +229,23 @@ func _answer(key: String,choice: int) -> void:
 				_save_and_go()
 		"return":
 			if choice==0:
+				active_rare = ""
 				c.visit = "jura_path" if anchor=="secret_grove" else ""
 				_save_and_go()
+		"rare":
+			if choice==0:
+				var rare_id := RareFoes.for_map(anchor)
+				if rare_id!="":
+					cleared = false
+					active_rare = rare_id
+					battle.locked = null
+					battle.hazards.clear()
+					for old_foe: CaveEnemy in battle.foes:
+						old_foe.queue_free()
+					battle.foes.clear()
+					RareFoes.spawn(rare_id,battle,player.position,room,dialogue.catalog)
+					_message(RareFoes.DEFS[rare_id][1]+"   /   East exit stays open")
+					signs.queue_redraw()
 		"travel":
 			if choice<destinations.size():
 				c.visit = destinations[choice]
@@ -319,6 +353,9 @@ func _diary() -> void:
 	for map: String in c.discoveries:
 		var site: Array = Landmarks.SITES[map]
 		entries.append([site[0],site[1]])
+	for rare_id: String in c.rares:
+		var spec: Array = RareFoes.DEFS[rare_id]
+		entries.append([spec[1]+" (noncanon)",spec[6]])
 	_tell("diary",entries)
 
 
@@ -393,6 +430,11 @@ func _at_landmark() -> bool:
 	return c.visit!="" and anchor in Landmarks.SITES and player.position.distance_to(Landmarks.point(room))<23
 
 
+func _at_rare() -> bool:
+	var id := RareFoes.for_map(anchor)
+	return c.visit!="" and id!="" and active_rare=="" and battle.foes.all(func(f: CaveEnemy): return f.hp==0) and player.position.distance_to(RareFoes.point(room))<24
+
+
 func _at_grove() -> bool:
 	return c.grove_path() and player.position.distance_to(Vector2(0,room.points.E.y)+Trail.GROVE_TURN)<28
 
@@ -447,6 +489,10 @@ func _focus() -> void:
 		goal = button+(Landmarks.merchant(anchor,c.elapsed) if _shop_here() else Landmarks.SITES[anchor][0])
 	elif _at_grove():
 		goal = button+"Explore the cedar hollow"
+	elif _at_rare():
+		goal = button+RareFoes.DEFS[RareFoes.for_map(anchor)][1]
+	elif active_rare!="" and not _clear():
+		goal = RareFoes.DEFS[active_rare][1]+"   /   East exit escapes"
 	elif request:
 		goal = button+Registry.lookup("quests",request).field("title")
 	elif contact>=0:
@@ -457,8 +503,12 @@ func _focus() -> void:
 
 
 func interact() -> void:
-	if battle.partner.danger():
+	var escaping := active_rare!="" and c.visit!="" and player.position.distance_to(room.points[">"])<36
+	if battle.partner.danger() and not escaping:
 		_message("Reach safety first")
+		return
+	if escaping:
+		_close()
 		return
 	if _at_landmark():
 		if _shop_here():
@@ -474,6 +524,15 @@ func interact() -> void:
 		return
 	if _at_grove():
 		_tell("grove",[["Jura","A thread of cool air escapes between two roots. Someone has tied a reed to the branch above."]],["Enter the hollow","Stay on the road"])
+		return
+	if _at_rare():
+		var rare_id := RareFoes.for_map(anchor)
+		var spec: Array = RareFoes.DEFS[rare_id]
+		var peak: bool = Landmarks.watch(c.elapsed)==spec[3]
+		var status := "Active this watch" if peak else "Off-watch — tracks still warm"
+		var reward_note := "Reward claimed" if c.rares.has(rare_id) else "One-time "+Goods.label(spec[4])
+		_tell("rare",[[spec[1]+"   /   Noncanon",status+"   /   "+reward_note+". Escape east anytime. No story flags change."]],
+			["Rematch" if c.rares.has(rare_id) else "Challenge","Leave it"])
 		return
 	if battle.foes.is_empty():
 		var request: String = board.nearby(self)
@@ -572,6 +631,11 @@ func _markers() -> void:
 	if c.grove_path():
 		var turn := Vector2(0,room.points.E.y)+Trail.GROVE_TURN
 		_marker(turn,-1,Color("ffe37e"))
+	if c.visit!="" and RareFoes.for_map(anchor)!="" and active_rare=="":
+		var rare_id := RareFoes.for_map(anchor)
+		var spot := RareFoes.point(room)
+		_prop(spot,"tracks")
+		_marker(spot,-1,RareFoes.DONE_COLOR if c.rares.has(rare_id) else RareFoes.MARK_COLOR)
 	if battle.foes.is_empty():
 		for id: String in c.requests.active_at(anchor):
 			var point: Vector2 = board.task.point(room,id)

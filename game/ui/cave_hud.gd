@@ -206,7 +206,8 @@ func _field_guide() -> void:
 		var cave := entries
 		entries = []
 		for foe in battle.foes:
-			var entry: Array = Adversary.PROFILES[foe.role] if foe is Adversary else cave[int(foe.kind=="spider")]
+			var rare_entry := RareFoes.guide_entry(foe.uid)
+			var entry: Array = rare_entry if not rare_entry.is_empty() else (Adversary.PROFILES[foe.role] if foe is Adversary else cave[int(foe.kind=="spider")])
 			var row := [entry[0],entry.back()]
 			if row not in entries:
 				entries.append(row)

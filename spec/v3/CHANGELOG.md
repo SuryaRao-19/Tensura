@@ -40,3 +40,7 @@ Added a walkable settlement exercise with five stages, twelve projects, seven st
 ## M09 · Main campaign chapters 2–7 and epilogue · 2026-12-21
 
 Connected the Chapter 1 recap to 22 story stops, 16 additional maps and the settlement. Added seven decisions with callbacks, optional conversations and clues, the field diary, five phased fights and two explicit Predator finishes. The same story slot now carries the party, appearance, upgrades, equipment, quick items, buildings and choices into credits and free roam. Added nine automated tests, package checks and four provisional asset records. Retained all 304 backlog rows and the dependency lock. See docs/m09 for the review build evidence and outstanding checks.
+
+## M10 · Side quests and exploration · 2026-12-21
+
+Added twenty original branching Jura requests validated in Registry with rollback-safe save receipts and claim-derived bonds. Connected the request board, pink markers, revisited routes, hidden Cedar Hollow slime shortcut, four retryable puzzles, three-step fishing, fourteen clue trails, seventeen one-time landmark discoveries, watch periods, regional weather, three scheduled traders with honesty-box fallbacks, and three optional noncanon rare challengers with safe east escape and one-time rewards. Added 15 automated quest/exploration tests (135/135 total passing, 30/60 FPS combat verified). Retained all 304 backlog rows, story gates and the dependency lock. Manual screenshots and export deferred. See docs/m10.
