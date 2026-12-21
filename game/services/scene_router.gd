@@ -4,6 +4,7 @@ const ROUTES := {
 	&"title": "res://ui/title.tscn",
 	&"cave": "res://world/exploration.tscn",
 	&"party": "res://party/party_run.tscn",
+	&"village": "res://world/maps/goblin_village.tscn",
 	&"trial": "res://world/trial.tscn",
 	&"opening": "res://world/maps/modern_world.tscn",
 	&"chapter": "res://chapter/campaign.tscn",
