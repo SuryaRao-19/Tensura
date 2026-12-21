@@ -115,3 +115,7 @@ m06_dialogue,Dialogue UI and chime,game/chapter/story_panel.gd,original plus pri
 m06_landmarks,Herb field skills and seal,game/chapter/landmarks.gd,original plus private V3 studies / private only,private prototype,pending
 m06_dawn,Forest edge,game/chapter/daylight.gd,original plus private V3 studies / private only,private prototype,pending
 m06_duet,Echo puzzle and synthesized phrases,game/chapter/echo_duet.gd,original / private project only,private prototype,pending
+m07_field,Party menu and outfit previews,game/party/party_panel.gd,original plus V3 adaptations / rights review pending,private prototype,pending
+m07_layers,Study dyes and cape sword and aura overlays,game/party/party_art.gd,original plus V3 adaptations / rights review pending,private prototype,pending
+m07_bonds,Original bond dialogue and objectives,game/party/party_book.gd,original plus V3 adaptations / rights review pending,private prototype,pending
+m07_support,Support trail and rescue marker,game/party/partner.gd,original plus V3 adaptations / rights review pending,private prototype,pending

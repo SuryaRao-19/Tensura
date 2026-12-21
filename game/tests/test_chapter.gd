@@ -375,3 +375,23 @@ func test_relationship_and_pact_reload_do_not_repeat_dialogue() -> void:
 	assert_false(resume.panel.visible)
 	assert_eq(int(GameState.state.relationships.veldora),3)
 	assert_eq(resume.hud.objective,"East to the forest")
+
+
+func test_style_survives_actual_checkpoint_without_practice_grants() -> void:
+	var game := _chapter("cave_pool")
+	game._input(_press(KEY_P))
+	assert_true(game.wardrobe.visible)
+	assert_false(game.fashion.invite(0))
+	game.wardrobe.change(1)
+	game._input(_press(KEY_ESCAPE))
+	assert_false(game.wardrobe.visible)
+	assert_true(game._save(true))
+	assert_eq(SaveService.resume_slot(1),OK)
+	var resume := preload("res://chapter/campaign.tscn").instantiate()
+	add_child_autofree(resume)
+	assert_eq(resume.fashion.look.coat,1)
+	assert_eq(resume.fashion.selected,-1)
+	assert_eq(resume.book.form,"slime")
+	assert_false(resume.book.shizu_complete)
+	assert_eq(resume.fashion.stats(true),Vector3i.ZERO)
+	assert_null(resume.battle.partner)
