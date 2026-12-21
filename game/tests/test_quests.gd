@@ -76,3 +76,78 @@ func test_capacity_retries_and_corrupt_receipts() -> void:
 	assert_not_null(saved)
 	assert_ne(saved.apply("roots","claim",history,bag),"")
 	assert_eq(bag.crystal,1)
+
+
+var previous: Dictionary
+var folder: String
+var active: int
+
+
+func before_each() -> void:
+	previous = GameState.state
+	folder = SaveService.directory
+	active = SaveService.active_slot
+	SaveService.directory = "user://request_test/%d"%Time.get_ticks_usec()
+
+
+func after_each() -> void:
+	GameState.state = previous
+	SaveService.directory = folder
+	SaveService.active_slot = active
+
+
+func _campaign() -> Chronicle:
+	var book := SkillBook.new()
+	book.claimed = {"cave_entry_beetle_0":"shell","cave_pool_spider_1":"thread"}
+	book.materials = {"shell":1,"thread":1}
+	book._learn("body_slam",false)
+	book._learn("sticky_thread",false)
+	var flags := {"awake":true,"herb":true,"rubble":true,"current":true,"keeper":true,
+		"silk":true,"pact":true,"exit":true}
+	var c := Chronicle.new()
+	c.start(ChapterRecord.capture(book,"veldora_chamber",flags,{},80),1)
+	for i in 3:
+		assert_true(c.advance(0))
+	assert_true(c.checkpoint())
+	return c
+
+
+func test_m09_slots_load_and_request_claims_survive_reload() -> void:
+	var c := _campaign()
+	assert_false(GameState.state.quests.has("requests"))
+	assert_eq(SaveService.resume_slot(1),OK)
+	c = Chronicle.restore(GameState.state,1)
+	assert_eq(c.request("bread","accept"),"Request unavailable")
+	assert_eq(c.request("bell","accept"),"")
+	assert_ne(c.request("bell","search",1),"")
+	assert_eq(c.request("pawprints","accept"),"")
+	while c.stop!="freedom":
+		while not c.can_depart():
+			assert_eq(c.current.build(c.current.next_site()),"")
+		assert_true(c.advance(0))
+	c.visit = "jura_path"
+	assert_eq(c.request("bell","search",1),"")
+	assert_eq(c.request("bell","claim"),"")
+	assert_eq(SaveService.resume_slot(1),OK)
+	c = Chronicle.restore(GameState.state,1)
+	assert_eq(c.requests.stage("pawprints"),"active")
+	assert_eq(c.requests.rows.bell.answer,1)
+	assert_eq(c.personal()["request/gobta"],1)
+	assert_ne(c.request("bell","claim"),"")
+	assert_eq(c.current.bag.cord,1)
+	var invalid := GameState.state.duplicate(true)
+	invalid.quests.requests.bell.answer = 2
+	assert_null(Chronicle.restore(invalid,1))
+
+
+func test_failed_request_write_restores_bag_and_receipt() -> void:
+	var c := _campaign()
+	assert_eq(c.request("bell","accept"),"")
+	c.slot = 6
+	c.requests.rows.bell = {"state":"completed","answer":0}
+	assert_ne(c.request("bell","claim"),"")
+	assert_eq(c.requests.stage("bell"),"completed")
+	assert_false(c.current.bag.has("cord"))
+	assert_eq(GameState.state.quests.requests.bell.state,"active")
+	assert_ne(c.request("pawprints","accept"),"")
+	assert_eq(c.requests.stage("pawprints"),"inactive")

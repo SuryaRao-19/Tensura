@@ -1,6 +1,7 @@
 class_name Chronicle
 extends VillageSave
 ## The settlement and the party live in this story slot. No practice files are opened.
+var requests := Requests.new()
 var cave := {}
 var history := {}
 var memories := {}
@@ -94,7 +95,24 @@ func personal() -> Dictionary:
 			result[id+"/"+str(history[id])] = 1
 	for id: String in party.recruited:
 		result[id] = party.score(PartyBook.CAST.find(id))
+	var earned_bonds := requests.bonds()
+	for speaker: String in earned_bonds:
+		result["request/"+speaker] = earned_bonds[speaker]
 	return result
+
+
+func request(id: String,event: String,answer := -1) -> String:
+	var before := requests.rows.duplicate(true)
+	var stock := current.bag.duplicate()
+	var error := requests.apply(id,event,history,current.bag,place(),book.form,answer)
+	if error!="":
+		return error
+	if not checkpoint():
+		requests.rows = before
+		current.bag.assign(stock)
+		return "Could not save. Request unchanged."
+	EventBus.quest_updated.emit(StringName(id),StringName(requests.stage(id)))
+	return ""
 
 
 func record() -> Dictionary:
@@ -110,6 +128,9 @@ func record() -> Dictionary:
 	data.flags = {"stop":stop,"visit":visit,"form":form,"credits_seen":stop=="freedom"}
 	data.relationships = personal()
 	data.quests = {"origin":cave,"history":history,"memories":memories,"earned":book.earned}
+	# Omit the extension until the first acceptance so existing M09 slots round-trip.
+	if not requests.rows.is_empty():
+		data.quests.requests = requests.rows
 	data.equipment = {"village":current.snapshot(),"party":party.snapshot(),"slots":book.active,
 		"ranks":book.ranks,"traits":book.passives,"builds":[book.presets.get(0),book.presets.get(1)]}
 	return data.duplicate(true)
@@ -185,6 +206,9 @@ static func restore(data: Dictionary,active: int) -> Chronicle:
 		if idx<0 or idx>Road.CHAPTERS.find(c.chapter()) or (idx==6 and key.left(2)!="ep"):
 			return null
 		c.memories[key] = 1
+	c.requests = Requests.decode(q.get("requests",{}),c.history,c.routes())
+	if not c.requests:
+		return null
 	var kit: Dictionary = data.equipment
 	c.current = Village.decode(kit.get("village"))
 	if not c.current or c.current.step!=progress or not flags.get("form") is String:
