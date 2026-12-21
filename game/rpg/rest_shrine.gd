@@ -25,6 +25,7 @@ var town: Village
 var battle: Encounter
 var place := ""
 var message := ""
+var speaker := ""
 var portrait: Texture2D
 var commit: Callable
 var travel: Callable
@@ -75,13 +76,15 @@ func _select(index: int) -> void:
 	cursor = 0
 	slot = ""
 	message = ""
-	var speaker := "Great Sage"
+	speaker = "Great Sage"
 	if page==4 or page==5:
 		speaker = "Rimuru Slime" if book.form=="slime" else "Rimuru Human"
 	if town and town.step>=4:
-		speaker = {6:"Shuna",7:"Benimaru",8:"Great Sage",9:"Gobta"}.get(page,speaker)
+		speaker = {6:"Shuna",7:"Kaijin",8:"Treyni",9:"Gobta"}.get(page,speaker)
 	elif town and town.step>=1 and page==9:
 		speaker = "Gobta"
+	if page==7 and town and town.step>=2:
+		speaker = "Kaijin"
 	portrait = AnimePortraits.resolve(speaker)
 	_list()
 
@@ -319,10 +322,11 @@ func _draw() -> void:
 			draw_rect(Rect2(21,y-14,211,19),Color("23546a"))
 		_line(27,y,_name(rows[i]),GOLD if i==cursor else INK)
 	if portrait:
+		_line(315,53,speaker,GOLD,9,134)
 		draw_texture_rect(portrait,Rect2(251,44,58,58),false)
-	_line(315,62,"Attributes   %d"%p.stat_points,AQUA)
-	_line(315,78,"Skill points   %d"%p.skill_points,AQUA)
-	_line(315,94,"Potions   %d/%d"%[p.potion_charges,p.max_potion_charges])
+	_line(315,67,"Attributes   %d"%p.stat_points,AQUA)
+	_line(315,81,"Skill points   %d"%p.skill_points,AQUA)
+	_line(315,95,"Potions   %d/%d"%[p.potion_charges,p.max_potion_charges])
 	if rows:
 		_preview(rows[cursor])
 	else:

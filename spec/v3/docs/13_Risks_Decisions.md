@@ -67,3 +67,5 @@ Choose dialogue consequences that preserve the story outcome. Require deliberate
 
 ## Unified campaign foundation
 Keep schema 2 and the four legacy Sage preset slots. Validate RPG inputs separately and derive combat values anew. Cave silver joins the settlement wallet once. Gluttony is a gameplay formula under Predator pending episode timing review. Early form gates, fan art permissions, Windows playtesting and rights clearance remain open. No distribution approval or new dependency is implied.
+
+The campaign keeps its 16 px navigation grid and Y-sorted 2D actors. A projected terrain plane renders the same atlas in a separate 3D viewport. The existing laboratory scenes stay available to regression tests. Boss Rush uses a copy of the post-credits slot and writes exhibition records separately. Offline Godot tools were used on Linux because the listed desktop content tools were unavailable. The merchant service uses Great Sage before recruitment, with existing study images for Kaijin and Treyni pending painted replacements. The 11 additional painted portraits and permissions remain open.

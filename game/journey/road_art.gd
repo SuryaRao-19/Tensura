@@ -54,6 +54,11 @@ func paving(x: int,y: int,c: Array) -> void:
 			r(x+i*16+1,y+n*8+1,15,1,c[1])
 
 
+static func bend(x: int) -> int:
+	# Gentle curves ease out at the entry marker. The central corridor stays clear.
+	return roundi(sin((x-80)*0.018)*15 + sin((x-80)*0.037)*6)
+
+
 func paint(plan: PackedStringArray,theme: String,id: String) -> ImageTexture:
 	var w := plan[0].length()*32
 	var h := plan.size()*32
@@ -66,16 +71,27 @@ func paint(plan: PackedStringArray,theme: String,id: String) -> ImageTexture:
 	for i in int(w*h/32):
 		r(rng.randi()%w,rng.randi()%h,1+rng.randi()%5,1,pick([c[1],c[2],c[3]]))
 	if theme=="jura":
-		road(32,y0-19,w-64,38)
+		for x in range(32,w-32,2):
+			var y := y0+bend(x)
+			var half := 18+int(3*cos(x*0.077))+rng.randi_range(0,2)
+			r(x,y-half-2,2,half*2+4,0xb6af59)
+			r(x,y-half,2,half*2,0xdca75e)
+			r(x,y-half+4,2,half*2-8,0xe7b870)
+			for dot in 3:
+				r(x,y+rng.randi_range(-half,half),rng.randi_range(2,5),1,pick([0xd9a95e,0xf4c77e,0xe3ac60]))
+			if x%18==0:
+				r(x,y-8,5,2,0xc89158)
+				r(x+7,y+8,5,2,0xc89158)
 		for x in range(70,w-48,82):
-			flowers(x,y0-25)
-			flowers(x+28,y0+29)
+			flowers(x,y0+bend(x)-25)
+			flowers(x+28,y0+bend(x+28)+29)
 	if theme=="marsh":
 		for x in range(32,w-32,12):
-			r(x,y0-25,11,51,LOG)
-			r(x+1,y0-24,9,49,BARK)
-			r(x+1,y0-24,2,49,LIT)
-			for y in [y0-20,y0+20]:
+			var center := y0+bend(x)
+			r(x,center-25,11,51,LOG)
+			r(x+1,center-24,9,49,BARK)
+			r(x+1,center-24,2,49,LIT)
+			for y in [center-20,center+20]:
 				r(x+4,y,2,2,DARK)
 	if theme in ["fire","ash"]:
 		for i in 4:

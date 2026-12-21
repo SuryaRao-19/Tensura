@@ -144,7 +144,14 @@ func request(id: String,event: String,answer := -1) -> String:
 	var error := requests.apply(id,event,history,current.bag,place(),book.form,answer)
 	if error!="":
 		return error
+	var previous := rpg.duplicate(true)
+	var silver := current.coins
+	if event=="claim":
+		PlayerProgression.gain_xp(rpg,90)
+		current.coins = mini(Village.CAP,current.coins+35)
 	if not checkpoint():
+		rpg.assign(previous)
+		current.coins = silver
 		requests.rows = before
 		current.bag.assign(stock)
 		sync()
@@ -182,7 +189,10 @@ func discover() -> String:
 	if error!="":
 		return error
 	discoveries[visit] = true
+	var previous := rpg.duplicate(true)
+	PlayerProgression.gain_xp(rpg,25)
 	if not checkpoint():
+		rpg.assign(previous)
 		discoveries.erase(visit)
 		current.bag.assign(stock)
 		return "Could not save. Landmark unchanged."

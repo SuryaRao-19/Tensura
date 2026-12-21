@@ -77,6 +77,7 @@ func _answer(id: String,index: int) -> void:
 				return
 			memories.awake = true
 			var data := ChapterRecord.capture(SkillBook.new(),"cave_entry",memories,{},int(elapsed))
+			data.rpg = GameState.state.get("rpg",PlayerProgression.initial()).duplicate(true)
 			if SaveService.checkpoint(SaveService.active_slot,data)!=OK:
 				panel.tell("retry",NIGHT,[["Save unavailable","The last checkpoint is intact. Check the save folder and try again."]],["Retry save","Return to title"])
 				return

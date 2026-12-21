@@ -105,11 +105,16 @@ def pipeline(tmp, export):
     suite = godot("tests", *gut, "-gdir=res://tests", "-ginclude_subdirs")
     total = re.search(r"^Tests\s+(\d+)$", suite, re.M)
     passed = re.search(r"^Passing Tests\s+(\d+)$", suite, re.M)
-    check(total and passed and int(total[1]) >= 163 and total[1] == passed[1],
+    check(total and passed and int(total[1]) >= 165 and total[1] == passed[1],
           "Incomplete test run")
+    scripts = re.search(r"^Scripts\s+(\d+)$", suite, re.M)
+    assertions = re.search(r"^Asserts\s+(\d+)$", suite, re.M)
+    check(scripts and int(scripts[1]) >= 16 and assertions and int(assertions[1]) >= 5990,
+          "Incomplete suite or assertions missing")
     for needle in [
         "res://tests/test_rpg_core.gd", "test_legacy_slot_migration_and_malformed_rpg",
         "test_fifth_slot_and_elemental_reactions", "test_shrine_commit_refill_respawn_and_travel",
+        "test_unified_campaign_stage_and_title_routes", "test_exhibition_uses_postcredits_build_without_mutating_slot",
         "res://tests/test_skills.gd", "test_trial_finisher_requires_three_unique_hits",
         "res://tests/test_art.gd", "test_finish_is_isolated",
         "res://tests/test_chapter.gd", "test_pact_exit_recap_without_optional_rewards",
@@ -184,9 +189,8 @@ def pipeline(tmp, export):
                 "world/exploration.tscn.remap", "world/trial.tscn.remap"]
     required.extend(f"skills/{module}.gdc" for module in
                     ("sage", "skill_art", "skill_input", "skill_book", "skill_runner"))
-    required.extend(['rpg/player_progression.gdc'])
-    required.extend(['rpg/combat_flow.gdc'])
-    required.extend(['rpg/rest_shrine.gdc'])
+    required.extend(f"rpg/{name}.gdc" for name in ("player_progression", "combat_flow", "rest_shrine"))
+    required.append("hd2d/campaign_stage.gdc")
     required.extend(["ui/sage_panel.gdc", "inventory/goods.gdc"])
     required.extend(f"settlement/{module}.gdc" for module in
                     ("hub", "village", "village_plan", "village_save", "village_art", "village_ledger"))

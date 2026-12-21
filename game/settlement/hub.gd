@@ -150,7 +150,9 @@ func _person(person: Node2D,id: String) -> void:
 	var index: int = 7 if id=="Rigurd" and v.step>0 else PEOPLE[id][1]
 	var src := cast.view(cast.data.studies[index],0)
 	var dest := Rect2(-src.size.x/2,-src.size.y,src.size.x,src.size.y)
-	person.draw_circle(Vector2.ZERO,9,Color("18323280"))
+	person.draw_set_transform(Vector2(2,0),0,Vector2(1,0.38))
+	person.draw_circle(Vector2.ZERO,12,Color("18323280"))
+	person.draw_set_transform(Vector2.ZERO)
 	person.draw_texture_rect_region(cast.TURNS,dest,src)
 	person.draw_texture_rect_region(cast.GEAR,dest,src)
 
@@ -167,7 +169,7 @@ func _refresh() -> void:
 
 func _details() -> void:
 	for id: String in POSTS:
-		if id=="entry":
+		if id=="entry" or (id=="Checkpoint" and save is Chronicle):
 			continue
 		var at: Vector2 = POSTS[id]
 		var tint := TEAL if id=="Checkpoint" else GOLD

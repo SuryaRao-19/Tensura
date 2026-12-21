@@ -120,31 +120,34 @@ func _show_page(next: String, selected := 0) -> void:
 	items.clear()
 	licenses_view = null
 	_label("L U C I D F O R G E   S T U D I O S", 31, 21, 8, TEAL)
-	_label("M13   /   HD-2D ANIME  ·  0.16.0", 31, 254, 8, Color("b4a7d6"))
+	_label("HD-2D   /   STORY CAMPAIGN", 31, 254, 8, Color("b4a7d6"))
 	match page:
 		"home":
 			_label("T E M P E S T   O R I G I N S", 32, 74, 11, GOLD)
 			var recent := SaveService.latest()
 			_button("Continue    /    0%d" % recent if recent else "New game", 91,
 				_start.bind(recent) if recent else _show_page.bind("slots"))
-			_button("Practice", 111, _show_page.bind("practice"))
-			_button("Save slots", 131, _show_page.bind("slots"))
+			_button("Field guide", 111, _show_page.bind("guide"))
+			_button("New game / Save slots" if recent else "Save slots", 131, _show_page.bind("slots"))
 			_button("Settings", 151, _show_page.bind("settings"))
 			_button("Credits", 171, _show_page.bind("credits"))
 			_button("Character art", 191, SceneRouter.go.bind(&"art"))
 			_button("Exit", 211, _show_page.bind("exit"))
-			_button("Play HD-2D (2.5D)", 231, ScreenTransition.transition_to.bind(&"hd2d", 1))
-		"practice":
-			_label("Practice & Modes", 30, 38, 15)
-			_button("Play Full 3D (Option B)", 64, ScreenTransition.transition_to.bind(&"rpg3d", 0))
-			_button("Play 2.5D (HD-2D)", 86, ScreenTransition.transition_to.bind(&"hd2d", 1))
-			_button("Companions", 108, ScreenTransition.transition_to.bind(&"party", 2))
-			_button("Explore the cave", 130, ScreenTransition.transition_to.bind(&"cave", 0))
-			_button("Serpent trial", 152, ScreenTransition.transition_to.bind(&"trial", 1))
-			_button("Settlement", 174, ScreenTransition.transition_to.bind(&"village", 2))
-			_button("Boss rush", 196, ScreenTransition.transition_to.bind(&"endgame", 0))
-			_button("Back", 218, _back)
-			_label("Separate from story saves",31,240,8,TEAL)
+		"guide":
+			_label("Field guide",31,48,17,GOLD)
+			var keys := SkillInput.new()
+			var lines := [
+				"Walk with WASD or left stick",
+				"Enter / A   Interact or rest",
+				keys.label("gear")+" / R3   Equipment and satchel",
+				"At a beacon, open shrine pages",
+				"Left / right   Browse services",
+				keys.label("sage")+" / L3   Assign five skills",
+				"RT + X, Y, A, B or RB   Cast",
+				"Parry, then strike to counter"]
+			for i in lines.size():
+				_label(lines[i],31,72+16*i,9,TEAL if i%2==0 else WHITE)
+			_button("Back",210,_back)
 		"slots":
 			_label("Story slots", 30, 48, 18)
 			for slot in range(1, 6):
@@ -324,7 +327,7 @@ func _back() -> void:
 	elif page == "home":
 		_show_page("exit")
 	else:
-		_show_page("home", ["story", "practice", "slots", "settings", "credits", "art", "exit"].find(page))
+		_show_page("home", ["story", "guide", "slots", "settings", "credits", "art", "exit"].find(page))
 
 
 func _input(event: InputEvent) -> void:

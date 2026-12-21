@@ -127,7 +127,10 @@ func test_m09_slots_load_and_request_claims_survive_reload() -> void:
 		assert_true(c.advance(0))
 	c.visit = "jura_path"
 	assert_eq(c.request("bell","search",1),"")
+	var balance := c.current.coins
 	assert_eq(c.request("bell","claim"),"")
+	assert_eq(c.current.coins,balance+35)
+	assert_eq(c.rpg.level,2)
 	assert_eq(SaveService.resume_slot(1),OK)
 	c = Chronicle.restore(GameState.state,1)
 	assert_eq(c.requests.stage("pawprints"),"active")
@@ -146,7 +149,9 @@ func test_failed_request_write_restores_bag_and_receipt() -> void:
 	assert_eq(c.request("bell","accept"),"")
 	c.slot = 6
 	c.requests.rows.bell = {"state":"completed","answer":0}
+	var growth := c.rpg.duplicate(true)
 	assert_ne(c.request("bell","claim"),"")
+	assert_eq(c.rpg,growth)
 	assert_eq(c.requests.stage("bell"),"completed")
 	assert_false(c.current.bag.has("cord"))
 	assert_eq(c.party.score(1),0)

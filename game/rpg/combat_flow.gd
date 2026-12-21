@@ -10,6 +10,7 @@ var town: Village
 var toast := ""
 var toast_time := 0.0
 var effects: Array[Dictionary] = []
+var last_level := 1
 var idle_heal := 0.0
 var spirit_time := 0.0
 
@@ -19,6 +20,7 @@ func _init(encounter: Encounter, data: Dictionary, village: Village = null) -> v
 	town = village
 	book = fight.skills.book
 	p = data
+	last_level = p.level
 	book.progression = p
 	book.bar()
 	refresh(true)
@@ -26,6 +28,7 @@ func _init(encounter: Encounter, data: Dictionary, village: Village = null) -> v
 
 func refresh(fill := false) -> void:
 	var h := fight.hero
+	last_level = p.level
 	var buffs := {}
 	if town:
 		buffs.power = int(town.buildings.has("smithy"))
@@ -38,6 +41,10 @@ func refresh(fill := false) -> void:
 
 
 func tick(delta: float, fighting: bool) -> void:
+	if p.level>last_level:
+		refresh(true)
+		effect("level",fight.player.position,0.8)
+		report("Level %d    /    Points available at shrine"%p.level)
 	toast_time = maxf(0,toast_time-delta)
 	spirit_time = maxf(0,spirit_time-delta)
 	var h := fight.hero
@@ -120,6 +127,8 @@ func landed(foe: CaveEnemy, attack: Strike) -> void:
 	if id=="":
 		var gain := 18 if attack.predator else 9 if attack.critical else 6
 		book.mp = minf(book.max_mp,book.mp+roundi(gain*fight.hero.stats.mana_boost))
+		if attack.heavy and foe.mode==CaveEnemy.Mode.STAGGER:
+			foe.timer *= fight.hero.stats.poise
 		if attack.predator:
 			report("Predator Counter")
 			foe.stagger(0.8)

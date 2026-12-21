@@ -17,7 +17,7 @@ const PATHS := {
 const STUDY_MAP := {
 	0: "rimuru_slime", 1: "rimuru_human", 2: "veldora", 3: "shizu",
 	4: "ranga", 5: "gobta", 8: "benimaru", 9: "benimaru",
-	10: "shuna", 11: "shuna", 26: "ifrit",
+	10: "shuna", 11: "shuna", 28: "ifrit",
 }
 static var _cache: Dictionary = {}
 
@@ -45,6 +45,16 @@ static func resolve(speaker: String, study_id := -1) -> Texture2D:
 		key = "ifrit"
 	elif low.contains("rimuru"):
 		key = "rimuru_slime" if (study_id == 0 or low.contains("slime")) else "rimuru_human"
+	# The two stall keepers use the matching supplied study until painted
+	# busts are approved. Read an atlas region without reimporting M05.
+	if study_id<0 and low in ["kaijin","treyni"]:
+		if not _cache.has(low):
+			var catalog := StudyCatalog.new()
+			var portrait := AtlasTexture.new()
+			portrait.atlas = catalog.HEADS
+			portrait.region = catalog.portrait(catalog.data.studies[20 if low=="kaijin" else 23],0)
+			_cache[low] = portrait
+		return _cache[low]
 	if key == "" or not PATHS.has(key):
 		return null
 	if not _cache.has(key):

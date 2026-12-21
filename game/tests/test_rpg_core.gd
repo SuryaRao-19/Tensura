@@ -235,3 +235,35 @@ func test_shop_pages_equipment_and_restore_on_failed_save() -> void:
 	assert_eq(f.skills.book.mp,65.0)
 	assert_eq(f.flow.spirit_time,20.0)
 	menu.free()
+
+
+func test_unified_campaign_stage_and_title_routes() -> void:
+	var title := preload("res://ui/title.tscn").instantiate()
+	add_child_autofree(title)
+	for button: Button in title.items:
+		assert_false("Play " in button.text or "Practice" in button.text)
+	title.items[1].pressed.emit()
+	# Title swaps pages with queue_free. Allow the frame to retire the old controls.
+	await get_tree().process_frame
+	assert_eq(title.page,"guide")
+	var room := preload("res://world/maps/jura_path.tscn").instantiate()
+	add_child_autofree(room)
+	var player := CaveExplorer.new()
+	room.actors.add_child(player)
+	var original: Dictionary = room.points.duplicate()
+	var stage := CampaignStage.mount(room,player,room.actors,room.points.E,"jura")
+	assert_true(room.actors.y_sort_enabled)
+	assert_true(player.campaign_art)
+	assert_eq(room.points,original)
+	assert_eq(stage.pins[0].position,room.points.E)
+	assert_gt(stage.pins.size(),1)
+	var axis := Vector3.UP.rotated(Vector3.RIGHT,-CampaignStage.TILT)
+	for point: Vector2 in room.points.values():
+		var pos := CampaignStage.project(point)
+		assert_almost_eq(pos.x*CampaignStage.SCALE,point.x,0.001)
+		assert_almost_eq(-pos.dot(axis)*CampaignStage.SCALE,point.y,0.001)
+	assert_ne(RoadArt.bend(180),RoadArt.bend(230))
+	assert_eq(AnimePortraits.resolve("Ifrit",28),AnimePortraits.resolve("Ifrit"))
+	assert_null(AnimePortraits.resolve("Geld",26))
+	assert_not_null(AnimePortraits.resolve("Treyni"))
+	assert_not_null(AnimePortraits.resolve("Kaijin"))

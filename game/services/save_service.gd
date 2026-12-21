@@ -61,10 +61,9 @@ func _decode(file: String, slot: int) -> Dictionary:
 			return {}
 		data.rpg = PlayerProgression.decode(data.get("rpg",{}),data.skills,ChapterRecord.MAPS)
 		return {} if data.rpg.is_empty() else data
-	if data.has("rpg"):
-		data.rpg = PlayerProgression.decode(data.rpg,["water_blade"],[])
-		if data.rpg.is_empty():
-			return {}
+	data.rpg = PlayerProgression.decode(data.get("rpg",{}),["water_blade"],[])
+	if data.rpg.is_empty():
+		return {}
 	if data.chapter_id != "prologue" or data.map_id != "modern_world":
 		return {}
 	for key in ["skills","forms","inventory","quests","flags","buildings","relationships","cooldowns","equipment"]:
@@ -193,7 +192,9 @@ func latest() -> int:
 func begin(slot: int) -> Error:
 	if slot < 1 or slot > SLOTS or slot_status(slot) != "Empty":
 		return ERR_ALREADY_EXISTS
-	return checkpoint(slot,GameState.initial())
+	var story := GameState.initial()
+	story.rpg = PlayerProgression.initial()
+	return checkpoint(slot,story)
 
 
 func checkpoint(slot: int, next: Dictionary) -> Error:

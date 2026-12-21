@@ -164,3 +164,4 @@ rpg_progression,Campaign progression and equipment,game/rpg/player_progression.g
 rpg_core_tests,RPG regression suite,game/tests/test_rpg_core.gd,original / rights review pending,private prototype,pending
 rpg_combat,Stamina and Predator combat rewards,game/rpg/combat_flow.gd,original / rights review pending,private prototype,pending
 rpg_shrine,Shrines travel commerce and equipment,game/rpg/rest_shrine.gd,original / rights review pending,private prototype,pending
+campaign_stage,Orthographic field stage and Y-sorted beacons,game/hd2d/campaign_stage.gd,original / rights review pending,private prototype,pending

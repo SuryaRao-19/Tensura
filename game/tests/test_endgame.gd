@@ -106,3 +106,20 @@ func test_developer_room_locked_before_credits_and_open_after() -> void:
 	assert_eq(summary.stops, 22)
 	assert_gt(summary.percent, 0)
 	assert_true(rec.unlocked.has("federation_born"))
+
+
+func test_exhibition_uses_postcredits_build_without_mutating_slot() -> void:
+	var c := _finished_campaign()
+	c.visit = "developer_room"
+	PlayerProgression.gain_xp(c.rpg,200)
+	assert_true(c.checkpoint())
+	var saved := GameState.state.duplicate(true)
+	var scene := preload("res://endgame/endgame_arena.tscn").instantiate()
+	add_child_autofree(scene)
+	scene.set_physics_process(false)
+	assert_not_null(scene.battle.flow)
+	assert_eq(scene.battle.flow.p.level,c.rpg.level)
+	assert_eq(scene.book.known,c.book.known)
+	assert_true(scene.room.has_node("CampaignStage"))
+	PlayerProgression.gain_xp(scene.battle.flow.p,800)
+	assert_eq(GameState.state,saved)

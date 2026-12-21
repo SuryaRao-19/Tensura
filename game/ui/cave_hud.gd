@@ -140,7 +140,7 @@ func _draw() -> void:
 					"%s   Party      %s   Support      %s   Order      %s   Form      %s   Ride      M   Map"%[
 					bindings.label("party"),bindings.label("call"),bindings.label("order"),bindings.label("form"),bindings.label("ride")])
 			elif campaign_slot:
-				text += "      Right   Style" if controller else "      "+bindings.label("party")+"   Style"
+				text += "   Right   Style    R3   Gear" if controller else "    "+bindings.label("party")+"   Style    "+bindings.label("gear")+"   Gear"
 		var w := ceili(ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x) + 16
 		draw_rect(Rect2i((480-w)/2,220,w,16), PANEL)
 		label((480-w)/2+8,232,text,WHITE if hint.is_empty() else GOLD,9)
@@ -185,6 +185,10 @@ func _bars() -> void:
 	label(120,65,str(int(battle.skills.book.mp)),Color("acd9ff"),9)
 	if not hero.stats.is_empty():
 		draw_rect(Rect2i(18,55,roundi(94*hero.stamina/hero.stats.max_stamina),2),Color("90e68e"))
+		if hero.poisoned<=0 and hero.slow<=0:
+			var p := battle.flow.p
+			draw_rect(Rect2i(9,70,143,15),PANEL)
+			label(18,81,"Lv %d    %d XP    %d S"%[p.level,p.xp,p.coins],GOLD,8)
 		if battle.flow.toast_time>0:
 			draw_rect(Rect2i(93,191,294,18),PANEL)
 			label(101,204,battle.flow.toast,GOLD,9)

@@ -44,6 +44,8 @@ func _draw() -> void:
 				draw_rect(Rect2(p + Vector2(x-9*direction, i), Vector2(2, 1)), GOLD)
 		elif mark != "E":
 			var beacon := mark == "+"
+			if beacon and room.has_node("CampaignStage"):
+				continue
 			var ink := CYAN if beacon else GOLD
 			var active := lit if beacon else examined
 			draw_rect(Rect2(p + Vector2(-11, -2), Vector2(22, 6)), Color("171933"))

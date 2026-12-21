@@ -59,3 +59,4 @@ Updated `tools/ci.py` for M10–M13 modules, all 24 maps, Windows + Linux templa
 - RPG A — Added bounded progression, equipment, 12 goods, trade rollback and optional campaign migration.
 - RPG B — Integrated stamina, shield timing, five skills, elemental reactions and single-claim rewards into campaign encounters. Overflow drops sell at half price.
 - RPG C — Added shrine checkpoints, safe travel, upgrades, four stalls, equipment and consumables using the campaign wallet.
+- RPG D — The main campaign shares an orthographic 3D ground layer with animated pixel characters, lit beacons, trails and settlement props. The post-credits sanctuary hosts the exhibition. Requests and discoveries now reward progression. The field guide replaces the separate prototype launchers.

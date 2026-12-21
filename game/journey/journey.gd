@@ -62,6 +62,7 @@ func _start_room() -> void:
 		host.player.costume = PartyArt.new()
 		host.player.human = c.form=="human"
 		add_child(host)
+		CampaignStage.mount(host,host.player,host.actors,host.POSTS.Checkpoint,"square")
 		host.player.collider.shape.radius = 10 if host.player.human else 6
 		host.set_process_input(false)
 		host.camera.make_current()
@@ -70,6 +71,7 @@ func _start_room() -> void:
 		player.costume = PartyArt.new()
 		_enter(anchor,true)
 		battle.flow = CombatFlow.new(battle,c.rpg,c.current)
+		CampaignStage.mount(room,player,room.actors,room.points.E,room.theme)
 		player.collider.shape.radius = 10 if player.human else 6
 		room.add_child(signs)
 		signs.draw.connect(_markers)
@@ -243,7 +245,12 @@ func _answer(key: String,choice: int) -> void:
 				c.visit = "jura_path" if anchor=="secret_grove" else ""
 				_save_and_go()
 		"sanctuary":
-			if choice==0:
+			if choice==2 and c.stop=="freedom" and c.visit=="developer_room":
+				if c.checkpoint():
+					ScreenTransition.transition_to(&"endgame",0)
+				else:
+					_message("Could not save before the challenge")
+			elif choice==0:
 				c.visit = ""
 				_save_and_go()
 		"rare":
@@ -299,7 +306,7 @@ func _close() -> void:
 				stats.stops,stats.memories,stats.requests,stats.landmarks,stats.rares,stats.achievements]],
 			["Achievements", "\n".join(ach_lines.slice(0,5))],
 			["More achievements", "\n".join(ach_lines.slice(5,10)) + "\n" + EndgameBook.NG_PLUS_NOTE]
-		],["Return to Tempest","Stay here"])
+		],["Return to Tempest","Stay here","Boss rush   /   Exhibition"])
 	elif c.stop=="freedom":
 		_travel()
 	elif c.visit:
@@ -650,7 +657,9 @@ func _marker(at: Vector2,face: int,color: Color) -> void:
 		var art := dialogue.catalog
 		var src := art.view(art.data.studies[face],0)
 		var dest := Rect2(at-Vector2(src.size.x/2,src.size.y),Vector2(src.size))
-		signs.draw_circle(at,10,Color("18323280"))
+		signs.draw_set_transform(at+Vector2(2,0),0,Vector2(1,0.38))
+		signs.draw_circle(Vector2.ZERO,12,Color("18323280"))
+		signs.draw_set_transform(Vector2.ZERO)
 		signs.draw_texture_rect_region(art.TURNS,dest,src)
 		signs.draw_texture_rect_region(art.GEAR,dest,src)
 		at.y -= src.size.y

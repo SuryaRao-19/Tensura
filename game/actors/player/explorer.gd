@@ -4,6 +4,9 @@ extends CharacterBody2D
 const WALK := 90.0
 const RUN := 130.0
 const DEAD_ZONE := 0.22
+var campaign_art := false
+var combat_pose: HeroCombat
+var animation_time := 0.0
 var party: PartyBook
 var costume: PartyArt
 var human := false
@@ -51,6 +54,8 @@ static func read_command() -> ActionCommand:
 
 
 func advance(command: ActionCommand, delta: float, combat: HeroCombat = null) -> void:
+	combat_pose = combat
+	animation_time += delta
 	velocity = command.direction * (RUN if command.action_id == &"run" else WALK)
 	form_glow = maxf(0,form_glow-delta)
 	if party and party.mounted:
@@ -71,6 +76,9 @@ func advance(command: ActionCommand, delta: float, combat: HeroCombat = null) ->
 
 
 func _draw() -> void:
+	if campaign_art and party and party.look==PartyBook.STYLE and not party.mounted and form_glow<=0:
+		CampaignStage.draw_hero(self,combat_pose,animation_time)
+		return
 	if party and (human or party.mounted or party.look.coat or party.look.aura or form_glow>0):
 		var face := PartyArt.direction(facing)
 		draw_circle(Vector2.ZERO,10,Color("11152c99"))

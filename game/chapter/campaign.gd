@@ -66,6 +66,7 @@ func _enter(id: String, recall := false) -> void:
 		anchor = id
 		anchor_mark = "+" if recall and flags.has("rest") else "E"
 	super._enter(id,recall)
+	CampaignStage.mount(room,player,room.actors,room.points.get("+",room.points.E),"cave")
 	if pit:
 		battle.flow = CombatFlow.new(battle,rpg)
 	if not pit:
