@@ -55,3 +55,54 @@ func respond(game: Node,id: String,choice: int) -> bool:
 		return true
 	prompt(game,id)
 	return false
+
+
+# A second marker follows the clue, on the same road. Returning to town resets the trail.
+const TRAILS := {
+	"pawprints":"The prints stop under a low branch. A tuft of grey fur points east.",
+	"bell":"A scrap of wool hangs on a thorn. The tip of a bell rope peeks out farther east.",
+	"bread":"These strips are damp. Dry bark has curled away from the sunny side of the next trunk.",
+	"hinge":"The hinge pin fits. Look for its other half in the next stall.",
+	"lantern":"A wheel has crushed the coal to dust. A larger piece rolled downhill.",
+	"ash":"A little blue enamel shines among the embers. The wind has carried ash toward the second fire.",
+	"ember":"Even through the smoke you catch the scent of fresh sap. Follow it east.",
+	"loom":"The wood crumbles at a touch. A strand of red thread leads past the beams.",
+	"scout":"Three scratches on the bark. The smallest one breaks the pattern. Look to the west.",
+	"supper":"A bird has beaten you to the ripe fruit. The branch behind you is still heavy.",
+	"watch":"Two sets of prints head back west. The smaller wolf is learning to walk beside the guard.",
+	"reeds":"These stems snap when you bend them. The pale ones farther along grow in deeper water.",
+	"banner":"A rusted buckle still holds a corner of cloth. A long seam disappears into the dust.",
+	"well":"Silt clouds the first pool. A trickle runs down from cleaner stone upstream."
+}
+var traced := {}
+
+
+func point(room: Trail,id: String) -> Vector2:
+	if id not in TRAILS or traced.has(id):
+		return room.request_point(id)
+	var back := id in ["scout","watch","supper"]
+	var fraction := 0.83 if back else 0.27
+	return Vector2(roundf(room.size.x*fraction),room.points.E.y)
+
+
+func follow(game: Node,id: String) -> bool:
+	if id not in TRAILS or traced.has(id):
+		return false
+	traced[id] = true
+	var q := Registry.lookup("quests",id)
+	var lines := [[q.field("title"),TRAILS[id]]]
+	var speaker: String = q.field("speaker")
+	var party: PartyBook = game.party
+	if party.selected>=0 and PartyBook.CAST[party.selected]==speaker:
+		var reply: String = {"ranga":"I can follow the scent. Keep close, my lord.",
+			"gobta":"I was just about to point that out. Honestly.",
+			"shuna":"The way the thread twists tells me which hand held it.",
+			"souei":"Stay low. Read the cuts from the roots up.",
+			"shion":"I can reach that branch. Please stand well back.",
+			"benimaru":"Two sets of tracks. Somewhere along the way they fell into step."}[speaker]
+		lines.append([PartyBook.NAMES[party.selected],reply,PartyBook.STUDIES[party.selected],0])
+	elif game.player.human:
+		lines.append(["Rimuru","It's easier to see the road from up here. Easier to miss what's underfoot, too.",1,0])
+	game._tell("note",lines)
+	game.signs.queue_redraw()
+	return true

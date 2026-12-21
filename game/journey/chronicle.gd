@@ -58,6 +58,7 @@ func sync() -> void:
 	book.shizu_complete = current.step>=3
 	book.form = form
 	party.campaign(current,routes(),chapter())
+	party.request_bonds = requests.bonds()
 	journal = "%d / 22   •   %d memories"%[history.size(),memories.size()]
 
 
@@ -128,6 +129,7 @@ func request(id: String,event: String,answer := -1) -> String:
 	if not checkpoint():
 		requests.rows = before
 		current.bag.assign(stock)
+		sync()
 		return "Could not save. Request unchanged."
 	EventBus.quest_updated.emit(StringName(id),StringName(requests.stage(id)))
 	return ""
@@ -240,7 +242,7 @@ static func restore(data: Dictionary,active: int) -> Chronicle:
 	if flags.form not in (["slime","human"] if progress>=3 else ["slime"]):
 		return null
 	c.form = flags.form
-	c.party = PartyBook.decode(kit.get("party"),c.current,c.routes(),c.chapter())
+	c.party = PartyBook.decode(kit.get("party"),c.current,c.routes(),c.chapter(),c.requests.bonds())
 	if not c.party or (progress>=1 and not ("ranga" in c.party.recruited and "gobta" in c.party.recruited)):
 		return null
 	c.sync()

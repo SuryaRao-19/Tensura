@@ -106,7 +106,7 @@ func handle(game: Node,key: String,choice: int) -> bool:
 
 func nearby(game: Node) -> String:
 	for id: String in game.c.requests.active_at(game.anchor):
-		if game.player.position.distance_to(game.room.request_point(id))<=26:
+		if game.player.position.distance_to(task.point(game.room,id))<=26:
 			return id
 	return ""
 
@@ -114,6 +114,8 @@ func nearby(game: Node) -> String:
 func investigate(game: Node,id: String) -> void:
 	selected = id
 	var q := Registry.lookup("quests",id)
+	if task.follow(game,id):
+		return
 	if id in task.TESTS:
 		task.step = 0
 		task.prompt(game,id)

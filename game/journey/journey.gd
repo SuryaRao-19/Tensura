@@ -514,7 +514,7 @@ func _markers() -> void:
 		_marker(turn,-1,Color("ffe37e"))
 	if battle.foes.is_empty():
 		for id: String in c.requests.active_at(anchor):
-			var point: Vector2 = room.request_point(id)
+			var point: Vector2 = board.task.point(room,id)
 			hud.request_marks.append(point)
 			_prop(point,"tracks" if Registry.lookup("quests",id).field("action")=="track" else "request")
 			_marker(point,-1,board.INK)

@@ -62,6 +62,7 @@ var cooldown := 0.0
 var mounted := false
 var story := false
 var town: Village
+var request_bonds := {}
 var routes := ["cave_entry","cave_pool","cave_depths","serpent_pit"]
 
 
@@ -112,7 +113,7 @@ func invite(i: int) -> bool:
 func score(i: int) -> int:
 	if i<0 or i>=CAST.size():
 		return 0
-	var total := 0
+	var total: int = request_bonds.get(CAST[i],0)
 	for room: String in routes:
 		for action in ["link","clear"]:
 			total += int(marks.has(CAST[i]+"/"+room+"/"+action))
@@ -267,7 +268,7 @@ func snapshot() -> Dictionary:
 		"marks":marks.duplicate(),"talks":talks.duplicate()}
 
 
-static func decode(data: Variant, world: Village = null, places := [], current_chapter := "") -> PartyBook:
+static func decode(data: Variant, world: Village = null, places := [], current_chapter := "", bonds := {}) -> PartyBook:
 	if not data is Dictionary or data.size()!=6 or not _number(data.get("version"),2) or data.version!=1:
 		return null
 	if not data.get("recruited") is Array or not data.get("marks") is Dictionary or not data.get("talks") is Dictionary:
@@ -275,6 +276,7 @@ static func decode(data: Variant, world: Village = null, places := [], current_c
 	var result := PartyBook.new()
 	if world:
 		result.campaign(world,places,current_chapter)
+		result.request_bonds = bonds.duplicate()
 	for id: Variant in data.recruited:
 		if not id is String or id in result.recruited or not result.invite(CAST.find(id)):
 			return null
