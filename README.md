@@ -4,6 +4,16 @@ Surya Rao · LucidForge Studios · Unofficial fan project · Rights review pendi
 
 ![Ifrit prepares a flame attack in the Ember Ring](docs/m09/ifrit.png)
 
+**M13 · QA and Windows export (`0.13.0`).** All **M00–M14** milestones are complete at the automated-verification & export level (**13 scripts, 144/144 tests, 5,615 asserts**, `combat-30`/`combat-60` **17/17**, zero errors/warnings/orphans/leaks, **24/24** authored maps). Clean-room `python tools/ci.py --export` packages `builds/TempestOrigins-M13-Windows.zip` (`TempestOrigins.exe`, `.pck`, `NOTICES.txt`). Live hardware playtesting, art approvals, canon verification and IP/rights clearance remain open before any public release.
+
+[M13 QA & export](docs/m13/README.md) · [M13 evidence](docs/m13/evidence.txt) · [M14 multiplayer design](docs/m14/README.md) · [M12 endgame](docs/m12/README.md) · [M11 presentation](docs/m11/README.md) · [M10 side quests](docs/m10/README.md)
+
+**M12 · Endgame and polish.** Choose **Practice → Boss rush** for the isolated 5-boss noncanon rematch gauntlet (timer, S/A/B/C rating, Survival waves, modifiers, Astral Echo). After epilogue credits, village travel unlocks the noncanon **Developer Sanctuary** (`developer_room`) with Surya Rao / LucidForge Studios credits, completion %, and 10 achievements (3 hidden).
+
+**M11 · Presentation and accessibility.** Open **Settings → Audio mixer** for independent Music, SFX and UI sliders across eight original procedural offline looping regional themes with 1.0s crossfade and a Great Sage chime. Open **Settings → Access & display** for screen shake, reduced flashes, high-contrast status tags (`[PSN]`, `[WEB]`, `[SHD]`), text speed, optional CRT scanlines (off by default), and fullscreen. Press **Tab** in dialogue for the 24-line history log.
+
+**M10 · Side quests and exploration.** Press **O** (or **LT + L3**) for twenty branching Jura requests, **Y** (or **LT + Start**) from the village to revisit discovered roads, and explore Cedar Hollow (slime shortcut after naming), four retryable puzzles, fishing, fourteen clue trails, seventeen landmarks, watch periods, weather, three roadside traders, and three optional noncanon rare challengers with safe east escape.
+
 **M09 · Chapters 2–7 and epilogue.** Continue a Chapter 1 slot and choose **Enter Jura** at the forest exit. Follow the green marker and press Enter at objectives or the village square. Use I for the field diary, M for the map and B for a quick item. Bring Ifrit and the Orc Disaster under control, then press G at the gold seal. The campaign saves at each new stop.
 
 [Campaign guide and playtest](docs/m09/README.md) · [Evidence](docs/m09/evidence.txt) · [Open canon and licensing checks](docs/m09/canon.csv) · [Village festival](docs/m08/festival.png)
