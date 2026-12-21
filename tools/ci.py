@@ -153,7 +153,8 @@ def pipeline(tmp, export):
                              "branch.dialogue" in line for line in packed), "Test content in build")
     required = ["data/catalog.json", "assets/notices.txt", "ui/title.tscn.remap",
                 "ui/crt_overlay.gdc", "ui/screen_transition.gdc", "audio/audio_service.gdc",
-                "hd2d/hd2d_textures.gdc", "hd2d/hd2d_cave.gdc",
+                "hd2d/hd2d_textures.gdc", "hd2d/hd2d_sprite.gdc", "hd2d/hd2d_cave.gdc",
+                "assets/hd2d_cast/manifest.json",
                 "shaders/water_hd2d.gdshader", "shaders/magic_ring.gdshader", "shaders/transition.gdshader",
                 "shaders/slash_arc.gdshader",
                 "world/exploration.tscn.remap", "world/trial.tscn.remap"]

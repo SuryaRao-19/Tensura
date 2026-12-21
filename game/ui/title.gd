@@ -126,7 +126,7 @@ func _show_page(next: String, selected := 0) -> void:
 			_button("Exit", 227, _show_page.bind("exit"))
 		"practice":
 			_label("Practice & Showcase", 30, 44, 16)
-			_button("HD-2D Showcase", 77, ScreenTransition.transition_to.bind(&"hd2d", 0))
+			_button("Play 2.5D (HD-2D)", 77, ScreenTransition.transition_to.bind(&"hd2d", 0))
 			_button("Companions", 99, ScreenTransition.transition_to.bind(&"party", 1))
 			_button("Explore the cave", 121, ScreenTransition.transition_to.bind(&"cave", 2))
 			_button("Serpent trial", 143, ScreenTransition.transition_to.bind(&"trial", 0))

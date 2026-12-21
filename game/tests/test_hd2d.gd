@@ -41,12 +41,25 @@ func test_hd2d_sanctuary_scene_structure_and_actions() -> void:
 	assert_eq(scene.crystals.size(), 6)
 	assert_eq(scene.wisps.size(), 3)
 	assert_false(scene.human_form)
+	assert_eq(Hd2dSprite.cast_ids().size(), 7)
 	scene.toggle_form()
 	assert_true(scene.human_form)
 	scene.perform_slash(Color("67e8f9"), 3.0)
 	assert_eq(scene.slashes.size(), 1)
 	scene.toggle_form()
 	assert_false(scene.human_form)
+	# Switch through all 3 connected 2.5D realms and verify boss combat.
+	scene.load_realm("tempest")
+	assert_eq(scene.realm, "tempest")
+	assert_eq(scene.npcs.size(), 2)
+	assert_true(scene.companion.visible)
+	scene.load_realm("ember_ring")
+	assert_eq(scene.realm, "ember_ring")
+	assert_not_null(scene.boss_node)
+	var before_hp: int = scene.boss_hp
+	scene.hero.position = scene.boss_node.position + Vector3(-1.5, 0, 0)
+	scene.perform_slash(Color("38bdf8"), 3.2, 22, 0.0)
+	assert_eq(scene.boss_hp, before_hp - 44)
 	await get_tree().process_frame
 
 

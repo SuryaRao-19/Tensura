@@ -1,25 +1,45 @@
 extends Node3D
-## True HD-2D Storm Dragon Sanctuary: real 3D lighting, shadows, GLSL water, bloom, fog,
-## particles, tilt-shift camera, animated Rimuru billboard, dash afterimages & spell VFX.
+## Connected 3-Realm True 2.5D HD-2D Action RPG:
+##   0: Storm Dragon Sanctuary (cave, glowing water, arcane altar, animated wisps)
+##   1: Tempest Square at Dusk (forest, river bridge, lanterns, Shuna, Goblin, Ranga companion)
+##   2: Ember Ring (volcanic magma arena, animated Ifrit boss with 2 phases & telegraphs)
 
 @export var diorama_only := false
 
+const REALMS := ["sanctuary", "tempest", "ember_ring"]
+const REALM_TITLES := {
+	"sanctuary": ["STORM DRAGON SANCTUARY", "ACT I   ·   CAVE OF AWAKENING"],
+	"tempest": ["TEMPEST SQUARE", "ACT II   ·   FOREST AT DUSK"],
+	"ember_ring": ["THE EMBER RING", "BOSS   ·   IFRIT, LORD OF FLAME"]
+}
+
+var realm := "sanctuary"
 var cam := Camera3D.new()
 var env_node := WorldEnvironment.new()
+var stage_root := Node3D.new()
 var hero := Node3D.new()
-var hero_sprite := Sprite3D.new()
+var hero_sprite := Hd2dSprite.new()
 var hero_light := OmniLight3D.new()
-var magic_ring := MeshInstance3D.new()
+var companion := Hd2dSprite.new()
+var magic_ring: MeshInstance3D
 var lanterns: Array[OmniLight3D] = []
 var crystals: Array[MeshInstance3D] = []
 var wisps: Array[Dictionary] = []
+var npcs: Array[Dictionary] = []
+var portals: Array[Dictionary] = []
 var slashes: Array[Dictionary] = []
 var ghosts: Array[Dictionary] = []
+var projectiles: Array[Dictionary] = []
+var damage_pops: Array[Dictionary] = []
+var boss_node: Hd2dSprite
+var boss_hp := 0
+var boss_max := 220
+var boss_phase := 1
+var boss_timer := 0.0
+var boss_defeated := false
 
 var floor_tex: Dictionary
 var wall_tex: Dictionary
-var slime_tex: ImageTexture
-var human_tex: ImageTexture
 var human_form := false
 var cam_mode := 0
 var elapsed := 0.0
@@ -27,78 +47,99 @@ var vel := Vector3.ZERO
 var height_y := 0.0
 var vel_y := 0.0
 var facing_x := 1.0
-var dash_cd := 0.0
 var ghost_timer := 0.0
 var hitstop := 0.0
 var shake := 0.0
 var combo := 0
-var intro_time := 3.6
+var hero_hp := 100
+var hero_mp := 100.0
+var hero_invuln := 0.0
+var intro_time := 3.4
+var dialog_text := ""
+var dialog_speaker := ""
 var hud_layer := CanvasLayer.new()
 var hud_ctrl := Control.new()
 var burst_particles := CPUParticles3D.new()
 var banner_tex: GradientTexture2D
+var sun_light: DirectionalLight3D
 
 
 func _ready() -> void:
 	floor_tex = Hd2dTextures.stone_floor()
 	wall_tex = Hd2dTextures.cliff_wall()
-	slime_tex = Hd2dTextures.slime_sprite()
-	_load_human_texture()
-	_build_environment()
-	_build_sanctuary()
-	_build_water()
-	_build_hero()
-	_build_particles()
+	_build_core_rig()
+	load_realm("sanctuary")
 	if not diorama_only:
-		_build_wisps()
 		_build_hud()
-		AudioService.play_theme("cave")
-	_update_camera(0.0, true)
 
 
-func _load_human_texture() -> void:
-	var atlas := StudyCatalog.new()
-	var img := atlas.TURNS.get_image()
-	var rect: Rect2i = atlas.view(atlas.data.studies[1], 0)
-	if img and rect.size.x > 0:
-		human_tex = ImageTexture.create_from_image(img.get_region(rect))
-	else:
-		human_tex = slime_tex
-
-
-func _build_environment() -> void:
+func _build_core_rig() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("070a14")
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("2a365c")
-	env.ambient_light_energy = 0.9
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 1.15
 	env.glow_enabled = true
-	env.glow_intensity = 0.95
+	env.glow_intensity = 0.92
 	env.glow_strength = 1.05
-	env.glow_bloom = 0.28
+	env.glow_bloom = 0.25
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 	env.fog_enabled = true
-	env.fog_light_color = Color("101830")
-	env.fog_density = 0.042
+	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	env.fog_density = 0.036
 	env.fog_sky_affect = 0.5
 	env_node.environment = env
 	add_child(env_node)
 
-	var moon := DirectionalLight3D.new()
-	moon.light_color = Color("86b3ff")
-	moon.light_energy = 1.2
-	moon.rotation_degrees = Vector3(-52, -32, 0)
-	moon.shadow_enabled = true
-	add_child(moon)
+	sun_light = DirectionalLight3D.new()
+	sun_light.rotation_degrees = Vector3(-52, -32, 0)
+	sun_light.shadow_enabled = true
+	add_child(sun_light)
 
 	cam.fov = 38.0
 	cam.near = 0.1
 	cam.far = 90.0
 	add_child(cam)
 	cam.make_current()
+
+	add_child(stage_root)
+
+	hero.position = Vector3(0.0, 0.26, -0.15)
+	add_child(hero)
+	hero_sprite.setup("rimuru_slime", 0.036)
+	hero_sprite.position = Vector3(0.0, 0.62, 0.0)
+	hero.add_child(hero_sprite)
+
+	hero_light.light_color = Color("5fe3ff")
+	hero_light.light_energy = 1.75
+	hero_light.omni_range = 4.6
+	hero_light.position = Vector3(0.0, 0.85, 0.4)
+	hero.add_child(hero_light)
+
+	companion.setup("direwolf", 0.034)
+	companion.visible = false
+	add_child(companion)
+
+	burst_particles.one_shot = true
+	burst_particles.emitting = false
+	burst_particles.amount = 28
+	burst_particles.lifetime = 0.52
+	burst_particles.explosiveness = 0.95
+	burst_particles.direction = Vector3(0, 1, 0)
+	burst_particles.spread = 115.0
+	burst_particles.initial_velocity_min = 2.0
+	burst_particles.initial_velocity_max = 4.8
+	burst_particles.gravity = Vector3(0, -5.0, 0)
+	var bquad := QuadMesh.new()
+	bquad.size = Vector2(0.22, 0.22)
+	burst_particles.mesh = bquad
+	var bmat := StandardMaterial3D.new()
+	bmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	bmat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	bmat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	bmat.albedo_texture = Hd2dTextures.soft_dot(Color("7cf4ff"))
+	burst_particles.material_override = bmat
+	add_child(burst_particles)
 
 
 func _stone_mat(tex: Dictionary, uv_scale: Vector3, tint := Color.WHITE) -> StandardMaterial3D:
@@ -115,39 +156,201 @@ func _stone_mat(tex: Dictionary, uv_scale: Vector3, tint := Color.WHITE) -> Stan
 	return mat
 
 
-func _build_sanctuary() -> void:
-	# Main elevated flagstone platform.
+func _clear_stage() -> void:
+	for child in stage_root.get_children():
+		stage_root.remove_child(child)
+		child.queue_free()
+	for s: Dictionary in slashes:
+		s.node.queue_free()
+	slashes.clear()
+	for p: Dictionary in projectiles:
+		p.node.queue_free()
+	projectiles.clear()
+	for g: Dictionary in ghosts:
+		g.node.queue_free()
+	ghosts.clear()
+	lanterns.clear()
+	crystals.clear()
+	wisps.clear()
+	npcs.clear()
+	portals.clear()
+	damage_pops.clear()
+	boss_node = null
+	dialog_text = ""
+
+
+func load_realm(target: String, spawn_x := 0.0) -> void:
+	if target not in REALMS:
+		return
+	realm = target
+	_clear_stage()
+	intro_time = 3.2
+	hero.position = Vector3(spawn_x, 0.26 if target == "sanctuary" else 0.04, -0.15 if target == "sanctuary" else 0.2)
+	companion.visible = (target == "tempest" and not diorama_only)
+	companion.position = hero.position + Vector3(-1.3, 0.9, 0.4)
+
+	var env := env_node.environment
+	if target == "sanctuary":
+		env.background_color = Color("070a14")
+		env.ambient_light_color = Color("2a365c")
+		env.fog_light_color = Color("101830")
+		env.fog_density = 0.038
+		sun_light.light_color = Color("86b3ff")
+		sun_light.light_energy = 1.25
+		_build_sanctuary_stage()
+		if not diorama_only:
+			AudioService.play_theme("cave")
+	elif target == "tempest":
+		env.background_color = Color("261b3a")
+		env.ambient_light_color = Color("7b5a6f")
+		env.fog_light_color = Color("3a2645")
+		env.fog_density = 0.026
+		sun_light.light_color = Color("ffb578")
+		sun_light.light_energy = 1.7
+		_build_tempest_stage()
+		if not diorama_only:
+			AudioService.play_theme("village")
+	else:
+		env.background_color = Color("18070d")
+		env.ambient_light_color = Color("5c2020")
+		env.fog_light_color = Color("2e0e14")
+		env.fog_density = 0.036
+		sun_light.light_color = Color("ff7840")
+		sun_light.light_energy = 1.5
+		_build_ember_stage()
+		if not diorama_only:
+			AudioService.play_theme("boss")
+	_update_camera(0.0, true)
+
+
+func _add_water(deep: Color, shallow: Color, glow: Color, speed := 1.25) -> void:
+	var water := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(36.0, 26.0)
+	plane.subdivide_width = 48
+	plane.subdivide_depth = 36
+	water.mesh = plane
+	water.position = Vector3(0.0, -0.58, -1.5)
+	var wmat := ShaderMaterial.new()
+	wmat.shader = preload("res://shaders/water_hd2d.gdshader")
+	wmat.set_shader_parameter("deep_color", deep)
+	wmat.set_shader_parameter("shallow_color", shallow)
+	wmat.set_shader_parameter("glow_color", glow)
+	wmat.set_shader_parameter("wave_speed", speed)
+	water.material_override = wmat
+	stage_root.add_child(water)
+
+
+func _add_motes(col: Color, amount := 64) -> void:
+	var motes := CPUParticles3D.new()
+	motes.amount = amount
+	motes.lifetime = 5.2
+	motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	motes.emission_box_extents = Vector3(8.5, 3.0, 5.5)
+	motes.position = Vector3(0.0, 2.2, -1.2)
+	motes.direction = Vector3(0.15, 1.0, 0.0)
+	motes.spread = 35.0
+	motes.gravity = Vector3.ZERO
+	motes.initial_velocity_min = 0.2
+	motes.initial_velocity_max = 0.65
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.15, 0.15)
+	motes.mesh = quad
+	var pmat := StandardMaterial3D.new()
+	pmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	pmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pmat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	pmat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	pmat.albedo_texture = Hd2dTextures.soft_dot(col)
+	motes.material_override = pmat
+	stage_root.add_child(motes)
+
+
+func _add_portal(pos: Vector3, dest: String, dest_x: float, label: String, col: Color) -> void:
+	var ring := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(2.1, 2.1)
+	ring.mesh = quad
+	ring.position = pos + Vector3(0, 1.05, 0)
+	var rmat := ShaderMaterial.new()
+	rmat.shader = preload("res://shaders/magic_ring.gdshader")
+	rmat.set_shader_parameter("core_color", col)
+	rmat.set_shader_parameter("rim_color", Color.WHITE)
+	rmat.set_shader_parameter("speed", 3.2)
+	ring.material_override = rmat
+	stage_root.add_child(ring)
+	var pl := OmniLight3D.new()
+	pl.position = pos + Vector3(0, 1.1, 0.3)
+	pl.light_color = col
+	pl.light_energy = 2.4
+	pl.omni_range = 4.2
+	stage_root.add_child(pl)
+	portals.append({"pos": pos, "dest": dest, "spawn_x": dest_x, "label": label, "node": ring})
+
+
+func _build_pillar(pos: Vector3, flame_col: Color, stone_tint := Color("b8c4e0")) -> void:
+	var pillar := MeshInstance3D.new()
+	var pm := BoxMesh.new()
+	pm.size = Vector3(0.85, 4.2, 0.85)
+	pillar.mesh = pm
+	pillar.position = pos + Vector3(0, 2.1, 0)
+	pillar.material_override = _stone_mat(wall_tex, Vector3(1.0, 2.2, 1.0), stone_tint)
+	stage_root.add_child(pillar)
+
+	var lamp := MeshInstance3D.new()
+	var lm := SphereMesh.new()
+	lm.radius = 0.20
+	lm.height = 0.40
+	lamp.mesh = lm
+	lamp.position = pos + Vector3(0, 3.1, 0.62)
+	var lmat := StandardMaterial3D.new()
+	lmat.albedo_color = flame_col.lightened(0.4)
+	lmat.emission_enabled = true
+	lmat.emission = flame_col
+	lmat.emission_energy_multiplier = 3.8
+	lamp.material_override = lmat
+	stage_root.add_child(lamp)
+
+	var light := OmniLight3D.new()
+	light.position = lamp.position
+	light.light_color = flame_col.lightened(0.2)
+	light.light_energy = 2.9
+	light.omni_range = 8.8
+	light.shadow_enabled = true
+	stage_root.add_child(light)
+	lanterns.append(light)
+
+
+func _build_sanctuary_stage() -> void:
 	var deck := MeshInstance3D.new()
-	var deck_mesh := BoxMesh.new()
-	deck_mesh.size = Vector3(13.0, 1.2, 8.2)
-	deck.mesh = deck_mesh
+	var dm := BoxMesh.new()
+	dm.size = Vector3(13.0, 1.2, 8.2)
+	deck.mesh = dm
 	deck.position = Vector3(0.0, -0.6, 0.0)
 	deck.material_override = _stone_mat(floor_tex, Vector3(6.5, 4.0, 1.0))
-	add_child(deck)
+	stage_root.add_child(deck)
 
-	# Central raised circular altar.
 	var altar := MeshInstance3D.new()
-	var altar_mesh := CylinderMesh.new()
-	altar_mesh.top_radius = 2.15
-	altar_mesh.bottom_radius = 2.45
-	altar_mesh.height = 0.24
-	altar.mesh = altar_mesh
+	var am := CylinderMesh.new()
+	am.top_radius = 2.15
+	am.bottom_radius = 2.45
+	am.height = 0.24
+	altar.mesh = am
 	altar.position = Vector3(0.0, 0.12, -0.3)
 	altar.material_override = _stone_mat(floor_tex, Vector3(3.0, 3.0, 1.0), Color("c9d3f2"))
-	add_child(altar)
+	stage_root.add_child(altar)
 
-	# Glowing rotating arcane rune circle on altar.
-	var ring_mesh := QuadMesh.new()
-	ring_mesh.size = Vector2(4.1, 4.1)
-	magic_ring.mesh = ring_mesh
+	magic_ring = MeshInstance3D.new()
+	var rm := QuadMesh.new()
+	rm.size = Vector2(4.1, 4.1)
+	magic_ring.mesh = rm
 	magic_ring.rotation_degrees = Vector3(-90, 0, 0)
 	magic_ring.position = Vector3(0.0, 0.26, -0.3)
-	var ring_mat := ShaderMaterial.new()
-	ring_mat.shader = preload("res://shaders/magic_ring.gdshader")
-	magic_ring.material_override = ring_mat
-	add_child(magic_ring)
+	var rmat := ShaderMaterial.new()
+	rmat.shader = preload("res://shaders/magic_ring.gdshader")
+	magic_ring.material_override = rmat
+	stage_root.add_child(magic_ring)
 
-	# Dramatic background cliff wall.
 	for i in 7:
 		var wall := MeshInstance3D.new()
 		var box := BoxMesh.new()
@@ -155,42 +358,11 @@ func _build_sanctuary() -> void:
 		wall.mesh = box
 		wall.position = Vector3(-13.5 + i * 4.5, 2.4, -7.8 - (i % 2) * 0.9)
 		wall.material_override = _stone_mat(wall_tex, Vector3(2.2, 3.5, 1.0))
-		add_child(wall)
+		stage_root.add_child(wall)
 
-	# Four carved stone pillars with flickering amber lanterns casting shadows.
 	for pos: Vector3 in [Vector3(-4.8, 0, -2.9), Vector3(4.8, 0, -2.9), Vector3(-5.2, 0, 2.4), Vector3(5.2, 0, 2.4)]:
-		var pillar := MeshInstance3D.new()
-		var pm := BoxMesh.new()
-		pm.size = Vector3(0.85, 4.2, 0.85)
-		pillar.mesh = pm
-		pillar.position = pos + Vector3(0, 2.1, 0)
-		pillar.material_override = _stone_mat(wall_tex, Vector3(1.0, 2.2, 1.0), Color("b8c4e0"))
-		add_child(pillar)
+		_build_pillar(pos, Color("ffab4a"))
 
-		var lamp := MeshInstance3D.new()
-		var lm := SphereMesh.new()
-		lm.radius = 0.20
-		lm.height = 0.40
-		lamp.mesh = lm
-		lamp.position = pos + Vector3(0, 3.1, 0.62)
-		var lmat := StandardMaterial3D.new()
-		lmat.albedo_color = Color("ffd27a")
-		lmat.emission_enabled = true
-		lmat.emission = Color("ffab4a")
-		lmat.emission_energy_multiplier = 4.5
-		lamp.material_override = lmat
-		add_child(lamp)
-
-		var light := OmniLight3D.new()
-		light.position = lamp.position
-		light.light_color = Color("ffbe6e")
-		light.light_energy = 2.9
-		light.omni_range = 8.5
-		light.shadow_enabled = true
-		add_child(light)
-		lanterns.append(light)
-
-	# Bioluminescent faceted hexagonal crystal spire clusters (jewel tones, crisp bloom).
 	var spots := [
 		[Vector3(-3.3, 0.15, -3.5), Color("7c3aed"), Color("c4b5fd")],
 		[Vector3(3.4, 0.15, -3.4), Color("06b6d4"), Color("a5f3fc")],
@@ -223,121 +395,135 @@ func _build_sanctuary() -> void:
 			spire.rotation_degrees = Vector3((k - 1) * 11.0, k * 37.0, (1 - k) * 16.0)
 			spire.material_override = cmat
 			group.add_child(spire)
-		add_child(group)
+		stage_root.add_child(group)
 		crystals.append(group)
+		var cl := OmniLight3D.new()
+		cl.position = s[0] + Vector3(0, 1.1, 0.4)
+		cl.light_color = col
+		cl.light_energy = 2.0
+		cl.omni_range = 6.5
+		stage_root.add_child(cl)
 
-		var clight := OmniLight3D.new()
-		clight.position = s[0] + Vector3(0, 1.1, 0.4)
-		clight.light_color = col
-		clight.light_energy = 2.0
-		clight.omni_range = 6.5
-		add_child(clight)
+	_add_water(Color(0.03, 0.14, 0.28, 0.88), Color(0.11, 0.56, 0.72, 0.78), Color(0.55, 0.95, 1.0, 1.0))
+	_add_motes(Color("c4b5fd"), 64)
 
-
-func _build_water() -> void:
-	var water := MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(36.0, 26.0)
-	plane.subdivide_width = 48
-	plane.subdivide_depth = 36
-	water.mesh = plane
-	water.position = Vector3(0.0, -0.58, -1.5)
-	var wmat := ShaderMaterial.new()
-	wmat.shader = preload("res://shaders/water_hd2d.gdshader")
-	water.material_override = wmat
-	add_child(water)
+	if not diorama_only:
+		for i in 3:
+			var sp := Hd2dSprite.new()
+			sp.setup("ember_wisp", 0.042)
+			var home: Vector3 = [Vector3(-3.2, 0.95, 0.4), Vector3(3.1, 0.95, -0.6), Vector3(0.0, 0.95, -2.3)][i]
+			sp.position = home
+			stage_root.add_child(sp)
+			wisps.append({"node": sp, "home": home, "hp": 3, "respawn": 0.0, "flash": 0.0, "phase": i * 2.1})
+		_add_portal(Vector3(5.3, 0.0, 0.2), "tempest", -4.3, "Tempest Square", Color("a78bfa"))
 
 
-func _build_hero() -> void:
-	hero.position = Vector3(0.0, 0.26, -0.15)
-	add_child(hero)
-	hero_sprite.texture = slime_tex
-	hero_sprite.pixel_size = 0.040
-	hero_sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	hero_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	hero_sprite.shaded = false
-	hero_sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	hero_sprite.position = Vector3(0.0, 0.56, 0.0)
-	hero.add_child(hero_sprite)
-
-	hero_light.light_color = Color("5fe3ff")
-	hero_light.light_energy = 1.65
-	hero_light.omni_range = 4.5
-	hero_light.position = Vector3(0.0, 0.85, 0.4)
-	hero.add_child(hero_light)
-
-
-func _build_particles() -> void:
-	var motes := CPUParticles3D.new()
-	motes.amount = 64
-	motes.lifetime = 5.5
-	motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	motes.emission_box_extents = Vector3(8.5, 3.0, 5.5)
-	motes.position = Vector3(0.0, 2.2, -1.2)
-	motes.direction = Vector3(0.15, 1.0, 0.0)
-	motes.spread = 35.0
-	motes.gravity = Vector3.ZERO
-	motes.initial_velocity_min = 0.18
-	motes.initial_velocity_max = 0.55
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.14, 0.14)
-	motes.mesh = quad
-	var pmat := StandardMaterial3D.new()
-	pmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	pmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	pmat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	pmat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	pmat.albedo_texture = Hd2dTextures.soft_dot(Color("c9b6ff"))
-	pmat.albedo_color = Color(0.85, 0.78, 1.0, 0.75)
-	motes.material_override = pmat
-	add_child(motes)
-
-	burst_particles.one_shot = true
-	burst_particles.emitting = false
-	burst_particles.amount = 28
-	burst_particles.lifetime = 0.55
-	burst_particles.explosiveness = 0.95
-	burst_particles.direction = Vector3(0, 1, 0)
-	burst_particles.spread = 110.0
-	burst_particles.initial_velocity_min = 2.0
-	burst_particles.initial_velocity_max = 4.6
-	burst_particles.gravity = Vector3(0, -5.0, 0)
-	var bquad := QuadMesh.new()
-	bquad.size = Vector2(0.22, 0.22)
-	burst_particles.mesh = bquad
-	var bmat := StandardMaterial3D.new()
-	bmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	bmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	bmat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	bmat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	bmat.albedo_texture = Hd2dTextures.soft_dot(Color("7cf4ff"))
-	burst_particles.material_override = bmat
-	add_child(burst_particles)
+func _build_tree(pos: Vector3, scale_f := 1.0) -> void:
+	var trunk := MeshInstance3D.new()
+	var tm := CylinderMesh.new()
+	tm.top_radius = 0.22 * scale_f
+	tm.bottom_radius = 0.30 * scale_f
+	tm.height = 1.9 * scale_f
+	trunk.mesh = tm
+	trunk.position = pos + Vector3(0, 0.95 * scale_f, 0)
+	var tmat := StandardMaterial3D.new()
+	tmat.albedo_color = Color("4a2e25")
+	tmat.roughness = 0.9
+	trunk.material_override = tmat
+	stage_root.add_child(trunk)
+	for tier in 3:
+		var cone := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.06
+		cm.bottom_radius = (1.45 - tier * 0.34) * scale_f
+		cm.height = (1.5 - tier * 0.12) * scale_f
+		cm.radial_segments = 7
+		cone.mesh = cm
+		cone.position = pos + Vector3(0, (2.15 + tier * 0.85) * scale_f, 0)
+		var lmat := StandardMaterial3D.new()
+		lmat.albedo_color = Color("1f4d3b").lerp(Color("3b7a57"), tier * 0.35)
+		lmat.roughness = 0.85
+		cone.material_override = lmat
+		stage_root.add_child(cone)
 
 
-func _build_wisps() -> void:
-	var starts := [Vector3(-3.2, 0.75, 0.4), Vector3(3.1, 0.75, -0.6), Vector3(0.0, 0.75, -2.1)]
-	for i in starts.size():
-		var w := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = 0.28
-		sm.height = 0.56
-		w.mesh = sm
-		var wmat := StandardMaterial3D.new()
-		var col := Color("c084fc") if i % 2 == 0 else Color("5eead4")
-		wmat.albedo_color = col
-		wmat.emission_enabled = true
-		wmat.emission = col
-		wmat.emission_energy_multiplier = 3.5
-		w.material_override = wmat
-		w.position = starts[i]
-		add_child(w)
-		wisps.append({"node": w, "home": starts[i], "hp": 3, "respawn": 0.0, "flash": 0.0, "phase": i * 2.1})
+func _build_tempest_stage() -> void:
+	var ground := MeshInstance3D.new()
+	var gm := BoxMesh.new()
+	gm.size = Vector3(14.5, 1.2, 9.0)
+	ground.mesh = gm
+	ground.position = Vector3(0.0, -0.6, 0.0)
+	ground.material_override = _stone_mat(floor_tex, Vector3(7.0, 4.5, 1.0), Color("8ea885"))
+	stage_root.add_child(ground)
+
+	# Cozy stone walkway.
+	var road := MeshInstance3D.new()
+	var rm := BoxMesh.new()
+	rm.size = Vector3(13.2, 0.08, 2.5)
+	road.mesh = rm
+	road.position = Vector3(0.0, 0.04, 0.2)
+	road.material_override = _stone_mat(floor_tex, Vector3(6.0, 1.2, 1.0), Color("ebd2b2"))
+	stage_root.add_child(road)
+
+	for x_pos: float in [-5.8, -3.5, -1.2, 1.6, 4.0, 6.2]:
+		_build_tree(Vector3(x_pos, 0.0, -3.6 - absf(sin(x_pos)) * 1.4), 0.95 + fposmod(absf(x_pos), 0.35))
+
+	for pos: Vector3 in [Vector3(-4.2, 0, -2.0), Vector3(0.0, 0, -2.2), Vector3(4.2, 0, -2.0)]:
+		_build_pillar(pos, Color("ffd166"), Color("d9c0a3"))
+
+	_add_water(Color(0.08, 0.16, 0.34, 0.9), Color(0.28, 0.42, 0.62, 0.8), Color(1.0, 0.78, 0.56, 1.0), 0.95)
+	_add_motes(Color("ffd98a"), 56)
+
+	var shuna := Hd2dSprite.new()
+	shuna.setup("shuna", 0.036)
+	shuna.position = Vector3(-1.4, 1.15, -1.1)
+	shuna.play("wave")
+	stage_root.add_child(shuna)
+	npcs.append({"node": shuna, "name": "Shuna", "line": "Tempest is peaceful at dusk. Follow the east portal to face Ifrit in the Ember Ring!"})
+
+	var scout := Hd2dSprite.new()
+	scout.setup("goblin_scout", 0.035)
+	scout.position = Vector3(1.8, 1.12, -1.0)
+	stage_root.add_child(scout)
+	npcs.append({"node": scout, "name": "Gobta", "line": "Whoa, Rimuru-sama! Water Blade (Q) hits Ifrit twice as hard!"})
+
+	_add_portal(Vector3(-5.5, 0.0, 0.2), "sanctuary", 4.1, "Sanctuary", Color("38e8ff"))
+	_add_portal(Vector3(5.5, 0.0, 0.2), "ember_ring", -4.2, "Ember Ring (Boss)", Color("ff6b35"))
+
+
+func _build_ember_stage() -> void:
+	var arena := MeshInstance3D.new()
+	var am := CylinderMesh.new()
+	am.top_radius = 6.2
+	am.bottom_radius = 6.6
+	am.height = 1.2
+	am.radial_segments = 24
+	arena.mesh = am
+	arena.position = Vector3(0.0, -0.6, 0.0)
+	arena.material_override = _stone_mat(floor_tex, Vector3(5.0, 5.0, 1.0), Color("6e4a4e"))
+	stage_root.add_child(arena)
+
+	for pos: Vector3 in [Vector3(-4.2, 0, -2.9), Vector3(4.2, 0, -2.9), Vector3(-4.2, 0, 2.7), Vector3(4.2, 0, 2.7)]:
+		_build_pillar(pos, Color("ff5c26"), Color("5a3b42"))
+
+	_add_water(Color(0.26, 0.04, 0.02, 0.96), Color(0.86, 0.22, 0.06, 0.92), Color(1.0, 0.68, 0.18, 1.0), 1.6)
+	_add_motes(Color("ff9248"), 72)
+
+	boss_node = Hd2dSprite.new()
+	boss_node.setup("ifrit", 0.042)
+	boss_node.position = Vector3(1.6, 1.95, -0.6)
+	stage_root.add_child(boss_node)
+	boss_hp = boss_max
+	boss_phase = 1
+	boss_timer = 1.8
+	boss_defeated = false
+
+	_add_portal(Vector3(-5.2, 0.0, 0.2), "tempest", 4.1, "Tempest Square", Color("ffd166"))
 
 
 func _build_hud() -> void:
 	var bgrad := Gradient.new()
-	bgrad.colors = PackedColorArray([Color(0.043, 0.051, 0.063, 0.0), Color(0.043, 0.051, 0.063, 0.82), Color(0.043, 0.051, 0.063, 0.0)])
+	bgrad.colors = PackedColorArray([Color(0.043, 0.051, 0.063, 0.0), Color(0.043, 0.051, 0.063, 0.85), Color(0.043, 0.051, 0.063, 0.0)])
 	bgrad.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
 	banner_tex = GradientTexture2D.new()
 	banner_tex.gradient = bgrad
@@ -354,27 +540,31 @@ func _build_hud() -> void:
 func _process(delta: float) -> void:
 	elapsed += delta
 	intro_time = maxf(0.0, intro_time - delta)
-	magic_ring.rotation.z += delta * 0.42
+	if is_instance_valid(magic_ring) and realm == "sanctuary":
+		magic_ring.rotation.z += delta * 0.42
+	for p: Dictionary in portals:
+		var node: MeshInstance3D = p.node
+		node.rotation.z += delta * 1.1
 	for i in lanterns.size():
 		lanterns[i].light_energy = 2.8 + sin(elapsed * 5.3 + i * 1.9) * 0.28 + sin(elapsed * 11.7 + i) * 0.1
 	for i in crystals.size():
 		crystals[i].position.y = 0.10 + sin(elapsed * 1.4 + i * 1.3) * 0.03
 
 	if diorama_only:
-		# Subtle breathing idle for title screen diorama.
-		var bob := sin(elapsed * 2.6) * 0.06
-		hero_sprite.scale = Vector3(1.0 - bob * 0.8, 1.0 + bob, 1.0)
 		_update_camera(delta, false)
 		return
-
 	if hitstop > 0.0:
 		hitstop -= delta
 		return
 
 	shake = maxf(0.0, shake - delta * 2.5)
-	dash_cd = maxf(0.0, dash_cd - delta)
+	hero_invuln = maxf(0.0, hero_invuln - delta)
+	hero_mp = minf(100.0, hero_mp + delta * 9.0)
 	_step_hero(delta)
+	_step_companion(delta)
 	_step_wisps(delta)
+	_step_boss(delta)
+	_step_projectiles(delta)
 	_step_fx(delta)
 	_update_camera(delta, false)
 	hud_ctrl.queue_redraw()
@@ -391,24 +581,27 @@ func _step_hero(delta: float) -> void:
 	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
 		dir.z += 1.0
 	var sprinting := Input.is_key_pressed(KEY_SHIFT)
-	if dir.length_squared() > 0.01:
+	var moving := dir.length_squared() > 0.01
+	if moving:
 		dir = dir.normalized()
 		if absf(dir.x) > 0.05:
 			facing_x = signf(dir.x)
-		var spd := 6.6 if sprinting else 4.2
-		vel = vel.lerp(dir * spd, 1.0 - exp(-12.0 * delta))
+		vel = vel.lerp(dir * (6.8 if sprinting else 4.3), 1.0 - exp(-12.0 * delta))
+		if hero_sprite.one_shot_left <= 0.0:
+			hero_sprite.play("walk" if human_form else "hop")
 		ghost_timer -= delta
 		if sprinting and ghost_timer <= 0.0:
 			ghost_timer = 0.075
 			_spawn_ghost()
 	else:
 		vel = vel.lerp(Vector3.ZERO, 1.0 - exp(-14.0 * delta))
+		if hero_sprite.one_shot_left <= 0.0:
+			hero_sprite.play("idle")
 
 	hero.position += vel * delta
-	hero.position.x = clampf(hero.position.x, -5.6, 5.6)
-	hero.position.z = clampf(hero.position.z, -3.3, 3.3)
+	hero.position.x = clampf(hero.position.x, -5.8, 5.8)
+	hero.position.z = clampf(hero.position.z, -3.2, 3.2)
 
-	# Gravity / hop bounce.
 	if height_y > 0.0 or vel_y > 0.0:
 		vel_y -= 18.0 * delta
 		height_y += vel_y * delta
@@ -416,19 +609,30 @@ func _step_hero(delta: float) -> void:
 			height_y = 0.0
 			vel_y = 0.0
 			_burst(hero.position + Vector3(0, 0.1, 0), Color("8b5cf6"))
-	var move_mag := clampf(vel.length() / 5.0, 0.0, 1.0)
-	var bob := absf(sin(elapsed * 12.0)) * 0.14 * move_mag + sin(elapsed * 2.8) * 0.04
-	var on_altar := Vector2(hero.position.x, hero.position.z + 0.3).length() < 2.25
+	var on_altar := realm == "sanctuary" and Vector2(hero.position.x, hero.position.z + 0.3).length() < 2.25
 	hero.position.y = (0.26 if on_altar else 0.02) + height_y
-	hero_sprite.position.y = (0.78 if human_form else 0.56) + bob
-	hero_sprite.scale = Vector3(facing_x * (1.0 - bob * 0.5), 1.0 + bob * 0.85, 1.0)
-	hero_sprite.rotation.z = -vel.x * 0.035
+	hero_sprite.position.y = (1.12 if human_form else 0.62)
+	hero_sprite.flip_h = facing_x < 0.0
+	hero_sprite.modulate = Color("ff8a8a") if hero_invuln > 0.4 else Color.WHITE
 	hero_light.light_color = Color("b794f6") if human_form else Color("5fe3ff")
+
+
+func _step_companion(delta: float) -> void:
+	if not companion.visible:
+		return
+	var target := hero.position + Vector3(-facing_x * 1.35, 0.96, 0.55)
+	var dist := companion.position.distance_to(target)
+	if dist > 0.35:
+		companion.position = companion.position.lerp(target, 1.0 - exp(-5.0 * delta))
+		companion.flip_h = target.x < companion.position.x
+		companion.play("run")
+	else:
+		companion.play("idle")
 
 
 func _step_wisps(delta: float) -> void:
 	for w: Dictionary in wisps:
-		var node: MeshInstance3D = w.node
+		var node: Hd2dSprite = w.node
 		if w.hp <= 0:
 			w.respawn -= delta
 			node.visible = false
@@ -441,9 +645,55 @@ func _step_wisps(delta: float) -> void:
 		w.flash = maxf(0.0, w.flash - delta)
 		var base: Vector3 = w.home
 		node.position.x = base.x + sin(elapsed * 1.4 + w.phase) * 0.7
-		node.position.y = base.y + sin(elapsed * 2.6 + w.phase) * 0.22
+		node.position.y = base.y + sin(elapsed * 2.6 + w.phase) * 0.20
 		node.position.z = base.z + cos(elapsed * 1.1 + w.phase) * 0.55
-		node.scale = Vector3.ONE * (1.35 if w.flash > 0.0 else 1.0)
+		node.modulate = Color(2.0, 1.6, 2.2) if w.flash > 0.0 else Color.WHITE
+
+
+func _step_boss(delta: float) -> void:
+	if not is_instance_valid(boss_node) or boss_defeated:
+		return
+	boss_node.position.y = 1.95 + sin(elapsed * 2.2) * 0.16
+	boss_node.flip_h = hero.position.x < boss_node.position.x
+	boss_timer -= delta
+	if boss_timer <= 0.0:
+		boss_timer = 1.45 if boss_phase == 2 else 2.25
+		boss_node.play_once("cast", "idle")
+		var shots := 5 if boss_phase == 2 else 3
+		var base_dir := (hero.position - boss_node.position)
+		base_dir.y = 0.0
+		base_dir = base_dir.normalized() if base_dir.length_squared() > 0.01 else Vector3.LEFT
+		for i in shots:
+			var spread := (i - (shots - 1) * 0.5) * 0.34
+			var dir := base_dir.rotated(Vector3.UP, spread)
+			var orb := MeshInstance3D.new()
+			var sm := SphereMesh.new()
+			sm.radius = 0.26
+			sm.height = 0.52
+			orb.mesh = sm
+			var mat := StandardMaterial3D.new()
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.albedo_color = Color("ff7b29")
+			orb.material_override = mat
+			orb.position = Vector3(boss_node.position.x, 0.7, boss_node.position.z)
+			stage_root.add_child(orb)
+			projectiles.append({"node": orb, "vel": dir * (5.2 if boss_phase == 2 else 4.0), "life": 2.4})
+
+
+func _step_projectiles(delta: float) -> void:
+	for p: Dictionary in projectiles.duplicate():
+		p.life -= delta
+		var orb: MeshInstance3D = p.node
+		orb.position += p.vel * delta
+		if orb.position.distance_to(Vector3(hero.position.x, 0.7, hero.position.z)) < 0.72 and hero_invuln <= 0.0 and height_y < 0.7:
+			hero_hp = maxi(1, hero_hp - 12)
+			hero_invuln = 0.75
+			shake = 0.32
+			_pop(hero.position + Vector3(0, 1.2, 0), "-12", Color("ff6b6b"))
+			p.life = 0.0
+		if p.life <= 0.0:
+			orb.queue_free()
+			projectiles.erase(p)
 
 
 func _step_fx(delta: float) -> void:
@@ -464,17 +714,28 @@ func _step_fx(delta: float) -> void:
 		if g.life <= 0.0:
 			sp.queue_free()
 			ghosts.erase(g)
+	for d: Dictionary in damage_pops.duplicate():
+		d.life -= delta
+		d.pos += Vector3(0, delta * 1.1, 0)
+		if d.life <= 0.0:
+			damage_pops.erase(d)
+
+
+func _pop(pos: Vector3, text: String, col: Color) -> void:
+	damage_pops.append({"pos": pos, "text": text, "col": col, "life": 0.75})
 
 
 func _spawn_ghost() -> void:
 	var g := Sprite3D.new()
 	g.texture = hero_sprite.texture
+	g.region_enabled = true
+	g.region_rect = hero_sprite.region_rect
 	g.pixel_size = hero_sprite.pixel_size
 	g.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	g.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	g.flip_h = hero_sprite.flip_h
 	g.modulate = Color("8b5cf6")
 	g.global_position = hero_sprite.global_position
-	g.scale = hero_sprite.scale
 	add_child(g)
 	ghosts.append({"node": g, "life": 0.28})
 
@@ -487,8 +748,12 @@ func _burst(pos: Vector3, col: Color) -> void:
 	burst_particles.emitting = true
 
 
-func perform_slash(tint := Color("67e8f9"), radius := 2.4) -> void:
+func perform_slash(tint := Color("67e8f9"), radius := 2.4, dmg := 14, mp_cost := 0.0) -> void:
+	if mp_cost > hero_mp:
+		return
+	hero_mp -= mp_cost
 	combo = (combo + 1) % 3
+	hero_sprite.play_once("attack" if mp_cost == 0.0 or not human_form else "cast", "idle")
 	var s := MeshInstance3D.new()
 	var quad := QuadMesh.new()
 	quad.size = Vector2(radius * 1.45, radius * 1.45)
@@ -503,57 +768,96 @@ func perform_slash(tint := Color("67e8f9"), radius := 2.4) -> void:
 	add_child(s)
 	slashes.append({"node": s, "life": 0.30, "max_life": 0.30})
 	_burst(s.position, tint)
-	shake = 0.22
+	shake = 0.20
 	if AudioServer.get_driver_name() != "Dummy":
 		AudioService.play_ui_confirm()
+
 	for w: Dictionary in wisps:
 		if w.hp <= 0:
 			continue
-		var node: MeshInstance3D = w.node
-		if node.position.distance_to(hero.position) <= radius + 0.6:
+		var node: Hd2dSprite = w.node
+		if node.position.distance_to(hero.position) <= radius + 0.8:
 			w.hp -= 1
 			w.flash = 0.14
 			hitstop = 0.04
+			_pop(node.position + Vector3(0, 0.8, 0), str(dmg), tint.lightened(0.4))
 			_burst(node.position, tint)
 			if w.hp <= 0:
 				w.respawn = 3.2
-				shake = 0.35
+				shake = 0.32
+
+	if is_instance_valid(boss_node) and not boss_defeated:
+		if Vector2(boss_node.position.x - hero.position.x, boss_node.position.z - hero.position.z).length() <= radius + 1.4:
+			var final_dmg := dmg * 2 if tint == Color("38bdf8") else dmg
+			boss_hp = maxi(0, boss_hp - final_dmg)
+			hitstop = 0.045
+			shake = 0.34
+			_pop(boss_node.position + Vector3(0, 1.3, 0), ("WEAK! " if final_dmg > dmg else "") + str(final_dmg), Color("ffe082") if final_dmg > dmg else tint)
+			_burst(boss_node.position, tint)
+			if boss_hp <= boss_max / 2 and boss_phase == 1:
+				boss_phase = 2
+				_pop(boss_node.position + Vector3(0, 2.0, 0), "PHASE 2!", Color("ff7840"))
+			if boss_hp == 0:
+				boss_defeated = true
+				boss_node.visible = false
+				hero_hp = 100
+				_burst(boss_node.position, Color("ffd166"))
+				dialog_speaker = "Great Sage"
+				dialog_text = "Ifrit subdued! Return west to Tempest Square anytime."
 
 
 func toggle_form() -> void:
 	human_form = not human_form
-	hero_sprite.texture = human_tex if human_form else slime_tex
-	hero_sprite.pixel_size = 0.042 if human_form else 0.036
+	hero_sprite.setup("rimuru_human" if human_form else "rimuru_slime", 0.038 if human_form else 0.036)
 	_burst(hero.position + Vector3(0, 0.6, 0), Color("c084fc") if human_form else Color("38e8ff"))
 	if AudioServer.get_driver_name() != "Dummy":
 		AudioService.play_sage_tone()
+
+
+func _interact() -> void:
+	for p: Dictionary in portals:
+		if hero.position.distance_to(p.pos) < 1.9:
+			load_realm(p.dest, p.spawn_x)
+			return
+	for npc: Dictionary in npcs:
+		if hero.position.distance_to(npc.node.position) < 2.2:
+			dialog_speaker = npc.name
+			dialog_text = npc.line
+			return
+	dialog_text = ""
 
 
 func _input(event: InputEvent) -> void:
 	if diorama_only:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if dialog_text != "" and event.physical_keycode in [KEY_ENTER, KEY_ESCAPE]:
+			dialog_text = ""
+			return
 		match event.physical_keycode:
 			KEY_ESCAPE:
 				ScreenTransition.transition_to(&"title", 1)
+			KEY_ENTER:
+				_interact()
 			KEY_SPACE:
 				if height_y <= 0.01:
 					vel_y = 6.8
+					hero_invuln = maxf(hero_invuln, 0.35)
 					_spawn_ghost()
 			KEY_J:
-				perform_slash(Color("67e8f9"))
+				perform_slash(Color("67e8f9"), 2.4, 14, 0.0)
 			KEY_Q:
-				perform_slash(Color("38bdf8"), 3.2)
+				perform_slash(Color("38bdf8"), 3.2, 22, 18.0)
 			KEY_E:
-				perform_slash(Color("a855f7"), 3.5)
+				perform_slash(Color("a855f7"), 3.5, 28, 26.0)
 			KEY_R:
-				perform_slash(Color("fbbf24"), 4.2)
+				perform_slash(Color("fbbf24"), 4.2, 36, 40.0)
 			KEY_C:
 				toggle_form()
 			KEY_V:
 				cam_mode = (cam_mode + 1) % 3
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		perform_slash(Color("67e8f9"))
+		perform_slash(Color("67e8f9"), 2.4, 14, 0.0)
 
 
 func _update_camera(delta: float, snap: bool) -> void:
@@ -579,27 +883,73 @@ func _update_camera(delta: float, snap: bool) -> void:
 
 func _draw_hud() -> void:
 	var f := ThemeDB.fallback_font
-	# Top-left obsidian status card.
-	hud_ctrl.draw_rect(Rect2(10, 10, 148, 34), Color("0b0d10dc"))
-	hud_ctrl.draw_rect(Rect2(10, 10, 2, 34), Color("8b5cf6"))
-	hud_ctrl.draw_rect(Rect2(10, 10, 148, 34), Color("30363d"), false, 1.0)
-	hud_ctrl.draw_string(f, Vector2(19, 23), "HD-2D SANCTUARY", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color("c084fc"))
-	hud_ctrl.draw_string(f, Vector2(19, 36), "Rimuru  ·  " + ("Human" if human_form else "Slime"), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("eef6ff"))
+	# Top-left obsidian hero card.
+	hud_ctrl.draw_rect(Rect2(10, 10, 152, 42), Color("0b0d10e4"))
+	hud_ctrl.draw_rect(Rect2(10, 10, 2, 42), Color("8b5cf6"))
+	hud_ctrl.draw_rect(Rect2(10, 10, 152, 42), Color("30363d"), false, 1.0)
+	hud_ctrl.draw_string(f, Vector2(18, 22), realm.to_upper().replace("_", " "), HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color("c084fc"))
+	hud_ctrl.draw_string(f, Vector2(18, 33), "Rimuru · " + ("Human" if human_form else "Slime"), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("eef6ff"))
+	hud_ctrl.draw_rect(Rect2(18, 37, 134, 4), Color("2a1a2e"))
+	hud_ctrl.draw_rect(Rect2(18, 37, 134.0 * hero_hp / 100.0, 4), Color("f43f5e"))
+	hud_ctrl.draw_rect(Rect2(18, 43, 134, 3), Color("1a1e38"))
+	hud_ctrl.draw_rect(Rect2(18, 43, 134.0 * hero_mp / 100.0, 3), Color("8b5cf6"))
 
-	# Bottom control strip.
-	var tip := "WASD Move   Shift Dash   Space Jump   J / Q / E / R Slash & Magic   C Form   V Camera   Esc Title"
-	var w := ceili(f.get_string_size(tip, HORIZONTAL_ALIGNMENT_LEFT, -1, 7).x) + 18
+	# Boss bar during Ifrit battle.
+	if is_instance_valid(boss_node) and not boss_defeated:
+		hud_ctrl.draw_rect(Rect2(174, 10, 200, 26), Color("0b0d10e4"))
+		hud_ctrl.draw_rect(Rect2(174, 10, 200, 26), Color("ff6b35"), false, 1.0)
+		hud_ctrl.draw_string(f, Vector2(182, 21), "IFRIT · PHASE %d" % boss_phase, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color("ffd166"))
+		hud_ctrl.draw_rect(Rect2(182, 26, 184, 5), Color("38161a"))
+		hud_ctrl.draw_rect(Rect2(182, 26, 184.0 * boss_hp / boss_max, 5), Color("ff5c26"))
+
+	# Projected floating damage numbers.
+	for d: Dictionary in damage_pops:
+		if not cam.is_position_behind(d.pos):
+			var sp := cam.unproject_position(d.pos)
+			var vp_size := get_viewport().get_visible_rect().size
+			var sx := sp.x * (480.0 / maxf(1.0, vp_size.x))
+			var sy := sp.y * (270.0 / maxf(1.0, vp_size.y))
+			hud_ctrl.draw_string_outline(f, Vector2(sx, sy), d.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color("0b0d10"))
+			hud_ctrl.draw_string(f, Vector2(sx, sy), d.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, d.col)
+
+	# Nearby interact prompt.
+	var prompt := ""
+	for p: Dictionary in portals:
+		if hero.position.distance_to(p.pos) < 1.9:
+			prompt = "Enter  →  " + p.label
+	for npc: Dictionary in npcs:
+		if hero.position.distance_to(npc.node.position) < 2.2:
+			prompt = "Enter  →  Talk to " + npc.name
+	if prompt != "" and dialog_text == "":
+		var pw := ceili(f.get_string_size(prompt, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x) + 18
+		hud_ctrl.draw_rect(Rect2((480 - pw) / 2, 218, pw, 18), Color("0b0d10e8"))
+		hud_ctrl.draw_rect(Rect2((480 - pw) / 2, 218, pw, 18), Color("8b5cf6"), false, 1.0)
+		hud_ctrl.draw_string(f, Vector2((480 - pw) / 2 + 9, 230), prompt, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("ffd992"))
+
+	# Dialogue overlay card.
+	if dialog_text != "":
+		hud_ctrl.draw_rect(Rect2(26, 188, 428, 52), Color("0b0d10f2"))
+		hud_ctrl.draw_rect(Rect2(26, 188, 428, 52), Color("8b5cf6"), false, 1.0)
+		hud_ctrl.draw_string(f, Vector2(36, 203), dialog_speaker, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("c084fc"))
+		hud_ctrl.draw_multiline_string(f, Vector2(36, 219), dialog_text, HORIZONTAL_ALIGNMENT_LEFT, 408, 8, 2, Color("f0f6fc"))
+
+	var tip := "WASD Move  Shift Dash  Space Jump  J Slash  Q/E/R Magic  C Form  V Cam  Enter Use  Esc Title"
+	var w := ceili(f.get_string_size(tip, HORIZONTAL_ALIGNMENT_LEFT, -1, 6).x) + 14
 	var x := (480 - w) / 2
-	hud_ctrl.draw_rect(Rect2(x, 246, w, 16), Color("0b0d10d8"))
-	hud_ctrl.draw_rect(Rect2(x, 246, w, 16), Color("30363d"), false, 1.0)
-	hud_ctrl.draw_string(f, Vector2(x + 9, 257), tip, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color("d7e5f5"))
+	hud_ctrl.draw_rect(Rect2(x, 248, w, 15), Color("0b0d10d8"))
+	hud_ctrl.draw_rect(Rect2(x, 248, w, 15), Color("30363d"), false, 1.0)
+	hud_ctrl.draw_string(f, Vector2(x + 7, 258), tip, HORIZONTAL_ALIGNMENT_LEFT, -1, 6, Color("d7e5f5"))
 
-	# Sweeping JRPG intro banner positioned above the central altar so Rimuru stays unobstructed.
 	if intro_time > 0.0:
-		var a := clampf(minf(intro_time * 1.4, (3.6 - intro_time) * 3.0), 0.0, 1.0)
+		var title_pair: Array = REALM_TITLES[realm]
+		var a := clampf(minf(intro_time * 1.4, (3.2 - intro_time) * 3.0), 0.0, 1.0)
 		if banner_tex:
-			hud_ctrl.draw_texture_rect(banner_tex, Rect2(0, 46, 480, 42), false, Color(1, 1, 1, a))
-		hud_ctrl.draw_line(Vector2(76, 46), Vector2(404, 46), Color(0.545, 0.361, 0.965, a * 0.9), 1.0)
-		hud_ctrl.draw_line(Vector2(76, 88), Vector2(404, 88), Color(0.545, 0.361, 0.965, a * 0.9), 1.0)
-		hud_ctrl.draw_string(f, Vector2(118, 66), "STORM DRAGON SANCTUARY", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1.0, 0.92, 0.72, a))
-		hud_ctrl.draw_string(f, Vector2(188, 80), "HD-2D   SHOWCASE", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(0.75, 0.58, 1.0, a))
+			hud_ctrl.draw_texture_rect(banner_tex, Rect2(0, 56, 480, 38), false, Color(1, 1, 1, a))
+		hud_ctrl.draw_line(Vector2(90, 56), Vector2(390, 56), Color(0.545, 0.361, 0.965, a * 0.9), 1.0)
+		hud_ctrl.draw_line(Vector2(90, 94), Vector2(390, 94), Color(0.545, 0.361, 0.965, a * 0.9), 1.0)
+		var t1: String = title_pair[0]
+		var t2: String = title_pair[1]
+		var w1 := f.get_string_size(t1, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+		var w2 := f.get_string_size(t2, HORIZONTAL_ALIGNMENT_LEFT, -1, 7).x
+		hud_ctrl.draw_string(f, Vector2((480.0 - w1) * 0.5, 74), t1, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1.0, 0.92, 0.72, a))
+		hud_ctrl.draw_string(f, Vector2((480.0 - w2) * 0.5, 87), t2, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(0.75, 0.58, 1.0, a))
