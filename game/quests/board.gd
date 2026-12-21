@@ -46,6 +46,10 @@ func detail(game: Node) -> void:
 		lines.append([location,q.field("hint")+"   /   "+reward])
 		if state=="inactive":
 			options.push_front("Accept")
+		elif game.host and c.can_visit(q.field("map")):
+			options.push_front("Travel to "+location)
+		elif game.anchor!=q.field("map"):
+			lines.append(["Travel","Visit the area in the story first. Reopen this letter at the village to travel there."])
 	game._tell("request_detail",lines,options)
 
 
@@ -61,7 +65,11 @@ func handle(game: Node,key: String,choice: int) -> bool:
 				open(game)
 		"request_detail":
 			var state := c.requests.stage(selected)
-			if choice>0 or state in ["active","claimed"]:
+			var target: String = Registry.lookup("quests",selected).field("map")
+			if choice==0 and state=="active" and game.host and c.can_visit(target):
+				c.visit = target
+				game._save_and_go()
+			elif choice>0 or state in ["active","claimed"]:
 				open(game)
 			else:
 				var error := c.request(selected,"claim" if state=="completed" else "accept")

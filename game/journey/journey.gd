@@ -46,7 +46,7 @@ func _start_room() -> void:
 	book = c.book
 	party = c.party
 	anchor = c.place()
-	anchor_name = Road.STOPS[c.stop][2]
+	anchor_name = c.visit.capitalize() if c.visit else Road.STOPS[c.stop][2]
 	if anchor=="goblin_village":
 		host = preload("res://world/maps/goblin_village.tscn").instantiate()
 		host.save = c
@@ -69,10 +69,13 @@ func _start_room() -> void:
 		hud.region = Road.title(c.stop).to_upper() if not c.visit else "FREE ROAM"
 		if c.stop=="hunger":
 			hud.region = "THE FINAL MARCH"
-		tasks = Road.TASKS.get(c.stop,[])
-		_populate()
+		if c.visit:
+			hud.region = "EXCURSION" if c.stop!="freedom" else "FREE ROAM"
+		else:
+			tasks = Road.TASKS.get(c.stop,[])
+			_populate()
 		_focus()
-	if c.stop!="freedom":
+	if c.stop!="freedom" and not c.visit:
 		var lines: Array = Voices.OPEN[c.stop].duplicate()
 		if FOLLOW_UPS.has(c.stop):
 			var prior: String = FOLLOW_UPS[c.stop]
@@ -191,6 +194,10 @@ func _answer(key: String,choice: int) -> void:
 			else:
 				_depart()
 		"credits": _depart()
+		"return":
+			if choice==0:
+				c.visit = ""
+				_save_and_go()
 		"travel":
 			if choice<destinations.size():
 				c.visit = destinations[choice]
@@ -213,6 +220,8 @@ func _answer(key: String,choice: int) -> void:
 func _close() -> void:
 	if c.stop=="freedom":
 		_travel()
+	elif c.visit:
+		_tell("return",[["Village road","Return to the square? Unfinished requests stay in your journal."]],["Return","Stay"])
 	elif not c.can_depart():
 		_tell("build",[["Rigurd","The council has pledged supplies. Shall we finish the remaining sites together?"]],
 			["Commission the work","Choose projects in the ledger"])
@@ -357,6 +366,8 @@ func _near_contact() -> int:
 func _focus() -> void:
 	var destination: Vector2 = room.points[">"]
 	var goal: String = "Go east   /   "+anchor_name if not c.visit else "Travel east   /   Choose destination"
+	if c.visit and c.stop!="freedom":
+		goal = "Go east   /   Return to the square"
 	if done<tasks.size():
 		destination = room.task_point(done,tasks.size())
 		goal = "%s    %d / %d"%[tasks[done],done+1,tasks.size()]

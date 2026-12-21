@@ -58,8 +58,16 @@ func sync() -> void:
 	journal = "%d / 22   •   %d memories"%[history.size(),memories.size()]
 
 
+func can_visit(target: String) -> bool:
+	if stop=="freedom":
+		return target in Road.maps()
+	if Road.STOPS[stop][1]!="goblin_village" or target=="goblin_village":
+		return false
+	return target in routes() and "pack" in history
+
+
 func can_depart() -> bool:
-	return not (stop in ["shelter","forge","home","feast"] and current.need_build())
+	return visit=="" and not (stop in ["shelter","forge","home","feast"] and current.need_build())
 
 
 func advance(answer: int) -> bool:
@@ -182,8 +190,6 @@ static func restore(data: Dictionary,active: int) -> Chronicle:
 	c.start(q.origin,active)
 	c.stop = flags.stop
 	c.visit = flags.visit
-	if c.visit!="" and (c.stop!="freedom" or c.visit not in Road.maps()):
-		return null
 	if not Goods.integer(data.playtime,int(c.elapsed),2147483647):
 		return null
 	c.elapsed = data.playtime
@@ -198,6 +204,8 @@ static func restore(data: Dictionary,active: int) -> Chronicle:
 		for skill: String in Road.GRANTS.get(id,[]):
 			c.book._learn(skill,false)
 	if q.history.size()!=c.history.size() or data.skills!=c.book.known:
+		return null
+	if c.visit!="" and not c.can_visit(c.visit):
 		return null
 	for key: String in q.memories:
 		if key.length()!=3 or not key.right(1) in ["0","1","2"] or not Goods.integer(q.memories[key],1,1):

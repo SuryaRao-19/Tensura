@@ -214,3 +214,36 @@ func test_request_board_to_field_choice_and_reward() -> void:
 	assert_eq(game.c.current.bag.hide,1)
 	assert_eq(game.c.history,c.history)
 	game.free()
+
+
+func test_precredits_excursion_returns_without_skipping_story() -> void:
+	var c := _campaign()
+	assert_false(c.can_visit("orc_arena"))
+	assert_false(c.can_visit("secret_grove"))
+	assert_true(c.can_visit("wolf_glade"))
+	assert_eq(c.request("pawprints","accept"),"")
+	var game := _open_scene()
+	_press(game,KEY_O)
+	for i in 3:
+		_press(game,KEY_ENTER)
+	assert_true(game.changing)
+	game.free()
+	assert_eq(SaveService.resume_slot(1),OK)
+	game = _open_scene()
+	assert_eq(game.anchor,"wolf_glade")
+	assert_true(game.battle.foes.is_empty())
+	assert_false(game.c.advance(0))
+	game.player.position = game.room.points[">"]
+	_press(game,KEY_ENTER)
+	assert_eq(game.dialogue.key,"return")
+	_press(game,KEY_ENTER)
+	game.free()
+	assert_eq(SaveService.resume_slot(1),OK)
+	var next := Chronicle.restore(GameState.state,1)
+	assert_eq(next.place(),"goblin_village")
+	assert_eq(next.stop,"shelter")
+	assert_true(next.current.need_build())
+	assert_eq(next.requests.stage("pawprints"),"active")
+	assert_eq(next.history,c.history)
+	next.visit = "orc_arena"
+	assert_false(next.checkpoint())
