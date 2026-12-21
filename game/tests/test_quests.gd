@@ -366,3 +366,40 @@ func test_landmark_is_one_claim_and_respects_road_unlocks() -> void:
 	var forged := GameState.state.duplicate(true)
 	forged.quests.discoveries.council = true
 	assert_null(Chronicle.restore(forged,1))
+
+
+func test_regional_schedule_box_prices_and_payment_rollback() -> void:
+	const Sites := preload("res://quests/landmarks.gd")
+	var c := _campaign()
+	_finish_story(c)
+	for map in Sites.STALLS:
+		var stall: Array = Sites.STALLS[map]
+		assert_eq(Sites.merchant(map,stall[1]*90),stall[0])
+		assert_eq(Sites.merchant(map,stall[1]*90+90),"Honesty box")
+		for item in stall[2]:
+			assert_lt(Goods.price(item,true),Goods.price(item))
+	assert_eq(Sites.weather("marsh",0),"Rain")
+	assert_eq(Sites.weather("jura",60),"Rain")
+	c.visit = "dwargon_market"
+	assert_ne(c.buy_local("oil"),"")
+	assert_eq(c.discover(),"")
+	c.slot = 6
+	var coins := c.current.coins
+	assert_ne(c.buy_local("oil"),"")
+	assert_eq(c.current.coins,coins)
+	assert_false(c.current.bag.has("oil"))
+	c.slot = 1
+	c.elapsed = 190
+	assert_true(c.checkpoint())
+	var game := _open_scene()
+	game.player.position = Sites.point(game.room)
+	_press(game,KEY_ENTER)
+	assert_eq(game.dialogue.key,"merchant")
+	assert_string_contains(game.dialogue.lines[0][0],"Honesty box")
+	_press(game,KEY_DOWN)
+	_press(game,KEY_ENTER)
+	game.free()
+	assert_eq(SaveService.resume_slot(1),OK)
+	c = Chronicle.restore(GameState.state,1)
+	assert_eq(c.current.coins,coins-Goods.price("oil"))
+	assert_eq(c.current.bag.oil,1)

@@ -9,6 +9,7 @@ const ROLL := [
 	["Private fan prototype","Unofficial. Original series rights remain with their respective owners. See Credits on the title screen."],
 	["After the feast","Revisit the roads from the square. Story rewards are permanent. The next adventure can wait."]]
 const Landmarks := preload("res://quests/landmarks.gd")
+var conditions := ""
 var board := preload("res://quests/board.gd").new()
 var c: Chronicle
 var host
@@ -197,6 +198,11 @@ func _answer(key: String,choice: int) -> void:
 			else:
 				_depart()
 		"credits": _depart()
+		"merchant":
+			if choice<3:
+				var item: String = Landmarks.STALLS[anchor][2][choice]
+				var problem := c.buy_local(item)
+				_tell("note",[["Trade",problem if problem else Goods.label(item)+"   /   Added to the bag"]])
 		"grove":
 			if choice==0 and c.grove_path():
 				c.grove = true
@@ -379,6 +385,10 @@ func _near_contact() -> int:
 	return -1
 
 
+func _shop_here() -> bool:
+	return anchor in Landmarks.STALLS and c.discoveries.has(anchor)
+
+
 func _at_landmark() -> bool:
 	return c.visit!="" and anchor in Landmarks.SITES and player.position.distance_to(Landmarks.point(room))<23
 
@@ -387,7 +397,23 @@ func _at_grove() -> bool:
 	return c.grove_path() and player.position.distance_to(Vector2(0,room.points.E.y)+Trail.GROVE_TURN)<28
 
 
+func _conditions() -> void:
+	if not c.visit:
+		return
+	var watch := Landmarks.watch(c.elapsed)
+	var weather := Landmarks.weather(room.theme,c.elapsed)
+	var state: String = Landmarks.WATCHES[watch]+"    /    "+weather
+	if state!=conditions:
+		conditions = state
+		hud.region = state.to_upper()
+		room.modulate = Landmarks.LIGHT[watch] if weather!="Sheltered" else Color.WHITE
+		effects.weather = weather
+		effects.queue_redraw()
+		signs.queue_redraw()
+
+
 func _focus() -> void:
+	_conditions()
 	var destination: Vector2 = room.points[">"]
 	var goal: String = "Go east   /   "+anchor_name if not c.visit else "Travel east   /   Choose destination"
 	if c.visit and c.stop!="freedom":
@@ -418,7 +444,7 @@ func _focus() -> void:
 	var contact := _near_contact()
 	var button := "A    " if hud.controller else "Enter    "
 	if _at_landmark():
-		goal = button+Landmarks.SITES[anchor][0]
+		goal = button+(Landmarks.merchant(anchor,c.elapsed) if _shop_here() else Landmarks.SITES[anchor][0])
 	elif _at_grove():
 		goal = button+"Explore the cedar hollow"
 	elif request:
@@ -435,9 +461,14 @@ func interact() -> void:
 		_message("Reach safety first")
 		return
 	if _at_landmark():
+		if _shop_here():
+			Landmarks.shop(self)
+			return
 		var site: Array = Landmarks.SITES[anchor]
 		var problem := c.discover()
 		var result := problem if problem else "Diary updated    /    "+Goods.label(site[2])
+		if _shop_here():
+			result += ". Inspect the box again to trade."
 		_tell("note",[[site[0],site[1]],["Field notes",result]])
 		signs.queue_redraw()
 		return
@@ -534,7 +565,9 @@ func _markers() -> void:
 	if c.visit and anchor in Landmarks.SITES:
 		var site := Landmarks.point(room)
 		_prop(site,"chest")
-		if not c.discoveries.has(anchor):
+		if _shop_here():
+			_marker(site,-1,Color("ffcb72"))
+		elif not c.discoveries.has(anchor):
 			_marker(site,-1,Color("8af8d1"))
 	if c.grove_path():
 		var turn := Vector2(0,room.points.E.y)+Trail.GROVE_TURN

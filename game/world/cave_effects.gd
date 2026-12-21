@@ -5,6 +5,7 @@ extends Node2D
 const CYAN := Color("79ffe1")
 const GOLD := Color("ffda86")
 var room: CaveMap
+var weather := ""
 var time := 0.0
 var examined := false
 var lit := false
@@ -17,6 +18,16 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if weather=="Rain":
+		for i in 115:
+			var at := Vector2(fposmod(i*131-time*56,room.size.x),fposmod(i*71+time*216,room.size.y))
+			draw_line(at,at+Vector2(-2,7),Color("bcdfff77"))
+	elif weather=="Mist":
+		draw_rect(Rect2(Vector2.ZERO,Vector2(room.size)),Color("bcdfff23"))
+	elif weather=="Cinders":
+		for i in 48:
+			var at := Vector2(fposmod(i*173+time*8,room.size.x),fposmod(i*101-time*18,room.size.y))
+			draw_rect(Rect2(at,Vector2(2,2)),Color("ff8d56ad"))
 	for p in room.water:
 		var t := time * 1.7 + p.x * 0.31 + p.y
 		var offset := Vector2(roundf(sin(t) * 7), roundf(cos(t * 0.5) * 9))

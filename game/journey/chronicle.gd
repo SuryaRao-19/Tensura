@@ -137,6 +137,24 @@ func request(id: String,event: String,answer := -1) -> String:
 	return ""
 
 
+func buy_local(item: String) -> String:
+	if visit not in discoveries or visit not in Landmarks.STALLS or item not in Landmarks.STALLS[visit][2]:
+		return "No offer here"
+	var price := Goods.price(item)
+	if current.coins<price:
+		return "Not enough coins"
+	var stock := current.bag.duplicate()
+	var error := Goods.exchange(current.bag,{},{item:1})
+	if error!="":
+		return error
+	current.coins -= price
+	if not checkpoint():
+		current.coins += price
+		current.bag.assign(stock)
+		return "Could not save. Coins returned."
+	return ""
+
+
 func discover() -> String:
 	if not visit or not can_visit(visit) or visit not in Landmarks.SITES:
 		return "No landmark here"

@@ -26,3 +26,42 @@ static func point(room: Trail) -> Vector2:
 		return Vector2(612,room.points.E.y-48)
 	var index := SITES.keys().find(room.map_id)
 	return Vector2(roundf(room.size.x*(0.36+0.09*(index%5))),room.points.E.y+(52 if index%2==0 else -52))
+
+
+# The merchant leaves a lockbox with the same stock while away on the road.
+const STALLS := {
+	"dwargon_market":["Scale keeper",0,["ingot","oil","steel"],"I weigh every bar twice. Once for you and once for my apprentice."],
+	"marsh_gate":["Reed boat crew",1,["fish","cord","scale"],"We sell what the current brings us and carry medicine back upstream."],
+	"secret_grove":["Moon gardener",2,["bloom","tea","tonic"],"Some plants open only when the forest has gone quiet."]
+}
+const WATCHES := ["Morning","Dusk","Night"]
+const LIGHT := [Color.WHITE,Color("ffdece"),Color("b8c9f7")]
+
+
+static func watch(elapsed: float) -> int:
+	return int(elapsed/90)%3
+
+
+static func weather(theme: String,elapsed: float) -> String:
+	if theme in ["forge","hall"]:
+		return "Sheltered"
+	if theme in ["ash","fire"]:
+		return "Cinders"
+	var offset := 1 if theme=="marsh" else 0
+	return ["Clear","Rain","Mist"][(int(elapsed/60)+offset)%3]
+
+
+static func merchant(map: String,elapsed: float) -> String:
+	var seller: Array = STALLS[map]
+	return seller[0] if watch(elapsed)==seller[1] else "Honesty box"
+
+
+static func shop(game: Node) -> void:
+	var seller: Array = STALLS[game.anchor]
+	var name_tag := merchant(game.anchor,game.c.elapsed)
+	var text: String = seller[3] if name_tag==seller[0] else "Back at "+WATCHES[seller[1]].to_lower()+". Leave the coins in the box and take what you need."
+	var options := []
+	for id: String in seller[2]:
+		options.append("%s    /    %d coins"%[Goods.label(id),Goods.price(id)])
+	options.append("Leave")
+	game._tell("merchant",[[name_tag+"   /   %d coins"%game.c.current.coins,text]],options)
