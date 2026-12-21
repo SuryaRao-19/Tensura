@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://journey/trail.gd" id="1"]
+
+[node name="ogre_ruins" type="Node2D"]
+script = ExtResource("1")
+map_id = "ogre_ruins"
+room_name = "Burnt Village"
+theme = "ash"
+features = Array[Vector3i]([Vector3i(4, -4, 5), Vector3i(6, 4, 4), Vector3i(8, -3, 5), Vector3i(10, -3, 5), Vector3i(12, 4, 4), Vector3i(16, -4, 4), Vector3i(18, 4, 5), Vector3i(22, -4, 5), Vector3i(26, 4, 5), Vector3i(28, -4, 4)])

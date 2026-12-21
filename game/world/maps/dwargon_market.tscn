@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://journey/trail.gd" id="1"]
+
+[node name="dwargon_market" type="Node2D"]
+script = ExtResource("1")
+map_id = "dwargon_market"
+room_name = "Brass Market"
+theme = "forge"
+features = Array[Vector3i]([Vector3i(5, -4, 2), Vector3i(8, 4, 2), Vector3i(11, -4, 2), Vector3i(15, 4, 2), Vector3i(18, -4, 2), Vector3i(22, 4, 2), Vector3i(24, -4, 2), Vector3i(27, 4, 2)])

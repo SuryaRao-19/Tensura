@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://journey/trail.gd" id="1"]
+
+[node name="training_ground" type="Node2D"]
+script = ExtResource("1")
+map_id = "training_ground"
+room_name = "Silent Yard"
+theme = "jura"
+features = Array[Vector3i]([Vector3i(3, -4, 0), Vector3i(5, 4, 5), Vector3i(9, -3, 5), Vector3i(11, 4, 5), Vector3i(13, -4, 0)])

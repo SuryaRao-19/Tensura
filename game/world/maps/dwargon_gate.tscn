@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://journey/trail.gd" id="1"]
+
+[node name="dwargon_gate" type="Node2D"]
+script = ExtResource("1")
+map_id = "dwargon_gate"
+room_name = "Mountain Gate"
+theme = "forge"
+features = Array[Vector3i]([Vector3i(6, -4, 4), Vector3i(6, 4, 4), Vector3i(10, -3, 0), Vector3i(10, 3, 0), Vector3i(14, -3, 3), Vector3i(18, 3, 0), Vector3i(20, -3, 4), Vector3i(20, 3, 4)])

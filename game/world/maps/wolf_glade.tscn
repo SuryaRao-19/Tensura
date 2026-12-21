@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://journey/trail.gd" id="1"]
+
+[node name="wolf_glade" type="Node2D"]
+script = ExtResource("1")
+map_id = "wolf_glade"
+room_name = "Wolf Glade"
+theme = "jura"
+features = Array[Vector3i]([Vector3i(4, -3, 5), Vector3i(5, -3, 5), Vector3i(5, 3, 5), Vector3i(6, 3, 5), Vector3i(8, 4, 0), Vector3i(13, -4, 0), Vector3i(16, 4, 0), Vector3i(20, -4, 0)])

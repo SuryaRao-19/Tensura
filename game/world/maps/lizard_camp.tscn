@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://journey/trail.gd" id="1"]
+
+[node name="lizard_camp" type="Node2D"]
+script = ExtResource("1")
+map_id = "lizard_camp"
+room_name = "Reed Camp"
+theme = "marsh"
+features = Array[Vector3i]([Vector3i(5, -3, 2), Vector3i(9, 4, 2), Vector3i(12, -4, 0), Vector3i(14, 3, 1), Vector3i(15, 3, 1), Vector3i(16, 3, 1), Vector3i(18, -4, 2), Vector3i(21, 4, 0)])

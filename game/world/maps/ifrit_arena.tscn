@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://journey/trail.gd" id="1"]
+
+[node name="ifrit_arena" type="Node2D"]
+script = ExtResource("1")
+map_id = "ifrit_arena"
+room_name = "Ember Ring"
+theme = "fire"
+features = Array[Vector3i]([Vector3i(5, -4, 4), Vector3i(5, 4, 4), Vector3i(8, -4, 1), Vector3i(9, -4, 1), Vector3i(10, -4, 1), Vector3i(11, -4, 1), Vector3i(12, 4, 1), Vector3i(13, 4, 1), Vector3i(14, 4, 1), Vector3i(15, 4, 1), Vector3i(16, -4, 4)])

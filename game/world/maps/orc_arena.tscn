@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://journey/trail.gd" id="1"]
+
+[node name="orc_arena" type="Node2D"]
+script = ExtResource("1")
+map_id = "orc_arena"
+room_name = "Hollow Crown"
+theme = "ash"
+features = Array[Vector3i]([Vector3i(4, -4, 4), Vector3i(4, 4, 4), Vector3i(8, -4, 5), Vector3i(12, 4, 5), Vector3i(15, -4, 5), Vector3i(19, 4, 4), Vector3i(19, -4, 4)])
