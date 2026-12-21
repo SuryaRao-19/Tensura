@@ -119,3 +119,7 @@ m07_field,Party menu and outfit previews,game/party/party_panel.gd,original plus
 m07_layers,Study dyes and cape sword and aura overlays,game/party/party_art.gd,original plus V3 adaptations / rights review pending,private prototype,pending
 m07_bonds,Original bond dialogue and objectives,game/party/party_book.gd,original plus V3 adaptations / rights review pending,private prototype,pending
 m07_support,Support trail and rescue marker,game/party/partner.gd,original plus V3 adaptations / rights review pending,private prototype,pending
+m08_village,Village roads trees river tents and twelve completed sites,game/settlement/village_art.gd,original plus V3 adaptations / rights review pending,private prototype,pending
+m08_ledger,Settlement ledger and inventory panels,game/settlement/village_ledger.gd,original plus V3 adaptations / rights review pending,private prototype,pending
+m08_lanterns,Festival arches markers and V3 resident poses,game/settlement/hub.gd,original plus V3 adaptations / rights review pending,private prototype,pending
+m08_stories,Original settlement interludes,game/settlement/village_plan.gd,original plus V3 adaptations / rights review pending,private prototype,pending
