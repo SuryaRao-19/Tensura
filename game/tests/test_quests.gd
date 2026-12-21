@@ -151,3 +151,66 @@ func test_failed_request_write_restores_bag_and_receipt() -> void:
 	assert_eq(GameState.state.quests.requests.bell.state,"active")
 	assert_ne(c.request("pawprints","accept"),"")
 	assert_eq(c.requests.stage("pawprints"),"inactive")
+
+
+func _press(game: Node,key: Key) -> void:
+	var event := InputEventKey.new()
+	event.pressed = true
+	event.physical_keycode = key
+	event.keycode = key
+	game._input(event)
+
+
+func _open_scene() -> Node2D:
+	var game := preload("res://journey/journey.tscn").instantiate()
+	game.embedded = true
+	add_child(game)
+	game.set_physics_process(false)
+	if game.dialogue.visible:
+		_press(game,KEY_ESCAPE)
+		_press(game,KEY_ENTER)
+	return game
+
+
+func _finish_story(c: Chronicle) -> void:
+	for n in Road.ORDER.size():
+		if c.stop=="freedom":
+			return
+		for j in 3:
+			if c.can_depart():
+				break
+			assert_eq(c.current.build(c.current.next_site()),"")
+		assert_true(c.advance(0))
+
+
+func test_request_board_to_field_choice_and_reward() -> void:
+	var c := _campaign()
+	_finish_story(c)
+	assert_true(c.checkpoint())
+	var game := _open_scene()
+	_press(game,KEY_O)
+	assert_eq(game.dialogue.key,"requests")
+	_press(game,KEY_ENTER)
+	_press(game,KEY_ENTER)
+	_press(game,KEY_ENTER)
+	assert_eq(game.c.requests.stage("pawprints"),"active")
+	game.free()
+	assert_eq(SaveService.resume_slot(1),OK)
+	c = Chronicle.restore(GameState.state,1)
+	c.visit = "wolf_glade"
+	assert_true(c.checkpoint())
+	game = _open_scene()
+	game.player.position = game.room.request_point("pawprints")
+	_press(game,KEY_ENTER)
+	assert_eq(game.dialogue.key,"request_choice")
+	_press(game,KEY_DOWN)
+	_press(game,KEY_ENTER)
+	assert_eq(game.c.requests.rows.pawprints.answer,1)
+	_press(game,KEY_ENTER)
+	_press(game,KEY_O)
+	for i in 3:
+		_press(game,KEY_ENTER)
+	assert_eq(game.c.requests.stage("pawprints"),"claimed")
+	assert_eq(game.c.current.bag.hide,1)
+	assert_eq(game.c.history,c.history)
+	game.free()

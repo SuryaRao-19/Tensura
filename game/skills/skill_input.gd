@@ -3,7 +3,7 @@ extends RefCounted
 
 const DEFAULTS := {"slot0":KEY_Q,"slot1":KEY_E,"slot2":KEY_R,"slot3":KEY_F,
 	"absorb":KEY_G,"sage":KEY_T,"form":KEY_C,
-	"party":KEY_P,"call":KEY_V,"order":KEY_H,"ride":KEY_N,"medicine":KEY_B,"diary":KEY_I}
+	"party":KEY_P,"call":KEY_V,"order":KEY_H,"ride":KEY_N,"medicine":KEY_B,"diary":KEY_I,"requests":KEY_O}
 const PAD := [JOY_BUTTON_X,JOY_BUTTON_Y,JOY_BUTTON_A,JOY_BUTTON_B]
 var keys := DEFAULTS.duplicate()
 
@@ -34,7 +34,7 @@ func read(event: InputEvent) -> String:
 		if event.button_index==JOY_BUTTON_DPAD_LEFT:
 			return "order" if modifier else "call"
 		if event.button_index == JOY_BUTTON_LEFT_STICK:
-			return "sage"
+			return "requests" if modifier else "sage"
 		if event.button_index == JOY_BUTTON_DPAD_DOWN:
 			return "medicine" if modifier else "absorb"
 		if event.button_index == JOY_BUTTON_DPAD_UP:

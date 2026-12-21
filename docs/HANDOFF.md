@@ -2,7 +2,7 @@
 
 Repository SuryaRao-19/Tensura, branch **work**. Latest remote SHA is the first field of `git ls-remote origin refs/heads/work`. Compare with `git rev-parse HEAD` before resuming. Each entry records the confirmed remote tip immediately before its own commit so it never predicts its own hash.
 
-Last verified push before this update: 6023997160e66ac0bad6a6c1374cbcabe50fc02d
+Last verified push before this update: 1fdbc78c697001d478bb5ab419536fc057a5cdcc
 Rollback **75fd91d3513e8ec7c2961f9e1a757ba135ce1422** (M08). Use a separate worktree and separate saves. M09 approved at c3bb936, [120/120 tests, combat at 30/60 FPS, Windows x64 export](m09/evidence.txt). Native Windows, physical controller, pacing, art approvals, canon and distribution rights remain open.
 
 ## M10 in progress
@@ -11,8 +11,9 @@ Rollback **75fd91d3513e8ec7c2961f9e1a757ba135ce1422** (M08). Use a separate work
 - 1 · Catalog and Registry done. Preparation, quest tests 2/2 and foundation 13/13 passed. The grove request now comes from Souei after naming. Run python3 tools/prepare.py on checkout.
 - 2 · Requests state, branching, bond counts and capacity checks done. Headless import and 4/4 quest tests passed, including both answers for every row and full bag retries.
 - 3 · Chronicle carries decisions and bond counts. M09 slots retain their original shape until acceptance. Quest suite 6/6 passed with reload and simulated save failure.
+- 4 · O or LT + L3 opens Requests from the village or peaceful fields. Pink markers accept Enter. Quest tests 7/7 passed including village to free-roam choice and claim. Combat locations currently need free roam. Grove not open yet.
 
-Next step: Slice 4, expose the request board, journal, field markers, choice dialogue and reward claims in Journey.
+Next step: Slice 5a, let players visit discovered safe areas from the village between story stops and return without advancing.
 Pending: Remaining ordered slices in PLAN. No known failing checks. Only fast targeted headless tests for now. Manual playtests, screenshots, full regression and exports deferred.
 
 ## Resume prompt

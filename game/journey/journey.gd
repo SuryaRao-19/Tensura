@@ -8,6 +8,7 @@ const ROLL := [
 	["Credits","Godot Engine and original field art. Character studies adapted from the supplied reference kit."],
 	["Private fan prototype","Unofficial. Original series rights remain with their respective owners. See Credits on the title screen."],
 	["After the feast","Revisit the roads from the square. Story rewards are permanent. The next adventure can wait."]]
+var board := preload("res://quests/board.gd").new()
 var c: Chronicle
 var host
 var dialogue := StoryPanel.new()
@@ -49,6 +50,7 @@ func _start_room() -> void:
 	if anchor=="goblin_village":
 		host = preload("res://world/maps/goblin_village.tscn").instantiate()
 		host.save = c
+		host.request_key = bindings.label("requests")
 		host.player.party = party
 		host.player.costume = PartyArt.new()
 		host.player.human = c.form=="human"
@@ -161,6 +163,8 @@ func _answer(key: String,choice: int) -> void:
 		host.hud.show()
 	elif battle:
 		hud.show()
+	if board.handle(self,key,choice):
+		return
 	match key:
 		"title": SceneRouter.go(&"title")
 		"build":
@@ -297,7 +301,9 @@ func _input(event: InputEvent) -> void:
 		dialogue.handle(event)
 		return
 	if host:
-		if not host.ledger.visible and event.is_action_pressed("interact") and host.at_square():
+		if not host.ledger.visible and bindings.read(event)=="requests":
+			board.open(self)
+		elif not host.ledger.visible and event.is_action_pressed("interact") and host.at_square():
 			_close()
 		else:
 			host._input(event)
@@ -308,6 +314,12 @@ func _input(event: InputEvent) -> void:
 		battle.hero.held = false
 	if battle.hero.hp>0 and not panel.visible and not sage.visible and hud.selection<0:
 		match bindings.read(event):
+			"requests":
+				if battle.foes.is_empty():
+					board.open(self)
+				else:
+					_message("Open requests in a peaceful area")
+				return
 			"diary":
 				_diary()
 				return
@@ -365,9 +377,12 @@ func _focus() -> void:
 	sage.chapter_hint = goal
 	if message_time>0:
 		return
+	var request: String = board.nearby(self) if battle.foes.is_empty() else ""
 	var contact := _near_contact()
 	var button := "A    " if hud.controller else "Enter    "
-	if contact>=0:
+	if request:
+		goal = button+Registry.lookup("quests",request).field("title")
+	elif contact>=0:
 		goal = button+("Examine" if contact==2 else "Talk")
 	elif player.position.distance_to(destination)<36 and (done<tasks.size() or (_clear() and remains==Vector2.ZERO)):
 		goal = button+(tasks[done] if done<tasks.size() else "Continue")
@@ -378,6 +393,11 @@ func interact() -> void:
 	if battle.partner.danger():
 		_message("Reach safety first")
 		return
+	if battle.foes.is_empty():
+		var request: String = board.nearby(self)
+		if request:
+			board.investigate(self,request)
+			return
 	var contact := _near_contact()
 	if contact>=0:
 		c.memories[c.chapter().left(2)+str(contact)] = 1
@@ -459,6 +479,13 @@ func _prop(at: Vector2,kind: String) -> void:
 
 
 func _markers() -> void:
+	hud.request_marks.clear()
+	if battle.foes.is_empty():
+		for id: String in c.requests.active_at(anchor):
+			var point: Vector2 = room.request_point(id)
+			hud.request_marks.append(point)
+			_prop(point,"tracks" if Registry.lookup("quests",id).field("action")=="track" else "request")
+			_marker(point,-1,board.INK)
 	if c.stop in CONTACTS:
 		var group: Array = Voices.ASIDES[Road.CHAPTERS.find(c.chapter())]
 		for i in 3:

@@ -14,6 +14,7 @@ var region := ""
 var objective := ""
 var journal := ""
 var campaign_slot := 0
+var request_marks := []
 var focus_marker := Vector2.ZERO
 var hint := ""
 var discoveries := 0
@@ -76,7 +77,7 @@ func _draw() -> void:
 		draw_rect(Rect2i(0, 0, 480, 270), Color("051126df"))
 		label(36, 30, room.room_name, WHITE, 14)
 		if region:
-			label(36,208,"Green    Objective      Pink    You",AQUA,9)
+			label(36,208,"LT + L3   Requests     Pink markers" if controller else bindings.label("requests")+"   Requests     Pink markers",AQUA,9)
 			label(36,225,"L3   Sage    Right   Party" if controller else "%s   Sage    %s   Party"%[bindings.label("sage"),bindings.label("party")],GOLD,9)
 			label(36,242,"LT + Down   Item     LT + Up   Diary" if controller else "%s   Quick item     %s   Diary"%[bindings.label("medicine"),bindings.label("diary")],WHITE,9)
 		elif battle.boss:
@@ -115,6 +116,9 @@ func _draw() -> void:
 	if focus_marker!=Vector2.ZERO:
 		var mark_pos := (origin+focus_marker/16*scale_factor).round()
 		draw_circle(mark_pos,5 if selection>=0 else 2,Color("bbff70"))
+	if region and room is Trail:
+		for at: Vector2 in request_marks:
+			draw_circle((origin+at/16*scale_factor).round(),4 if selection>=0 else 2,Color("ffc3ee"))
 	var here := (origin + player.position / 16 * scale_factor).round()
 	draw_circle(here, 4 if selection >= 0 else 2, Color("10172c"))
 	draw_circle(here, 3 if selection >= 0 else 1, Color("ff7993"))

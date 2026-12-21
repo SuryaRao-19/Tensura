@@ -1,0 +1,98 @@
+extends RefCounted
+## StoryPanel owns focus. No quest transaction takes place while browsing.
+const INK := Color("ffc3ee")
+var page := 0
+var shown := []
+var selected := ""
+var pages := 1
+
+
+func open(game: Node) -> void:
+	var c: Chronicle = game.c
+	var ids := c.requests.available(c.history)
+	if ids.is_empty():
+		game._tell("note",[["Requests","The first letters arrive after the wolf pact."]])
+		return
+	pages = ceili(ids.size()/3.0)
+	page %= pages
+	shown = ids.slice(page*3,page*3+3)
+	var options := []
+	for id: String in shown:
+		var q := Registry.lookup("quests",id)
+		var badge: String = {"inactive":"New","active":"Find","completed":"Claim","claimed":"Read"}[c.requests.stage(id)]
+		options.append(badge+"   /   "+q.field("title"))
+	if pages>1:
+		options.append("Next page")
+	options.append("Close")
+	game._tell("requests",[["Requests    %d / %d"%[page+1,pages],
+		"Read a letter to accept it. Look for pink markers on your travels. Claim rewards here."]],options)
+
+
+func detail(game: Node) -> void:
+	var c: Chronicle = game.c
+	var q := Registry.lookup("quests",selected)
+	var speaker: String = Registry.lookup("characters",q.field("speaker")).field("name")
+	var state := c.requests.stage(selected)
+	var reward := Goods.label(q.field("reward"))
+	var location: String = q.field("map").capitalize()
+	var lines := [[speaker,q.field("opening")]]
+	var options := ["Back"]
+	if state in ["completed","claimed"]:
+		var answer: int = c.requests.rows[selected].answer
+		lines.append([q.field("title"),q.field("outcomes")[answer]])
+		if state=="completed":
+			options.push_front("Claim   /   "+reward)
+	else:
+		lines.append([location,q.field("hint")+"   /   "+reward])
+		if state=="inactive":
+			options.push_front("Accept")
+	game._tell("request_detail",lines,options)
+
+
+func handle(game: Node,key: String,choice: int) -> bool:
+	var c: Chronicle = game.c
+	match key:
+		"requests":
+			if choice<shown.size():
+				selected = shown[choice]
+				detail(game)
+			elif choice==shown.size() and pages>1:
+				page += 1
+				open(game)
+		"request_detail":
+			var state := c.requests.stage(selected)
+			if choice>0 or state in ["active","claimed"]:
+				open(game)
+			else:
+				var error := c.request(selected,"claim" if state=="completed" else "accept")
+				if error!="":
+					game._tell("note",[["Requests",error]])
+				else:
+					var q := Registry.lookup("quests",selected)
+					var message: String = "Received "+Goods.label(q.field("reward"))+"   /   Bond +1" if state=="completed" else q.field("map").capitalize()+"   /   "+q.field("hint")
+					game._tell("note",[[q.field("title"),message]])
+					game.signs.queue_redraw()
+		"request_choice":
+			var q := Registry.lookup("quests",selected)
+			var error := c.request(selected,q.field("action"),choice)
+			game._tell("note",[[q.field("title"),error if error else q.field("outcomes")[choice]]])
+			game.signs.queue_redraw()
+		_:
+			return false
+	return true
+
+
+func nearby(game: Node) -> String:
+	for id: String in game.c.requests.active_at(game.anchor):
+		if game.player.position.distance_to(game.room.request_point(id))<=26:
+			return id
+	return ""
+
+
+func investigate(game: Node,id: String) -> void:
+	selected = id
+	var q := Registry.lookup("quests",id)
+	if q.field("action")=="slip" and not game.player.human and game.party.mounted:
+		game._tell("note",[["Great Sage","Dismount to fit through the opening."]])
+		return
+	game._tell("request_choice",[[q.field("title"),q.field("hint")]],q.field("choices"))

@@ -50,3 +50,9 @@ func task_point(n: int,count: int) -> Vector2:
 
 func aside_point(index: int) -> Vector2:
 	return points["E"]+[Vector2(86,-18),Vector2(30,60),Vector2(-24,-44)][index]
+
+
+func request_point(id: String) -> Vector2:
+	# A road can carry two different letters. Keep them away from both exits and story markers.
+	var x := 0.66 if id in ["scout","watch","supper"] else 0.44
+	return Vector2(roundf(size.x*x),points.E.y)
