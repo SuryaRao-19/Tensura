@@ -7,7 +7,7 @@
 - [x] M05 Character art pipeline
 - [x] M06 Playable chapter 1 vertical slice
 - [x] M07 Companions and customization
-- [ ] M08 Settlement and economy
+- [x] M08 Settlement and economy
 - [ ] M09 Main campaign chapters 2–7 and epilogue
 - [ ] M10 Side quests and exploration
 - [ ] M11 Presentation and accessibility
@@ -17,7 +17,11 @@
 
 ## Review status
 
-Surya approved [M06 Playable Chapter 1](../../docs/m06/README.md). [M07 Companions and customization](../../docs/m07/README.md) is ready for owner review. M08 Settlement and economy awaits approval.
+Surya approved [M07 Companions and customization](../../docs/m07/README.md). [M08 Settlement and economy](../../docs/m08/README.md) is ready for owner review. M09 Chapters 2–7 and epilogue awaits approval.
+
+- [ ] Compare [the village, naming, residents, crafts and festival](../../docs/m08/canon.csv) with licensed early Season 1 evidence. Record timestamps, art decisions and distribution permissions separately.
+- [ ] Test [M08 on Windows and controller](../../docs/m08/README.md#windows-x64-checklist). Time optional gathering, crafting and trade. Review late-game surpluses and drill tuning.
+- [ ] M09 should drive settlement events through actual campaign flags, integrate inventory and building services into checkpoints and keep all practice profiles separate.
 
 - [ ] Verify [the companion stages, support limits, equipment and mount timing](../../docs/m07/canon.csv). Keep successor Geld locked until verified after credits. Keep wolf and extra forms pending.
 - [ ] Connect recruitment and bond tasks to later campaign chapters in M09 and M10. Review practice balance, close-range visibility, ten outfit combinations and individual poses.

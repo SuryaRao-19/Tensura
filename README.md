@@ -2,7 +2,11 @@
 
 Surya Rao · LucidForge Studios · Unofficial fan project · Rights review pending
 
-![Linked support in the cave](docs/m07/link.png)
+![Founding festival in the village](docs/m08/festival.png)
+
+**M08 · Settlement and economy.** Choose **Practice → Settlement**. Open the ledger with M, preview the wolf pact and repair the first shelters. Hire households, gather supplies, try the smithy and follow the village through five stages. Use T to locate a highlighted building. The exercise previews later story events in a separate profile.
+
+[Village guide and screenshots](docs/m08/README.md) · [Test and build evidence](docs/m08/evidence.txt) · [Canon and rights checks](docs/m08/canon.csv)
 
 **M07 · Companions and customization.** Choose **Practice → Companions**. Recruit an ally, try a bond task and use V after a hit to link support. P opens the party menu outside combat. Use H for orders, C for human form and N to ride Ranga in slime form. Chapter 1 keeps its own unlocks and save slots. P opens slime styling there.
 

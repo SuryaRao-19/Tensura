@@ -1,0 +1,144 @@
+== version ==
+exit 0
+4.7.2.stable.official.ed1daf0bf
+== kit ==
+exit 0
+== planning ==
+exit 0
+== art-build ==
+exit 0
+21 briefs, 29 stages, 116 facings, 145 portraits
+Passed native bounds, foot line, binary alpha, palette, uniqueness and roster checks
+== art-pack ==
+exit 0
+Stage hashes, approval gates, 156 calibration cells and three rejection cases passed
+== first-import ==
+exit 0
+== second-import ==
+exit 0
+== boot ==
+exit 0
+== cave-boot ==
+exit 0
+== trial-boot ==
+exit 0
+== gallery-boot ==
+exit 0
+== modern_world-boot ==
+exit 0
+== campaign-boot ==
+exit 0
+== party_run-boot ==
+exit 0
+== goblin_village-boot ==
+exit 0
+== tests ==
+exit 0
+Totals
+------
+Scripts               9
+Tests               111
+Passing Tests       111
+Asserts            3519
+Time              17.741s
+
+
+---- All tests passed! ----
+== combat-30 ==
+exit 0
+== combat-60 ==
+exit 0
+== runner-negative-control ==
+exit 1 (expected failure)
+== release-import ==
+exit 0
+== windows-export ==
+exit 0
+== packed-boot ==
+exit 0
+== packed-trial ==
+exit 0
+== packed-gallery ==
+exit 0
+== packed-modern_world ==
+exit 0
+== packed-campaign ==
+exit 0
+== packed-party_run ==
+exit 0
+== packed-goblin_village ==
+exit 0
+d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562 TempestOrigins.exe
+df6e95c410b201e59f7d588b8f157bbf8e2075e3cc37e044063b4d18bac6abc3 TempestOrigins.pck
+M08 gate passed
+
+combat-30
+Passing Tests        17
+Asserts             121
+combat-60
+Passing Tests        17
+Asserts             121
+
+Focused M08 run
+res://tests/test_village.gd
+* test_all_stages_need_no_coins_or_inventory_and_replay_safely
+* test_story_requirements_and_postwar_name
+* test_fixed_prices_and_no_crafting_arbitrage
+* test_resale_protected_items_and_failed_purchases
+* test_full_bag_stack_caps_and_crafting_rollback
+* test_each_recipe_crafts_once_and_never_without_inputs
+* test_gear_upgrades_enchantments_and_drills
+* test_quick_items_do_not_duplicate_through_storage
+* test_recruitment_jobs_regions_and_passive_output
+* test_reputation_only_changes_stock_and_dialogue
+* test_profile_rejects_forged_state
+* test_atomic_write_and_explicit_recovery
+* test_hub_paths_and_campaign_isolation
+* test_empty_quick_slot_stays_empty_on_disk
+* test_every_item_obtainable_from_work_stock_or_recipes
+15/15 passed.
+==============================================
+= Run Summary
+==============================================
+Totals
+------
+Scripts               1
+Tests                15
+Passing Tests        15
+Asserts             940
+Time              1.011s
+---- All tests passed! ----
+
+Archive:  builds/TempestOrigins-M08-Windows.zip
+    testing: TempestOrigins.exe       OK
+    testing: TempestOrigins.pck       OK
+    testing: NOTICES.txt              OK
+No errors detected in compressed data of builds/TempestOrigins-M08-Windows.zip.
+747b12913227b202645744f03d5fea126b023d8351298698e05bbbb2f6c98d1c  builds/TempestOrigins-M08-Windows.zip
+
+Runtime 84ee441, tests and CI 35dbe92
+python3 -u tools/ci.py --export
+godot --headless --path game -s addons/gut/gut_cmdln.gd -gexit -gtest=res://tests/test_village.gd
+
+Graphical playthroughs, Linux Xorg with Mesa llvmpipe, dummy audio and networking disabled.
+The graphics driver reported unsupported V-Sync mode. No script errors in the final
+source or PCK runs. The 960 x 540 captures span development and packaged playtests.
+Early testing exposed a title transition input callback after scene removal and
+default salve selection on empty quick-slot loads. Fixed both and reran the checks.
+
+Source profile
+- Used the title menu and keyboard to reach all five stages. Visited Kaijin, hired a
+  grower, gathered cedar, bought ore, crafted a bar, checked a failed repeat attempt,
+  deposited and withdrew barley, drilled, used a salve and reached the festival.
+- Reloaded the profile. Tracked the pens, visited the watch service, chose river
+  trade and supplied barley and fish. Observed 27 stock entries at trust 1 and
+  29 at trust 2. Returned to the title and quit.
+- Observed 67 people, 59 coins, 93 HP, one grower, three outings and trust 2.
+
+Exported PCK, new isolated profile
+- Opened Practice and Settlement through the title. Advanced the seven previews,
+  built all twelve sites and walked through the pens, training and festival areas.
+  Reached stage 4 with 64 people, 68 coins, 100 HP, zero trips and no optional jobs.
+  Returned to title and quit. The package ran in Godot on Linux.
+- The executable format and archive passed automated checks. Native Windows,
+  audio playback, physical hardware and controller review remain open.

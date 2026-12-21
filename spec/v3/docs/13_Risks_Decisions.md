@@ -52,3 +52,9 @@ Retain the approved one-way opening. Require herb gathering, beetle and spider l
 Surya approved M06. Practice assumes post-Shizu and post-naming progression in an isolated local profile. The Chapter 1 story permits only slime styling. Share one support clock across the active party, including swaps, rescues and room changes. Preserve original character studies and separate modifiers from appearance. Ten coordinated layer combinations reuse the same human study. Reserve later story integration, wolf and extra forms, and successor Geld for their documented gates. No new dependencies.
 
 Surya explicitly authorized upload to the existing public repository including the supplied kit and art. Use the work branch and leave main unchanged. The asset registry's private prototype status describes intended use and pending review. It does not imply that the uploaded files are private. This decision grants no third-party rights or final distribution clearance. Continue tracking evidence in docs/m07/canon.csv, docs/m05/reviews.csv and TASKS.md.
+
+## M08 · 2026-12-21
+
+Surya approved M07. Exercise the canonical map ID and the planned sequence in Practice until M09 supplies campaign events. The practice profile cannot change story slots. Reserve a fixed construction grant per phase, derived from completed story events and building IDs. Household jobs, purchases, crafting and reputation remain optional. Sell at half retail rounded down per item. Bound every recipe's price by the combined input prices. Repeatable outings and regional bonuses require economy playtesting before campaign tuning.
+
+Use original local pixel scenery and static M05 poses. Keep territory, household numbers, individual offers, gear effects, conversations and service timing provisional. Verify naming, the postwar sequence, costume approvals, exact licensed evidence and permissions independently. See docs/m08/canon.csv. M09 awaits owner approval.

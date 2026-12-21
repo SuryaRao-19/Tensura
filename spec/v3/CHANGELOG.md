@@ -32,3 +32,7 @@ Added Second Life and a playable Storm Dragon Cave story, with five campaign slo
 ## M07 · Companions and customization · 2026-12-21
 
 Added separate companion practice with seven recruitable allies, postgame successor lock, orders, navigation, support links, rescue, a mount, optional bond tasks and conversations. Added human gear, layered appearance, ten outfit combinations and three party presets. Chapter 1 saves bounded slime styling and accepts old checkpoints. Registered four prototype assets. Added thirteen party tests, one campaign checkpoint test and packaged party checks. Kept all 304 feature rows and the dependency lock unchanged. See docs/m07 for evidence and limits.
+
+## M08 · Settlement and economy · 2026-12-21
+
+Added a walkable settlement exercise with five stages, twelve projects, seven story previews, household jobs, gathering, trade and the founding festival. Added 50 items, 30 recipes, equipment comparison, protected story keepsakes, storage, quick use and validated profile backups. Added 15 tests, a packed village launch check, four asset records and the docs/m08 review package. Preserved all 304 feature rows and the dependency lock.
