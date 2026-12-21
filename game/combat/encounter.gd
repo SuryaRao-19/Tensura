@@ -121,11 +121,12 @@ func step(move: ActionCommand, delta: float, guard: bool) -> void:
 		var clear := clear_path(foe.position, player.position)
 		var previous_serial := foe.serial
 		var effect := foe.advance(delta, player.position, room, clear)
-		if foe.boss and foe.serial != previous_serial:
+		if (foe.boss or foe.miniboss) and foe.serial != previous_serial:
 			cues.play("warning")
 		if effect == "web":
-			hazards.append({"source": foe, "pos": foe.position, "v": foe.strike.direction * 150,
-				"life": 1.1, "amount": foe.strike.power})
+			for angle: float in foe.web_angles():
+				hazards.append({"source": foe, "pos": foe.position, "v": foe.strike.direction.rotated(angle)*150,
+					"life": 1.1, "amount": foe.strike.power})
 		elif effect == "pool":
 			for i in foe.phase:
 				var pos := foe.position.lerp(foe.lunge_start, float(i+1) / (foe.phase+1))

@@ -109,3 +109,9 @@ m05_equipment_r01,gear overlay,game/assets/studies/equipment.png,V3 kit adaptati
 m05_portraits_r01,expression atlas,game/assets/studies/portraits.png,V3 kit adaptation / private fan art,private prototype,pending
 m05_masks_r01,portrait mask,game/assets/studies/masks.png,V3 kit adaptation / private fan art,private prototype,pending
 m05_gallery_r01,review UI and aura,game/art/gallery.gd,original / private project only,private prototype,pending
+m06_station,Skyline and awakening,game/chapter/second_life.gd,original plus private V3 studies / private only,private prototype,pending
+m06_platform,Concourse and commuter,game/chapter/platform.gd,original plus private V3 studies / private only,private prototype,pending
+m06_dialogue,Dialogue UI and chime,game/chapter/story_panel.gd,original plus private V3 studies / private only,private prototype,pending
+m06_landmarks,Herb field skills and seal,game/chapter/landmarks.gd,original plus private V3 studies / private only,private prototype,pending
+m06_dawn,Forest edge,game/chapter/daylight.gd,original plus private V3 studies / private only,private prototype,pending
+m06_duet,Echo puzzle and synthesized phrases,game/chapter/echo_duet.gd,original / private project only,private prototype,pending

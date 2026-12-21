@@ -20,6 +20,7 @@ var flash := 0.0
 var push := Vector2.ZERO
 var aggro := false
 var elite := false
+var miniboss := false
 var summoned := false
 var absorbed := false
 var bound := 0.0
@@ -74,7 +75,7 @@ func hit(attack: Strike) -> int:
 		mode = Mode.DEAD
 		strike = null
 		hide()
-	elif boss and phase < 3 and hp * 100 <= maximum * (70 if phase == 1 else 35):
+	elif (boss or miniboss) and phase < 3 and hp * 100 <= maximum * (70 if phase == 1 else 35):
 		phase += 1
 		venom_hits = 0
 		bound = 0
@@ -87,6 +88,12 @@ func hit(attack: Strike) -> int:
 		if attack.heavy or attack.critical:
 			stagger(0.45)
 	return before - hp
+
+
+func web_angles() -> Array:
+	if not miniboss or phase == 1:
+		return [0.0]
+	return [-0.32,0.32] if phase==2 else [-0.52,0.0,0.52]
 
 
 func _attack(offset: Vector2) -> void:
@@ -103,7 +110,7 @@ func _attack(offset: Vector2) -> void:
 		reach = 25.0 if heavy else 42.0
 		lunge_start = position
 	elif kind == "spider":
-		frames = Vector3(0.55, 0.1, 1.12)
+		frames = Vector3(0.74,0.1,1.22) if miniboss else Vector3(0.55, 0.1, 1.12)
 		power = 10
 		reach = 165
 	strike = Strike.new(serial, &"cave", offset if offset.length() > 0 else Vector2.LEFT,

@@ -10,6 +10,10 @@ var battle: Encounter
 var room: CaveMap
 var player: CaveExplorer
 var guide := false
+var objective := ""
+var journal := ""
+var campaign_slot := 0
+var focus_marker := Vector2.ZERO
 var hint := ""
 var discoveries := 0
 var selection := -1
@@ -46,11 +50,20 @@ func _draw() -> void:
 	if selection < 0:
 		draw_rect(Rect2i(9, 8, 143, 33), PANEL)
 		draw_rect(Rect2i(9, 8, 2, 33), GOLD)
-		label(18, 21, "TRAINING" if battle.boss else "STORM DRAGON CAVE", GOLD, 8)
+		label(18, 21, "CHALLENGE" if battle.boss and campaign_slot else "TRAINING" if battle.boss else "STORM DRAGON CAVE", GOLD, 8)
 		label(18, 35, room.room_name, WHITE, 11)
 		if not battle.boss:
 			label(122, 35, "%d / 4" % discoveries, AQUA, 9)
 		_bars()
+		if campaign_slot and not battle.boss:
+			draw_rect(Rect2i(156,8,244,20), PANEL)
+			label(164,22,objective,AQUA,10)
+			var keeper := battle.foes[1] if room.map_id=="cave_depths" else null
+			if keeper and keeper.hp>0 and keeper.aggro:
+				draw_rect(Rect2i(156,30,244,21),PANEL)
+				label(164,44,"KEEPER    /    %d"%keeper.phase,GOLD,9)
+				draw_rect(Rect2i(250,37,141,5),Color("472639"))
+				draw_rect(Rect2i(250,37,roundi(141.0*keeper.hp/keeper.maximum),5),Color("ff8787"))
 	var scale_factor := mini(4, 196 / minimap.get_width()) if selection >= 0 else 1
 	var extent := minimap.get_size() * scale_factor
 	var origin := Vector2(112, 121) - extent/2 if selection >= 0 else Vector2(468 - extent.x, 12)
@@ -67,13 +80,16 @@ func _draw() -> void:
 			label(36, 221, "Gold     Echo stone", GOLD)
 			label(36, 236, "Aqua    Checkpoint", AQUA)
 			label(36, 251, "White   Passage")
-		label(245, 43, "SERPENT TRIAL" if battle.boss else "CAVE SURVEY", GOLD, 14)
+		label(245, 43, "CHAPTER 1    /    0%d"%campaign_slot if campaign_slot else "SERPENT TRIAL" if battle.boss else "CAVE SURVEY", GOLD, 14)
+		if campaign_slot:
+			label(36,48,objective,AQUA,9)
+			label(36,186,journal,GOLD,9)
 		label(245, 65, "Difficulty     " + Settings.LEVELS[battle.level])
 		label(245, 81, "Anchor     " + checkpoint, AQUA)
 		for i in 3:
 			if selection == i:
 				draw_rect(Rect2i(240, 97 + i*23, 177, 21), Color("22516a"))
-			label(248, 112 + i*23, ["Resume", "Restart trial" if battle.boss else "Return to anchor", "Leave for title"][i], GOLD if selection == i else WHITE)
+			label(248, 112 + i*23, ["Resume", "Reload checkpoint" if campaign_slot else "Restart trial" if battle.boss else "Return to anchor", "Leave for title"][i], GOLD if selection == i else WHITE)
 		label(245, 186, "X attack   Hold Y to charge" if controller else "%s / LMB attack    Hold %s / RMB to charge" % [Settings.key_label("light"), Settings.key_label("heavy")], GOLD, 9)
 		label(245, 201, "B dodge    LB guard    R3 lock" if controller else "%s dodge    %s guard    %s lock" % [Settings.key_label("dodge"), Settings.key_label("guard"), Settings.key_label("target")], GOLD, 9)
 		label(245, 218, "Left stick    RB run    A interact" if controller else "WASD   Shift run   Enter interact")
@@ -87,6 +103,9 @@ func _draw() -> void:
 			var color := AQUA if mark == "+" else GOLD if mark == "*" else WHITE
 			var radius := 3 if selection >= 0 else 1
 			draw_rect(Rect2(point-Vector2.ONE*radius, Vector2.ONE*(2*radius+1)), color)
+	if focus_marker!=Vector2.ZERO:
+		var mark_pos := (origin+focus_marker/16*scale_factor).round()
+		draw_circle(mark_pos,5 if selection>=0 else 2,Color("bbff70"))
 	var here := (origin + player.position / 16 * scale_factor).round()
 	draw_circle(here, 4 if selection >= 0 else 2, Color("10172c"))
 	draw_circle(here, 3 if selection >= 0 else 1, Color("ff7993"))
@@ -94,9 +113,9 @@ func _draw() -> void:
 		var text := hint
 		if battle.hero.hp <= 0 or battle.won:
 			draw_rect(Rect2i(115, 94, 250, 76), PANEL)
-			label(152, 124, "     Trial cleared" if battle.won else "      Defeated", GOLD, 17)
+			label(152, 124, "   Serpent beaten" if battle.won and campaign_slot else "     Trial cleared" if battle.won else "      Defeated", GOLD, 17)
 			label(161, 149, "A    Retry      B    Title" if controller else "Enter    Retry      Esc    Title", AQUA, 11)
-			text = "Trial resets on retry" if battle.boss else "Return to " + checkpoint if checkpoint else "Return to anchor"
+			text = "Return to Mirror Pool" if battle.boss and campaign_slot else "Trial resets on retry" if battle.boss else "Return to " + checkpoint if checkpoint else "Return to anchor"
 		if text.is_empty():
 			text = "L3   Great Sage      Down   Predator      Back   Map" if controller else (
 				bindings.label("sage")+"   Great Sage      "+bindings.label("absorb")+"   Predator      M   Map")

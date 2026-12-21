@@ -12,6 +12,7 @@ const LETTERS := {
 const WHITE := Color("e7faf5")
 const GOLD := Color("ffd992")
 const TEAL := Color("75dad8")
+var chosen := 1
 var listening := ""
 var feedback: Label
 var page := ""
@@ -68,24 +69,39 @@ func _show_page(next: String, selected := 0) -> void:
 	items.clear()
 	licenses_view = null
 	_label("L U C I D F O R G E   S T U D I O S", 31, 21, 8, TEAL)
-	_label("M05   /   PRIVATE BUILD", 31, 254, 8, Color("9bbacb"))
+	_label("M06   /   PRIVATE BUILD", 31, 254, 8, Color("9bbacb"))
 	match page:
 		"home":
 			_label("T E M P E S T   O R I G I N S", 32, 84, 11, GOLD)
-			_button("Explore the cave", 100, SceneRouter.go.bind(&"cave"))
-			_button("Serpent trial", 121, SceneRouter.go.bind(&"trial"))
-			_button("Save slots", 142, _show_page.bind("slots"))
-			_button("Settings", 163, _show_page.bind("settings"))
-			_button("Credits", 184, _show_page.bind("credits"))
-			_button("Character art", 205, SceneRouter.go.bind(&"art"))
-			_button("Exit", 226, _show_page.bind("exit"))
+			var recent := SaveService.latest()
+			_button("Continue    /    0%d" % recent if recent else "New game", 101,
+				_start.bind(recent) if recent else _show_page.bind("slots"))
+			_button("Practice", 122, _show_page.bind("practice"))
+			_button("Save slots", 143, _show_page.bind("slots"))
+			_button("Settings", 164, _show_page.bind("settings"))
+			_button("Credits", 185, _show_page.bind("credits"))
+			_button("Character art", 206, SceneRouter.go.bind(&"art"))
+			_button("Exit", 227, _show_page.bind("exit"))
+		"practice":
+			_label("Practice", 30, 51, 18)
+			_button("Explore the cave", 91, SceneRouter.go.bind(&"cave"))
+			_button("Serpent trial", 115, SceneRouter.go.bind(&"trial"))
+			_button("Back", 139, _back)
+			_label("Separate from story saves",31,178,10,TEAL)
 		"slots":
-			_label("Save slots", 30, 51, 18)
+			_label("Story slots", 30, 48, 18)
 			for slot in range(1, 6):
-				_label("0%d" % slot, 32, 85 + (slot - 1) * 19, 10, TEAL)
-				_label(SaveService.slot_status(slot), 63, 85 + (slot - 1) * 19, 10)
-			_label("Campaign in development", 31, 185, 10, GOLD)
-			_button("Back", 206, _back)
+				var status := SaveService.slot_status(slot)
+				_button("0%d    %s" % [slot,"New game" if status=="Empty" else status],
+					78+(slot-1)*23,_start.bind(slot))
+			_button("Back",198,_back)
+			feedback = _label("Empty slots start a new story",31,230,9,GOLD)
+		"restore":
+			_label("Recover slot 0%d?" % chosen,30,51,16)
+			_label("Use the previous checkpoint.",31,87,10,TEAL)
+			_button("Cancel",115,_back)
+			_button("Restore backup",139,_start.bind(chosen,true))
+			feedback = _label("",31,205,10,GOLD)
 		"settings":
 			_label("Settings", 30, 51, 18)
 			_label("Master volume", 31, 87, 10, TEAL)
@@ -148,6 +164,20 @@ func _show_page(next: String, selected := 0) -> void:
 	queue_redraw()
 
 
+func _start(slot: int, recover := false) -> void:
+	chosen = slot
+	var status := SaveService.slot_status(slot)
+	if status == "Backup available" and not recover:
+		_show_page("restore")
+		return
+	var error := SaveService.begin(slot) if status=="Empty" else SaveService.resume_slot(slot,recover)
+	if error != OK:
+		_show_page("slots",slot-1)
+		feedback.text = "Save unavailable. File preserved."
+		return
+	SceneRouter.go(&"opening" if GameState.state.chapter_id=="prologue" else &"chapter")
+
+
 func _apply(level: int, reduced: bool, selected: int) -> void:
 	if Settings.apply(level, reduced) != OK:
 		_label("Could not save settings", 31, 222, 10, GOLD)
@@ -178,14 +208,16 @@ func _save_keys(keys: Dictionary, index: int) -> void:
 
 
 func _back() -> void:
-	if page == "keys":
+	if page == "restore":
+		_show_page("slots",chosen-1)
+	elif page == "keys":
 		_show_page("settings", 3)
 	elif page == "licenses":
 		_show_page("credits")
 	elif page == "home":
 		_show_page("exit")
 	else:
-		_show_page("home", ["cave", "trial", "slots", "settings", "credits", "art", "exit"].find(page))
+		_show_page("home", ["story", "practice", "slots", "settings", "credits", "art", "exit"].find(page))
 
 
 func _input(event: InputEvent) -> void:

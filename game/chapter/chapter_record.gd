@@ -7,9 +7,11 @@ const CLAIMS := {
 	"cave_entry_beetle_0":"beetle", "cave_entry_spider_1":"spider",
 	"cave_pool_beetle_0":"beetle", "cave_pool_spider_1":"spider",
 	"cave_depths_beetle_0":"beetle", "cave_depths_spider_1":"keeper",
-	"cave_depths_hatchling_2":"hatchling"
+	"cave_depths_hatchling_4":"hatchling",
+	"cave_entry_beetle_2":"beetle", "cave_pool_beetle_2":"beetle",
+	"cave_pool_spider_3":"spider", "cave_depths_spider_2":"spider", "cave_depths_beetle_3":"beetle"
 }
-const FLAGS := ["awake","umbrella","dinner","ticket","herb","current","keeper","serpent",
+const FLAGS := ["awake","umbrella","dinner","ticket","herb","rubble","silk","current","keeper","serpent",
 	"prison","lonely","family","pact","exit","rest"]
 
 
@@ -110,15 +112,31 @@ static func valid(data: Dictionary) -> bool:
 			expected.append(drop[0])
 	if expected.size()!=data.skills.size() or not expected.all(func(id): return id in data.skills):
 		return false
-	if index>=1 or flags.has("current") or flags.has("serpent") or quests.echoes.has("cave_pool"):
-		if not flags.has("herb") or "body_slam" not in expected:
+	# Progress survives westward travel. A later discovery still needs its prerequisites.
+	var reached := index
+	if flags.has("rubble") and ("body_slam" not in expected or not flags.has("herb")):
+		return false
+	if flags.has("silk") and not flags.has("keeper"):
+		return false
+	for uid: String in quests.claims:
+		reached = maxi(reached,MAPS.find(uid.get_slice("_",0)+"_"+uid.get_slice("_",1)))
+	for room: String in quests.echoes:
+		reached = maxi(reached,MAPS.find(room))
+	if flags.has("current") or flags.has("serpent"):
+		reached = maxi(reached,1)
+	if flags.has("keeper"):
+		reached = maxi(reached,2)
+	if flags.has("pact") or flags.has("prison") or flags.has("lonely"):
+		reached = 3
+	if reached>=1 and not ("cave_entry_beetle_0" in quests.claims or "cave_entry_beetle_2" in quests.claims):
+		return false
+	if reached>=2 and not ("cave_entry_spider_1" in quests.claims or "cave_pool_spider_1" in quests.claims or "cave_pool_spider_3" in quests.claims):
+		return false
+	for n in reached:
+		if requirement(MAPS[n],flags,expected)!="":
 			return false
-	if index>=2 or flags.has("keeper") or quests.echoes.has("cave_depths") or "steel_thread" in expected:
-		if not flags.has("current") or "sticky_thread" not in expected:
-			return false
-	if index==3 or quests.echoes.has("veldora_chamber") or "poison_breath" in expected or flags.has("pact") or flags.has("prison") or flags.has("lonely"):
-		if not flags.has("keeper"):
-			return false
+	if "poison_breath" in expected and not flags.has("keeper"):
+		return false
 	for key: String in quests.earned:
 		if key.get_slice_count("/")!=2 or key.get_slice("/",0) not in MAPS or key.get_slice("/",1) not in expected:
 			return false
@@ -144,4 +162,32 @@ static func valid(data: Dictionary) -> bool:
 	var clean := capture(book,data.map_id,flags,quests.echoes,int(data.playtime))
 	var actual := data.duplicate()
 	actual.erase("slot")
+	# Serialized JSON uses floats for every numeric field, including trait arrays.
 	return JSON.parse_string(JSON.stringify(clean)) == actual
+
+
+static func requirement(map: String, flags: Dictionary, skills: Array) -> String:
+	match map:
+		"cave_entry":
+			if not flags.has("herb"):
+				return "herb"
+			if "body_slam" not in skills:
+				return "beetle"
+			if not flags.has("rubble"):
+				return "rubble"
+		"cave_pool":
+			if not flags.has("current"):
+				return "current"
+			if "sticky_thread" not in skills:
+				return "spider"
+		"cave_depths":
+			if not flags.has("keeper"):
+				return "keeper"
+			if not flags.has("silk"):
+				return "silk"
+		"veldora_chamber":
+			if not flags.has("pact"):
+				return "dragon"
+		_:
+			return "pit"
+	return ""

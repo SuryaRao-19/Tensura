@@ -4,6 +4,8 @@ const ROUTES := {
 	&"title": "res://ui/title.tscn",
 	&"cave": "res://world/exploration.tscn",
 	&"trial": "res://world/trial.tscn",
+	&"opening": "res://world/maps/modern_world.tscn",
+	&"chapter": "res://chapter/campaign.tscn",
 	&"art": "res://art/gallery.tscn",
 }
 

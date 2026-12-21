@@ -68,12 +68,14 @@ func _warning(foe: CaveEnemy) -> void:
 		var width := 31 if a.heavy else 10
 		var remaining := maxf(0, a.timing.y - maxf(0, a.elapsed - a.timing.x))
 		var distance := a.reach + 6 + (remaining * (345 + 40*foe.phase) if a.heavy else 0.0)
-		var end := origin + a.direction * distance
-		draw_line(origin, end, Color("ff543341"), 2*width)
-		for sign_value in [-1,1]:
-			var edge: Vector2 = a.direction.orthogonal() * width * sign_value
-			draw_line(origin + edge, end + edge, ink, 1)
-		draw_dashed_line(origin, end, ink, 2, 5)
+		for angle: float in foe.web_angles():
+			var aim := a.direction.rotated(angle)
+			var end := origin + aim * distance
+			draw_line(origin, end, Color("ff543341"), 2*width)
+			for sign_value in [-1,1]:
+				var edge: Vector2 = aim.orthogonal() * width * sign_value
+				draw_line(origin + edge, end + edge, ink, 1)
+			draw_dashed_line(origin, end, ink, 2, 5)
 	else:
 		var angle := a.direction.angle()
 		draw_arc(origin, a.reach+6, angle-acos(0.3), angle+acos(0.3), 32, ink, 3)

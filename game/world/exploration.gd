@@ -39,6 +39,10 @@ func _ready() -> void:
 	sage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.bindings = bindings
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_start_room()
+
+
+func _start_room() -> void:
 	_enter(anchor)
 
 
@@ -49,7 +53,7 @@ func _enter(id: String, recall := false) -> void:
 		room.actors.remove_child(player)
 		remove_child(room)
 		room.queue_free()
-	var scene: PackedScene = preload("res://world/maps/serpent_pit.tscn") if trial else load(Registry.lookup("maps", id).field("scene"))
+	var scene: PackedScene = preload("res://world/maps/serpent_pit.tscn") if id == "serpent_pit" else load(Registry.lookup("maps", id).field("scene"))
 	room = scene.instantiate()
 	add_child(room)
 	room.actors.add_child(player)
@@ -140,7 +144,7 @@ func _input(event: InputEvent) -> void:
 		elif skill == "form":
 			_message(battle.skills.switch_form())
 		else:
-			_message(battle.skills.cast(int(skill.right(1)),BattleInput.right_stick()))
+			_cast(int(skill.right(1)))
 			message_time = 2.4 if hud.hint.begins_with("Tempest Burst ready") else 0.85
 		hud.queue_redraw()
 		get_viewport().set_input_as_handled()
@@ -183,6 +187,10 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("interact") and not trial:
 		interact()
 	hud.queue_redraw()
+
+
+func _cast(slot: int) -> void:
+	_message(battle.skills.cast(slot,BattleInput.right_stick()))
 
 
 func interact() -> void:

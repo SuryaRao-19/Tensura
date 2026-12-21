@@ -111,7 +111,8 @@ class Planning(unittest.TestCase):
                           "m03_serpent_pit", "m03_foes", "m03_strikes", "m03_cues",
                           "m04_runes", "m04_sage",
                           "m05_turns_r01", "m05_equipment_r01", "m05_portraits_r01",
-                          "m05_masks_r01", "m05_gallery_r01"})
+                          "m05_masks_r01", "m05_gallery_r01",
+                          "m06_station", "m06_platform", "m06_dialogue", "m06_landmarks", "m06_dawn", "m06_duet"})
         for asset in assets[90:]:
             self.assertEqual(asset["status"], "private prototype")
             self.assertTrue((HERE.parents[1] / asset["source"]).is_file())
