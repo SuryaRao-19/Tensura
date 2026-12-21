@@ -36,3 +36,7 @@ Added separate companion practice with seven recruitable allies, postgame succes
 ## M08 · Settlement and economy · 2026-12-21
 
 Added a walkable settlement exercise with five stages, twelve projects, seven story previews, household jobs, gathering, trade and the founding festival. Added 50 items, 30 recipes, equipment comparison, protected story keepsakes, storage, quick use and validated profile backups. Added 15 tests, a packed village launch check, four asset records and the docs/m08 review package. Preserved all 304 feature rows and the dependency lock.
+
+## M09 · Main campaign chapters 2–7 and epilogue · 2026-12-21
+
+Connected the Chapter 1 recap to 22 story stops, 16 additional maps and the settlement. Added seven decisions with callbacks, optional conversations and clues, the field diary, five phased fights and two explicit Predator finishes. The same story slot now carries the party, appearance, upgrades, equipment, quick items, buildings and choices into credits and free roam. Added nine automated tests, package checks and four provisional asset records. Retained all 304 backlog rows and the dependency lock. See docs/m09 for the review build evidence and outstanding checks.

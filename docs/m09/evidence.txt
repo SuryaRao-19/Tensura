@@ -1,0 +1,155 @@
+M09 | 2026-12-21 | runtime and CI at 754e099
+python3 -u tools/ci.py --export
+== version ==
+exit 0
+4.7.2.stable.official.ed1daf0bf
+== kit ==
+exit 0
+== planning ==
+exit 0
+== art-build ==
+exit 0
+21 briefs, 29 stages, 116 facings, 145 portraits
+Passed native bounds, foot line, binary alpha, palette, uniqueness and roster checks
+== art-pack ==
+exit 0
+Stage hashes, approval gates, 156 calibration cells and three rejection cases passed
+== first-import ==
+exit 0
+== second-import ==
+exit 0
+== boot ==
+exit 0
+== cave-boot ==
+exit 0
+== trial-boot ==
+exit 0
+== gallery-boot ==
+exit 0
+== modern_world-boot ==
+exit 0
+== campaign-boot ==
+exit 0
+== party_run-boot ==
+exit 0
+== goblin_village-boot ==
+exit 0
+== journey-boot ==
+exit 0
+== tests ==
+exit 0
+Totals
+------
+Scripts              10
+Tests               120
+Passing Tests       120
+Asserts            4397
+Time              35.976s
+
+
+---- All tests passed! ----
+== combat-30 ==
+exit 0
+== combat-60 ==
+exit 0
+== runner-negative-control ==
+exit 1 (expected failure)
+== release-import ==
+exit 0
+== windows-export ==
+exit 0
+== packed-boot ==
+exit 0
+== packed-trial ==
+exit 0
+== packed-gallery ==
+exit 0
+== packed-modern_world ==
+exit 0
+== packed-campaign ==
+exit 0
+== packed-party_run ==
+exit 0
+== packed-goblin_village ==
+exit 0
+== packed-journey ==
+exit 0
+d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562 TempestOrigins.exe
+18e82c65571a0526813a06610a548c765a68300243f0c952e50a9e4b9019f5e6 TempestOrigins.pck
+M09 gate passed
+Campaign suite
+res://tests/test_journey.gd
+* test_every_stop_round_trip_and_free_roam
+* test_no_early_grants_or_practice_imports
+* test_route_content_and_objectives_reachable
+* test_play_campaign_skip_choices_predator_and_credits
+* test_five_defeats_reload_exact_checkpoint
+* test_form_mastery_and_save_failure
+* test_wave_counters_and_flame_lanes
+* test_duel_protection_shield_and_hunger
+* test_pause_diary_and_quick_item_rollback
+9/9 passed.
+Combat replay at 30
+------
+Scripts               1
+Tests                17
+Passing Tests        17
+Asserts             121
+Time              4.392s
+
+
+---- All tests passed! ----
+
+Combat replay at 60
+------
+Scripts               1
+Tests                17
+Passing Tests        17
+Asserts             121
+Time              4.584s
+
+
+---- All tests passed! ----
+
+Planning audit
+test_asset_coverage (__main__.Planning.test_asset_coverage) ... ok
+test_chapter_order (__main__.Planning.test_chapter_order) ... ok
+test_feature_retention (__main__.Planning.test_feature_retention) ... ok
+test_kit_and_prompts (__main__.Planning.test_kit_and_prompts) ... ok
+test_link_coverage_and_pins (__main__.Planning.test_link_coverage_and_pins) ... ok
+test_map_contract (__main__.Planning.test_map_contract) ... ok
+test_progressive_reachability (__main__.Planning.test_progressive_reachability) ... ok
+test_skill_seed (__main__.Planning.test_skill_seed) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.015s
+
+OK
+Unchanged from 75fd91d
+eba1d56c2ff33801a6a034526f75edca9302c1abc8685b2481e3baa63ca02dc5  dependencies.lock.json
+a5c0836739c8e215681d523405f65b63be4af03bb5b87f18ae7019ad7956bac2  spec/v3/data/feature_backlog.csv
+cf96c75a06a89bcac20a139406aa433deb9598755dbe8550e360eb31f0300f6b  spec/v3/data/skills.json
+60c3866983950d60194563eeffc8ee4d34c34352d03d4b480bb4ee24b90ddfb6  spec/v3/data/characters.json
+63ab07ec861a973bbba643fa0455694cbdaace64cd158cbc5edec61b8a2afae0  spec/v3/data/world.json
+6a416bbea734f68ac09b1125f4e767dc25c52f2138240490efe577cb21eaea05  spec/v3/data/chapters.json
+0125c14e992106401a83b849d3016de67d71b85a2cf362bf9af935e797c2c9c0  builds/TempestOrigins-M09-Windows.zip
+Archive:  builds/TempestOrigins-M09-Windows.zip
+    testing: TempestOrigins.exe       OK
+    testing: TempestOrigins.pck       OK
+    testing: NOTICES.txt              OK
+No errors detected in compressed data of builds/TempestOrigins-M09-Windows.zip.
+Offline Linux graphical checks on disposable slots
+play
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+packed
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+epilogue {'credits_seen': True, 'form': 'human', 'stop': 'freedom', 'visit': 'dwargon_gate'} dwargon_gate 22 departures 12 buildings
+c2 {'credits_seen': False, 'form': 'slime', 'stop': 'tracks', 'visit': ''} jura_path 0 departures 0 buildings

@@ -2,7 +2,11 @@
 
 Surya Rao · LucidForge Studios · Unofficial fan project · Rights review pending
 
-![Founding festival in the village](docs/m08/festival.png)
+![Ifrit prepares a flame attack in the Ember Ring](docs/m09/ifrit.png)
+
+**M09 · Chapters 2–7 and epilogue.** Continue a Chapter 1 slot and choose **Enter Jura** at the forest exit. Follow the green marker and press Enter at objectives or the village square. Use I for the field diary, M for the map and B for a quick item. Bring Ifrit and the Orc Disaster under control, then press G at the gold seal. The campaign saves at each new stop.
+
+[Campaign guide and playtest](docs/m09/README.md) · [Evidence](docs/m09/evidence.txt) · [Open canon and licensing checks](docs/m09/canon.csv) · [Village festival](docs/m08/festival.png)
 
 **M08 · Settlement and economy.** Choose **Practice → Settlement**. Open the ledger with M, preview the wolf pact and repair the first shelters. Hire households, gather supplies, try the smithy and follow the village through five stages. Use T to locate a highlighted building. The exercise previews later story events in a separate profile.
 

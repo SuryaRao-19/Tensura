@@ -8,7 +8,7 @@
 - [x] M06 Playable chapter 1 vertical slice
 - [x] M07 Companions and customization
 - [x] M08 Settlement and economy
-- [ ] M09 Main campaign chapters 2–7 and epilogue
+- [x] M09 Main campaign chapters 2–7 and epilogue
 - [ ] M10 Side quests and exploration
 - [ ] M11 Presentation and accessibility
 - [ ] M12 Endgame and polish
@@ -17,14 +17,18 @@
 
 ## Review status
 
-Surya approved [M07 Companions and customization](../../docs/m07/README.md). [M08 Settlement and economy](../../docs/m08/README.md) is ready for owner review. M09 Chapters 2–7 and epilogue awaits approval.
+Surya approved [M08 Settlement and economy](../../docs/m08/README.md). [M09 Chapters 2–7 and epilogue](../../docs/m09/README.md) is ready for prototype review. M10 Side quests and exploration awaits approval.
+
+- [ ] Record licensed evidence and permission decisions for [the campaign](../../docs/m09/canon.csv), especially early designs, naming, skill timing, the marsh alliance and both Geld identities.
+- [ ] Time three first-time players from New game through credits. Review the short traversal sections and combat difficulty against the intended chapter lengths.
+- [ ] Verify M09 on native Windows x64, physical controllers and target hardware. Review HUD readability, collision near large props and crowded fights.
 
 - [ ] Compare [the village, naming, residents, crafts and festival](../../docs/m08/canon.csv) with licensed early Season 1 evidence. Record timestamps, art decisions and distribution permissions separately.
 - [ ] Test [M08 on Windows and controller](../../docs/m08/README.md#windows-x64-checklist). Time optional gathering, crafting and trade. Review late-game surpluses and drill tuning.
-- [ ] M09 should drive settlement events through actual campaign flags, integrate inventory and building services into checkpoints and keep all practice profiles separate.
+- [x] M09 drives settlement events from campaign checkpoints with separate practice profiles.
 
 - [ ] Verify [the companion stages, support limits, equipment and mount timing](../../docs/m07/canon.csv). Keep successor Geld locked until verified after credits. Keep wolf and extra forms pending.
-- [ ] Connect recruitment and bond tasks to later campaign chapters in M09 and M10. Review practice balance, close-range visibility, ten outfit combinations and individual poses.
+- [ ] Expand campaign bond marks into character-specific side quests in M10. Review practice balance, close-range visibility, ten outfit combinations and individual poses.
 - [ ] Owner approved the public work branch including the kit and art. Track public exposure independently of pending franchise, reference, asset and distribution clearances.
 
 - [ ] Pacing — time first-time readers separately for Second Life and the cave. Compare against the 5 and 20 minute targets. The expedited keyboard run used skips.

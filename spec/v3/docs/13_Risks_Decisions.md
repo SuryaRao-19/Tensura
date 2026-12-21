@@ -58,3 +58,9 @@ Surya explicitly authorized upload to the existing public repository including t
 Surya approved M07. Exercise the canonical map ID and the planned sequence in Practice until M09 supplies campaign events. The practice profile cannot change story slots. Reserve a fixed construction grant per phase, derived from completed story events and building IDs. Household jobs, purchases, crafting and reputation remain optional. Sell at half retail rounded down per item. Bound every recipe's price by the combined input prices. Repeatable outings and regional bonuses require economy playtesting before campaign tuning.
 
 Use original local pixel scenery and static M05 poses. Keep territory, household numbers, individual offers, gear effects, conversations and service timing provisional. Verify naming, the postwar sequence, costume approvals, exact licensed evidence and permissions independently. See docs/m08/canon.csv. M09 awaits owner approval.
+
+## M09 · 2026-12-21
+
+Surya approved M08. Use the existing five slots and schema 2, with a validated Chapter 1 origin and an ordered record of departures. Keep a stop's unfinished encounter and consumable changes in memory until departure. A defeat reloads the last checkpoint. Save village transactions individually. Preserve the construction budget so optional gathering cannot block the ending. Use the village square for story decisions and the separate Practice menu for previews. The epilogue opens travel to the 17 M09 locations without repeatable rewards.
+
+Choose dialogue consequences that preserve the story outcome. Require deliberate Predator input for Ifrit and the Orc Disaster. Keep the successor locked and finish before Milim. Use original dialogue, regional terrain and combat indicators with the supplied studies. The scenes are condensed. Runtime, fight tuning, full character animation, source accuracy and rights remain open. See docs/m09/canon.csv for the evidence still needed. M10 awaits approval.
