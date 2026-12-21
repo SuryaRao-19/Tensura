@@ -26,6 +26,7 @@ func _ready() -> void:
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_show_page("home")
+	AudioService.play_theme("title")
 
 
 func _label(text: String, x: int, y: int, size: int, color := WHITE) -> Label:
@@ -69,7 +70,7 @@ func _show_page(next: String, selected := 0) -> void:
 	items.clear()
 	licenses_view = null
 	_label("L U C I D F O R G E   S T U D I O S", 31, 21, 8, TEAL)
-	_label("M10   /   PROTOTYPE", 31, 254, 8, Color("9bbacb"))
+	_label("M11   /   PROTOTYPE", 31, 254, 8, Color("9bbacb"))
 	match page:
 		"home":
 			_label("T E M P E S T   O R I G I N S", 32, 84, 11, GOLD)
@@ -105,15 +106,39 @@ func _show_page(next: String, selected := 0) -> void:
 			_button("Restore backup",139,_start.bind(chosen,true))
 			feedback = _label("",31,205,10,GOLD)
 		"settings":
-			_label("Settings", 30, 51, 18)
-			_label("Master volume", 31, 87, 10, TEAL)
-			_button("−              %d%%              +" % Settings.volume, 105, _volume.bind(10))
-			_button("Motion     " + ("Reduced" if Settings.reduced_motion else "Full"),
-				130, _apply.bind(Settings.volume, not Settings.reduced_motion, 1))
-			_button("Difficulty    " + Settings.LEVELS[Settings.difficulty], 155, _difficulty)
-			_button("Combat keys", 180, _show_page.bind("keys"))
-			_button("Back", 205, _back)
-			_label("← / →", 141, 87, 10)
+			_label("Settings", 30, 42, 18)
+			_label("Master volume", 31, 72, 10, TEAL)
+			_button("−              %d%%              +" % Settings.volume, 89, _volume.bind(10))
+			_button("Audio mixer", 113, _show_page.bind("audio"))
+			_button("Difficulty    " + Settings.LEVELS[Settings.difficulty], 137, _difficulty)
+			_button("Combat keys", 161, _show_page.bind("keys"))
+			_button("Access & display", 185, _show_page.bind("access"))
+			_button("Back", 209, _back)
+			_label("← / →", 141, 72, 10)
+		"audio":
+			_label("Audio mixer", 30, 45, 16)
+			_button("Music      %d%%" % Settings.music_volume, 82, _bus_step.bind("music_volume", 10, 0))
+			_button("SFX        %d%%" % Settings.sfx_volume, 106, _bus_step.bind("sfx_volume", 10, 1))
+			_button("UI         %d%%" % Settings.ui_volume, 130, _bus_step.bind("ui_volume", 10, 2))
+			_button("Back", 166, _back)
+			_label("← / → adjusts channel", 31, 205, 9, GOLD)
+		"access":
+			_label("Access & display", 30, 38, 16)
+			_button("Motion      " + ("Reduced" if Settings.reduced_motion else "Full"),
+				68, _access_motion)
+			_button("Shake       " + ("On" if Settings.shake_enabled else "Off"),
+				89, _display_toggle.bind("shake_enabled", not Settings.shake_enabled, 1))
+			_button("Flashes     " + ("Reduced" if Settings.reduced_flashes else "Normal"),
+				110, _display_toggle.bind("reduced_flashes", not Settings.reduced_flashes, 2))
+			_button("Contrast    " + Settings.CONTRAST_MODES[Settings.color_access],
+				131, _display_toggle.bind("color_access", 1 - Settings.color_access, 3))
+			_button("Text speed  " + Settings.TEXT_SPEEDS[Settings.text_speed],
+				152, _display_toggle.bind("text_speed", (Settings.text_speed + 1) % 3, 4))
+			_button("CRT filter  " + ("On" if Settings.crt_filter else "Off"),
+				173, _display_toggle.bind("crt_filter", not Settings.crt_filter, 5))
+			_button("Fullscreen  " + ("On" if Settings.fullscreen else "Off"),
+				194, _display_toggle.bind("fullscreen", not Settings.fullscreen, 6))
+			_button("Back", 215, _back)
 		"keys":
 			_label("Combat keys", 30, 45, 16)
 			var index := 0
@@ -196,6 +221,28 @@ func _volume(step: int) -> void:
 	_apply(clampi(Settings.volume + step, 0, 100), Settings.reduced_motion, 0)
 
 
+func _bus_step(bus_key: String, delta: int, selected: int) -> void:
+	var next := clampi(int(Settings.get(bus_key)) + delta, 0, 100)
+	if Settings.set_bus_volume(bus_key, next) != OK:
+		_label("Could not save audio", 31, 222, 10, GOLD)
+		return
+	_show_page("audio", selected)
+
+
+func _access_motion() -> void:
+	if Settings.apply(Settings.volume, not Settings.reduced_motion) != OK:
+		_label("Could not save display", 31, 236, 10, GOLD)
+		return
+	_show_page("access", 0)
+
+
+func _display_toggle(field: String, value: Variant, selected: int) -> void:
+	if Settings.toggle_display(field, value) != OK:
+		_label("Could not save display", 31, 236, 10, GOLD)
+		return
+	_show_page("access", selected)
+
+
 func _listen(action: String) -> void:
 	listening = action
 	feedback.text = "Press a letter, digit, Space or Tab. Esc cancels."
@@ -212,8 +259,12 @@ func _save_keys(keys: Dictionary, index: int) -> void:
 func _back() -> void:
 	if page == "restore":
 		_show_page("slots",chosen-1)
+	elif page == "audio":
+		_show_page("settings", 1)
 	elif page == "keys":
 		_show_page("settings", 3)
+	elif page == "access":
+		_show_page("settings", 4)
 	elif page == "licenses":
 		_show_page("credits")
 	elif page == "home":
@@ -247,6 +298,14 @@ func _input(event: InputEvent) -> void:
 		if event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
 			get_viewport().set_input_as_handled()
 			_volume(-10 if event.is_action_pressed("ui_left") else 10)
+	elif page == "audio":
+		if event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
+			var bus_keys := ["music_volume", "sfx_volume", "ui_volume"]
+			for idx in 3:
+				if items[idx].has_focus():
+					get_viewport().set_input_as_handled()
+					_bus_step(bus_keys[idx], -10 if event.is_action_pressed("ui_left") else 10, idx)
+					break
 
 
 func _draw() -> void:

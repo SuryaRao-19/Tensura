@@ -80,6 +80,7 @@ func _start_room() -> void:
 			tasks = Road.TASKS.get(c.stop,[])
 			_populate()
 		_focus()
+	AudioService.play_theme(AudioService.theme_for_map(anchor, battle != null and battle.boss != null, battle != null and not _clear()))
 	if c.stop!="freedom" and not c.visit:
 		var lines: Array = Voices.OPEN[c.stop].duplicate()
 		if FOLLOW_UPS.has(c.stop):

@@ -178,8 +178,12 @@ func _bars() -> void:
 	draw_rect(Rect2i(18,59,roundi(battle.skills.book.mp*2.35),5),Color("75adff"))
 	label(120,65,str(int(battle.skills.book.mp)),Color("acd9ff"),9)
 	if hero.poisoned > 0 or hero.slow > 0:
-		draw_rect(Rect2i(9,70,70,16), PANEL)
-		label(18,82, "POISON" if hero.poisoned > 0 else "WEBBED", GOLD, 9)
+		var hc := Settings.color_access == 1
+		draw_rect(Rect2i(9,70,84 if hc else 70,16), Color.BLACK if hc else PANEL)
+		if hc:
+			draw_rect(Rect2i(9,70,84,16), WHITE, false, 1.0)
+		var tag := ("[PSN] POISON" if hero.poisoned > 0 else "[WEB] WEBBED") if hc else ("POISON" if hero.poisoned > 0 else "WEBBED")
+		label(14 if hc else 18,82, tag, Color.WHITE if hc else GOLD, 9)
 	if battle.boss:
 		var boss := battle.boss
 		for i in (0 if region else 3):
@@ -239,4 +243,5 @@ func _skill_slots() -> void:
 			var enough := book.mp >= maxi(4,Registry.lookup("skills",id).field("mp"))
 			draw_rect(Rect2i(x,261,52,2),Color(SkillRunner.COLORS[id]) if enough else Color("844e65"))
 	if battle.skills.barrier > 0:
-		label(156,54,"Shield %d"%battle.skills.barrier,AQUA,9)
+		var shield_text := "[SHD] Shield %d"%battle.skills.barrier if Settings.color_access == 1 else "Shield %d"%battle.skills.barrier
+		label(156,54,shield_text,Color.WHITE if Settings.color_access == 1 else AQUA,9)

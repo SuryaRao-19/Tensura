@@ -1,6 +1,6 @@
 class_name StoryPanel
 extends Control
-## Presentation only. A choice and a skipped speech both return control to the chapter.
+## Presentation only. Supports text speed, history backlog (Tab), and skip confirmation.
 
 signal finished(key: String, answer: int)
 signal advanced(key: String, line: int)
@@ -8,6 +8,8 @@ const GOLD := Color("ffcf87")
 const MINT := Color("80ecd5")
 const WHITE := Color("eff8ff")
 const NIGHT := Color("091429f8")
+const SPEEDS := [0.0, 95.0, 45.0]
+const MAX_HISTORY := 24
 var key := ""
 var heading := ""
 var lines := []
@@ -16,6 +18,10 @@ var cursor := 0
 var line := 0
 var skipping := false
 var pad := false
+var history_open := false
+var history_scroll := 0
+var history: Array[Array] = []
+var revealed := 100000.0
 var catalog := StudyCatalog.new()
 var chime := AudioStreamPlayer.new()
 
@@ -29,6 +35,42 @@ func _ready() -> void:
 	chime.stream = CombatCues.synthesize([763,988,0.12,0.0])
 
 
+func _record_line() -> void:
+	if line < 0 or line >= lines.size():
+		return
+	var page: Array = lines[line]
+	var speaker: String = page[0]
+	var body: String = page[1]
+	history.append([speaker, body])
+	if history.size() > MAX_HISTORY:
+		history.remove_at(0)
+	if speaker == "Great Sage":
+		AudioService.play_sage_tone()
+
+
+func _reset_reveal() -> void:
+	var cps: float = SPEEDS[clampi(Settings.text_speed, 0, SPEEDS.size() - 1)]
+	if cps <= 0.0 or line < 0 or line >= lines.size():
+		revealed = 100000.0
+	else:
+		revealed = 0.0
+
+
+func _typing() -> bool:
+	if line < 0 or line >= lines.size():
+		return false
+	return revealed < float(lines[line][1].length())
+
+
+func _process(delta: float) -> void:
+	if not visible or history_open or not _typing():
+		return
+	var cps: float = SPEEDS[clampi(Settings.text_speed, 0, SPEEDS.size() - 1)]
+	if cps > 0.0:
+		revealed += cps * delta
+		queue_redraw()
+
+
 func tell(id: String, title: String, pages: Array, options := []) -> void:
 	key = id
 	heading = title
@@ -37,16 +79,21 @@ func tell(id: String, title: String, pages: Array, options := []) -> void:
 	line = 0
 	cursor = 0
 	skipping = false
+	history_open = false
+	history_scroll = 0
+	_reset_reveal()
+	_record_line()
 	show()
 	queue_redraw()
 	advanced.emit(key,line)
 
 
 func selecting() -> bool:
-	return line == lines.size()-1 and not choices.is_empty()
+	return line == lines.size()-1 and not choices.is_empty() and not _typing()
 
 
 func _end() -> void:
+	history_open = false
 	hide()
 	finished.emit(key,cursor)
 
@@ -56,6 +103,20 @@ func handle(event: InputEvent) -> void:
 		pad = true
 	elif event is InputEventKey:
 		pad = false
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_TAB:
+		history_open = not history_open
+		history_scroll = maxi(0, history.size() - 4)
+		queue_redraw()
+		return
+	if history_open:
+		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("ui_accept"):
+			history_open = false
+		elif event.is_action_pressed("ui_up"):
+			history_scroll = maxi(0, history_scroll - 1)
+		elif event.is_action_pressed("ui_down"):
+			history_scroll = mini(maxi(0, history.size() - 4), history_scroll + 1)
+		queue_redraw()
+		return
 	var accept := event.is_action_pressed("ui_accept")
 	var back := event.is_action_pressed("ui_cancel")
 	if event is InputEventMouseButton and event.pressed:
@@ -73,17 +134,25 @@ func handle(event: InputEvent) -> void:
 		else:
 			skipping = not skipping
 	elif accept:
+		if _typing() and not skipping:
+			revealed = float(lines[line][1].length())
+			queue_redraw()
+			return
 		chime.play()
 		if selecting():
 			_end()
 		elif skipping and not choices.is_empty():
 			skipping = false
 			line = lines.size()-1
+			revealed = 100000.0
+			_record_line()
 			advanced.emit(key,line)
 		elif skipping or line+1 == lines.size():
 			_end()
 		else:
 			line += 1
+			_reset_reveal()
+			_record_line()
 			advanced.emit(key,line)
 	elif selecting():
 		var step := int(event.is_action_pressed("ui_down"))-int(event.is_action_pressed("ui_up"))
@@ -98,28 +167,46 @@ func label(x: int,y: int,value: String,ink: Color,size := 10) -> void:
 func _draw() -> void:
 	if not visible or lines.is_empty():
 		return
+	if history_open:
+		draw_rect(Rect2i(0,0,480,270),Color("050b18fa"))
+		label(22,24,"DIALOGUE HISTORY",GOLD,13)
+		label(356,24,"Tab / Esc  Close",MINT,9)
+		var visible_rows := history.slice(history_scroll, history_scroll + 4)
+		for i in visible_rows.size():
+			var row: Array = visible_rows[i]
+			var y := 48 + i * 52
+			draw_rect(Rect2i(18,y-10,444,46),Color("0d1c34"))
+			label(26,y+3,row[0],MINT,10)
+			draw_multiline_string(ThemeDB.fallback_font,Vector2(26,y+18),row[1],HORIZONTAL_ALIGNMENT_LEFT,428,10,2,WHITE)
+		return
 	var page: Array = lines[line]
 	var face := page.size()>2
-	draw_rect(Rect2i(0,0,480,25),NIGHT)
-	label(18,16,heading,GOLD,9)
-	label(418,16,"%02d  /  %02d" % [line+1,lines.size()],MINT,9)
+	var high_contrast := Settings.color_access == 1
+	var bg := Color("000000fa") if high_contrast else NIGHT
+	draw_rect(Rect2i(0,0,480,25),bg)
+	label(18,16,heading,Color("ffe66d") if high_contrast else GOLD,9)
+	label(418,16,"%02d  /  %02d" % [line+1,lines.size()],Color.WHITE if high_contrast else MINT,9)
 	if selecting():
 		for i in choices.size():
 			var y := 150-(choices.size()-i)*23
-			draw_rect(Rect2i(200,y,264,21),Color("22506a") if cursor==i else NIGHT)
-			label(210,y+15,("›    " if cursor==i else "     ")+choices[i],GOLD if cursor==i else WHITE,11)
-	draw_rect(Rect2i(0,154,480,116),NIGHT)
-	draw_rect(Rect2i(0,154,480,1),Color("398785"))
+			draw_rect(Rect2i(200,y,264,21),Color("1f5d84") if cursor==i else bg)
+			if high_contrast and cursor==i:
+				draw_rect(Rect2i(200,y,264,21),Color("ffe66d"),false,1.0)
+			label(210,y+15,("›    " if cursor==i else "     ")+choices[i],Color("ffe66d") if cursor==i else WHITE,11)
+	draw_rect(Rect2i(0,154,480,116),bg)
+	draw_rect(Rect2i(0,154,480,2 if high_contrast else 1),Color.WHITE if high_contrast else Color("398785"))
 	var x := 130 if face else 22
 	if face:
 		var row: Dictionary = catalog.data.studies[page[2]]
 		draw_circle(Vector2(63,207),52,Color("183454"))
 		draw_texture_rect_region(catalog.HEADS,Rect2(0,130,128,128),catalog.portrait(row,page[3]))
-	label(x,174,page[0],MINT,12)
-	draw_multiline_string(ThemeDB.fallback_font,Vector2(x,193),page[1],HORIZONTAL_ALIGNMENT_LEFT,458-x,12,4,WHITE)
-	var prompt := "A   Next       B   Skip" if pad else "Enter   Next       Esc   Skip"
+	label(x,174,page[0],Color("99ffea") if high_contrast else MINT,12)
+	var body: String = page[1]
+	var shown_text := body if not _typing() else body.left(int(revealed))
+	draw_multiline_string(ThemeDB.fallback_font,Vector2(x,193),shown_text,HORIZONTAL_ALIGNMENT_LEFT,458-x,12,4,WHITE)
+	var prompt := "A   Next       B   Skip" if pad else "Enter Next   Esc Skip   Tab Log"
 	if selecting():
-		prompt = "D-pad   Select      A   Choose" if pad else "↑ ↓   Select      Enter   Choose"
+		prompt = "D-pad   Select      A   Choose" if pad else "↑ ↓ Select   Enter Choose   Tab Log"
 	if skipping:
 		prompt = "A   Skip scene     B   Cancel" if pad else "Enter   Skip scene     Esc   Cancel"
-	label(272,259,prompt,GOLD if skipping else MINT,9)
+	label(248,259,prompt,Color("ffe66d") if skipping or high_contrast else MINT,9)

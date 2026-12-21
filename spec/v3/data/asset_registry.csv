@@ -131,3 +131,7 @@ m10_board,Request board and field markers,game/quests/board.gd,original / privat
 m10_tasks,Environmental puzzles fishing and clue trails,game/quests/field_tasks.gd,original / private project only,private prototype,pending
 m10_landmarks,Seventeen landmarks watches weather and roadside traders,game/quests/landmarks.gd,original / private project only,private prototype,pending
 m10_rares,Optional noncanon rare challengers and tracks,game/quests/rare_foes.gd,original / private project only,private prototype,pending
+m11_audio,Procedural regional music loops and Sage UI chime,game/audio/audio_service.gd,original / private project only,private prototype,pending
+m11_crt,Optional pixel-safe CRT scanline overlay,game/ui/crt_overlay.gd,original / private project only,private prototype,pending
+m11_settings,Audio mixer and accessibility display settings,game/services/settings.gd,original / private project only,private prototype,pending
+m11_dialogue,Typewriter reveal and dialogue history backlog,game/chapter/story_panel.gd,original / private project only,private prototype,pending

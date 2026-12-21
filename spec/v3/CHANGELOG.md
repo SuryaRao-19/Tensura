@@ -44,3 +44,7 @@ Connected the Chapter 1 recap to 22 story stops, 16 additional maps and the sett
 ## M10 · Side quests and exploration · 2026-12-21
 
 Added twenty original branching Jura requests validated in Registry with rollback-safe save receipts and claim-derived bonds. Connected the request board, pink markers, revisited routes, hidden Cedar Hollow slime shortcut, four retryable puzzles, three-step fishing, fourteen clue trails, seventeen one-time landmark discoveries, watch periods, regional weather, three scheduled traders with honesty-box fallbacks, and three optional noncanon rare challengers with safe east escape and one-time rewards. Added 15 automated quest/exploration tests (135/135 total passing, 30/60 FPS combat verified). Retained all 304 backlog rows, story gates and the dependency lock. Manual screenshots and export deferred. See docs/m10.
+
+## M11 · Presentation and accessibility · 2026-12-21
+
+Added independent Music/SFX/UI bus sliders, eight original procedural offline looping regional themes with 1.0s crossfade, and a Great Sage UI chime. Added backward-compatible accessibility settings for screen shake, reduced flashes, high-contrast color-independent status tags, dialogue typewriter speed, 24-line Tab dialogue history log, optional CRT scanlines (off by default), and fullscreen toggle. Added Settings subpages (`Audio mixer`, `Access & display`) and `test_presentation.gd` (6/6; 141/141 total passing, 30/60 FPS combat verified). Retained all 304 backlog rows and the dependency lock. See docs/m11.

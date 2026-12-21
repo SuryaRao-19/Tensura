@@ -81,6 +81,7 @@ func _enter(id: String, recall := false) -> void:
 	message_time = 0
 	hud.hint = ""
 	_follow(0, true)
+	AudioService.play_theme(AudioService.theme_for_map(id, battle.boss != null))
 
 
 func _follow(delta: float, snap := false) -> void:
@@ -88,7 +89,7 @@ func _follow(delta: float, snap := false) -> void:
 	focus_point = target if snap or Settings.reduced_motion else focus_point.lerp(target, 1.0 - exp(-12.0 * delta))
 	camera.position = focus_point.round()
 	camera.offset = Vector2.ZERO
-	if battle.shake > 0 and not Settings.reduced_motion:
+	if battle.shake > 0 and not Settings.reduced_motion and Settings.shake_enabled:
 		camera.offset.x = 1 if Engine.get_physics_frames() % 2 else -1
 
 

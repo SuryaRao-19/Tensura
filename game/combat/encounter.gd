@@ -157,7 +157,7 @@ func step(move: ActionCommand, delta: float, guard: bool) -> void:
 	_hazards(delta)
 	if locked and (locked.hp == 0 or locked.position.distance_to(player.position) > 210):
 		locked = null
-	player.modulate = Color("ff8877") if hero.flash > 0 else Color.WHITE
+	player.modulate = Color("ff8877") if hero.flash > 0 and not Settings.reduced_flashes else Color.WHITE
 	draw_layer.queue_redraw()
 
 

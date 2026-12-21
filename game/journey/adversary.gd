@@ -143,7 +143,7 @@ func advance(delta: float,target: Vector2,room: CaveMap,clear: bool) -> String:
 
 
 func _draw() -> void:
-	var shade := Color("ff967e") if flash>0 else Color.WHITE
+	var shade := Color("ff967e") if flash>0 and not Settings.reduced_flashes else Color.WHITE
 	draw_circle(Vector2.ZERO,radius+2,Color("1c183980"))
 	var study: int = {"ifrit":28,"clone":28,"duelist":8,"sister":12,"disaster":26}.get(role,-1)
 	if study>=0:
