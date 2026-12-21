@@ -194,7 +194,8 @@ func _draw() -> void:
 	var face := page.size()>2
 	var high_contrast := Settings.color_access == 1
 	var bg := Color("000000fa") if high_contrast else NIGHT
-	draw_rect(Rect2i(0,0,480,25),bg)
+	draw_rect(Rect2i(0,0,480,25),Color("000000fa") if high_contrast else Color("0b0d10fc"))
+	draw_rect(Rect2i(0,25,480,1),Color.WHITE if high_contrast else Color("8b5cf6aa"))
 	label(18,16,heading,Color("ffe66d") if high_contrast else GOLD,9)
 	label(418,16,"%02d  /  %02d" % [line+1,lines.size()],Color.WHITE if high_contrast else MINT,9)
 	if selecting():
@@ -208,6 +209,7 @@ func _draw() -> void:
 	draw_rect(Rect2i(0,154,480,2 if high_contrast else 1),Color.WHITE if high_contrast else Color("8b5cf6"))
 	var study_id := int(page[2]) if face else -1
 	var anime_tex := AnimePortraits.resolve(String(page[0]), study_id)
+	var role_text := AnimePortraits.role(String(page[0]), study_id)
 	var has_pic := anime_tex != null or face
 	var x := 120 if has_pic else 22
 	if anime_tex != null:
@@ -224,11 +226,16 @@ func _draw() -> void:
 		draw_texture_rect_region(catalog.HEADS,Rect2(0,130,128,128),catalog.portrait(row,page[3]))
 	else:
 		portrait_rect.hide()
-	label(x,174,page[0],Color("99ffea") if high_contrast else MINT,12)
+	var speaker_line := String(page[0])
+	label(x,174,speaker_line,Color("99ffea") if high_contrast else GOLD,12)
+	if role_text != "":
+		var sw := ThemeDB.fallback_font.get_string_size(speaker_line,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x
+		label(x+int(sw)+10,173,"·   "+role_text,Color("99ffea") if high_contrast else MINT,8)
 	var body: String = page[1]
 	var shown_text := body if not _typing() else body.left(int(revealed))
 	draw_multiline_string(ThemeDB.fallback_font,Vector2(x,193),shown_text,HORIZONTAL_ALIGNMENT_LEFT,458-x,12,4,WHITE)
-	var prompt := "A   Next       B   Skip" if pad else "Enter Next   Esc Skip   Tab Log"
+	var pulse := "" if _typing() or Settings.reduced_motion else (" ▸" if (Time.get_ticks_msec() / 420) % 2 == 0 else "")
+	var prompt := ("A   Next       B   Skip" if pad else "Enter Next   Esc Skip   Tab Log") + pulse
 	if selecting():
 		prompt = "D-pad   Select      A   Choose" if pad else "↑ ↓ Select   Enter Choose   Tab Log"
 	if skipping:

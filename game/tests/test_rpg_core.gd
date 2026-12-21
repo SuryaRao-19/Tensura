@@ -267,3 +267,38 @@ func test_unified_campaign_stage_and_title_routes() -> void:
 	assert_null(AnimePortraits.resolve("Geld",26))
 	assert_not_null(AnimePortraits.resolve("Treyni"))
 	assert_not_null(AnimePortraits.resolve("Kaijin"))
+
+
+func test_combo_counter_decals_cap_and_new_sfx_cues() -> void:
+	for cue: String in ["absorb", "levelup", "coin", "synergy", "guard"]:
+		assert_true(CombatCues.CUES.has(cue), cue)
+		var wav := CombatCues.synthesize(CombatCues.CUES[cue])
+		assert_gt(wav.data.size(), 1000, cue)
+	var f := _fight()
+	var foe := f.foes[0]
+	for i in 22:
+		f.flow.decal("scorch", foe.position, 4.0)
+	assert_eq(f.flow.decals.size(), CombatFlow.MAX_DECALS)
+	var before_mp: float = f.skills.book.mp
+	f.skills.book.mp = 0.0
+	f.flow.landed(foe, Strike.new(1, &"hero", Vector2.RIGHT, Vector3(0.1, 0.1, 0.1), 5, 30))
+	f.flow.landed(foe, Strike.new(2, &"hero", Vector2.RIGHT, Vector3(0.1, 0.1, 0.1), 5, 30))
+	assert_eq(f.flow.combo_hits, 2)
+	assert_gt(f.skills.book.mp, 0.0)
+	f.flow.tick(3.0, false)
+	assert_eq(f.flow.combo_hits, 0)
+	f.skills.book.mp = before_mp
+
+
+func test_shrine_codex_lists_13_portraits_and_shows_bond_quote() -> void:
+	var f := _fight()
+	var menu := RestShrine.new()
+	var p := PlayerProgression.initial()
+	menu.open(p, f.skills.book, f, null, "cave_entry", ["cave_entry"], func(_r: bool) -> bool: return true, func(_id: String) -> bool: return true)
+	menu._select(11)
+	assert_eq(menu.rows.size(), 13)
+	menu.choose("shion")
+	assert_string_contains(menu.message, "shields")
+	assert_not_null(menu.portrait)
+	assert_eq(AnimePortraits.role("Rigurd"), "Goblin King")
+	menu.free()

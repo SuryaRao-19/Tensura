@@ -3,17 +3,21 @@ extends Control
 ## The same keyboard/controller ledger serves the cave, roads and square.
 const P := preload("res://rpg/player_progression.gd")
 const PAGES := ["Rest shrine","Attributes","Skill ranks","Travel","Equipment","Satchel",
-	"Apothecary","Blacksmith","Arcane charms","Roadside trader","Sell"]
+	"Apothecary","Blacksmith","Arcane charms","Roadside trader","Sell","Codex & bonds"]
 const STOCK := [
 	["salve","potion","tonic","mana_tonic","mana_elixir","stamina_brew","stew","tea"],
 	["knife","sword","vest","mail","wood_buckler","iron_shield","ore","coal"],
 	["mana_crest","gluttony_fang","ember_cloak","wolf_boots","sage_ring"],
 	["herb","bread","mana_tonic","stamina_brew","wood_buckler"]
 ]
-const INK := Color("edf3ff")
-const AQUA := Color("8ef3df")
-const GOLD := Color("ffdc93")
+const INK := Color("f0f6fc")
+const AQUA := Color("a78bfa")
+const GOLD := Color("ffd992")
 const RED := Color("ff988a")
+const OBSIDIAN := Color("0b0d10f2")
+const CARD := Color("171b22")
+const BORDER := Color("30363d")
+const VIOLET := Color("8b5cf6")
 var page := 0
 var cursor := 0
 var rows := []
@@ -32,6 +36,18 @@ var travel: Callable
 var routes: Array
 var paused_host: Node2D
 var slot := ""
+var portrait_rect := TextureRect.new()
+
+
+func _init() -> void:
+	portrait_rect.position = Vector2(252,46)
+	portrait_rect.size = Vector2(56,56)
+	portrait_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	portrait_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	portrait_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait_rect.hide()
+	add_child(portrait_rect)
 
 
 func install(canvas: Node) -> void:
@@ -59,12 +75,13 @@ func open(data: Dictionary, skills: SkillBook, encounter: Encounter, village: Vi
 	if battle:
 		battle.hero.pending = null
 		battle.hero.held = false
-	available = [4,5] if not site else [0,1,2,3,4,5,6,7,8,9,10]
+	available = [4,5,11] if not site else [0,1,2,3,4,5,6,7,8,9,10,11]
 	_select(available[0])
 	show()
 
 
 func close() -> void:
+	portrait_rect.hide()
 	hide()
 	if paused_host:
 		paused_host.set_physics_process(true)
@@ -117,6 +134,7 @@ func _list() -> void:
 			if town:
 				rows.append_array(p.cargo.keys())
 		10: rows = bag.keys()
+		11: rows = AnimePortraits.ROSTER.duplicate()
 		_:
 			rows = STOCK[page-6].duplicate()
 			if page==7 and town and town.buildings.has("smithy"):
@@ -148,6 +166,14 @@ func handle(event: InputEvent) -> void:
 
 func choose(id: String) -> void:
 	if id not in rows:
+		return
+	if page==11:
+		var info := AnimePortraits.info(id)
+		speaker = info[0]
+		portrait = AnimePortraits.resolve(id)
+		var q := AnimePortraits.quote(id)
+		message = q if q else info[1]
+		queue_redraw()
 		return
 	if page==3:
 		if travel.call(id):
@@ -245,6 +271,7 @@ func _name(id: String) -> String:
 			return Goods.label(id) if id else "Unequip"
 		5: return "Hipokute charge" if id=="charge" else ("Collect " if town and id in p.cargo else "")+Goods.label(id)
 		0,3: return id.capitalize()
+		11: return AnimePortraits.info(id)[0]
 	return "%s    %d S"%[Goods.label(id),Goods.price(id,page==10)]
 
 
@@ -253,15 +280,42 @@ func _line(x: int, y: int, value: String, ink := INK, size := 10, width := 205) 
 
 
 func _preview(id: String) -> void:
+	if page==11:
+		var entry := AnimePortraits.info(id)
+		speaker = entry[0]
+		portrait = AnimePortraits.resolve(id)
+		_line(252,126,entry[1],GOLD,10,196)
+		draw_multiline_string(ThemeDB.fallback_font,Vector2(252,146),entry[2],HORIZONTAL_ALIGNMENT_LEFT,196,9,4,INK)
+		var essences: Array = p.get("absorbed_traits",[])
+		_line(252,202,"Essences   %s"%[", ".join(essences) if essences else "None yet"],AQUA,8,196)
+		return
 	var target := slot
 	if id and id in Goods.ITEMS:
 		for k: String in P.SLOTS:
 			if P.fits(k,id):
 				target = k
-		_line(252,111,"In bag  %d    /    %s"%[bag.get(id,0),Goods.TYPES[Goods.ITEMS[id][2]]],GOLD)
+		_line(252,116,"In bag  %d    /    %s"%[bag.get(id,0),Goods.TYPES[Goods.ITEMS[id][2]]],GOLD)
+	if page==11:
+		var entry := AnimePortraits.info(id)
+		speaker = entry[0]
+		portrait = AnimePortraits.resolve(id)
+		_line(252,126,entry[1],GOLD,10,196)
+		draw_multiline_string(ThemeDB.fallback_font,Vector2(252,146),entry[2],HORIZONTAL_ALIGNMENT_LEFT,196,9,4,INK)
+		var essences: Array = p.get("absorbed_traits",[])
+		_line(252,202,"Essences   %s"%[", ".join(essences) if essences else "None yet"],AQUA,8,196)
+		return
 	if page==4 and not slot:
 		target = id
 		id = p.equipped[id]
+	if page==11:
+		var entry := AnimePortraits.info(id)
+		speaker = entry[0]
+		portrait = AnimePortraits.resolve(id)
+		_line(252,126,entry[1],GOLD,10,196)
+		draw_multiline_string(ThemeDB.fallback_font,Vector2(252,146),entry[2],HORIZONTAL_ALIGNMENT_LEFT,196,9,4,INK)
+		var essences: Array = p.get("absorbed_traits",[])
+		_line(252,202,"Essences   %s"%[", ".join(essences) if essences else "None yet"],AQUA,8,196)
+		return
 	if page==4 and not slot:
 		var live := P.compute_stats(p,book.form)
 		_line(252,136,"HP %d    MP %d    Stamina %d"%[live.max_hp,live.max_mp,live.max_stamina],AQUA)
@@ -308,28 +362,40 @@ func _preview(id: String) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(0,0,480,270),Color("030917c4"))
-	draw_rect(Rect2(12,10,456,250),Color("102039"))
-	draw_rect(Rect2(12,10,456,250),GOLD,false)
-	draw_rect(Rect2(241,49,1,167),Color("305064"))
+	draw_rect(Rect2(0,0,480,270),Color("03050ad4"))
+	draw_rect(Rect2(12,10,456,250),OBSIDIAN)
+	draw_rect(Rect2(12,10,456,250),VIOLET,false,1.2)
+	draw_rect(Rect2(12,10,3,250),VIOLET)
+	draw_rect(Rect2(241,49,1,167),BORDER)
 	_line(25,31,"‹  "+PAGES[page]+"  ›",GOLD,13)
 	_line(240,30,"Lv %d   XP %d/%d    %d S"%[p.level,p.xp,P.xp_to_next(p.level),p.coins],AQUA,11)
-	draw_line(Vector2(23,40),Vector2(456,40),Color("38506a"))
+	draw_line(Vector2(23,40),Vector2(456,40),BORDER)
 	var top := clampi(cursor-3,0,maxi(0,rows.size()-8))
 	for i in range(top,mini(top+8,rows.size())):
 		var y := 63+(i-top)*20
 		if i==cursor:
-			draw_rect(Rect2(21,y-14,211,19),Color("23546a"))
+			draw_rect(Rect2(21,y-14,211,19),Color("1f2438"))
+			draw_rect(Rect2(21,y-14,2,19),VIOLET)
 		_line(27,y,_name(rows[i]),GOLD if i==cursor else INK)
+	if page==11 and rows:
+		var cid: String = rows[cursor]
+		var entry := AnimePortraits.info(cid)
+		speaker = entry[0]
+		portrait = AnimePortraits.resolve(cid)
 	if portrait:
-		_line(315,53,speaker,GOLD,9,134)
-		draw_texture_rect(portrait,Rect2(251,44,58,58),false)
-	_line(315,67,"Attributes   %d"%p.stat_points,AQUA)
-	_line(315,81,"Skill points   %d"%p.skill_points,AQUA)
-	_line(315,95,"Potions   %d/%d"%[p.potion_charges,p.max_potion_charges])
+		_line(316,54,speaker,GOLD,10,134)
+		draw_rect(Rect2(250,44,60,60),CARD)
+		draw_rect(Rect2(250,44,60,60),VIOLET,false,1.2)
+		portrait_rect.texture = portrait
+		portrait_rect.show()
+	else:
+		portrait_rect.hide()
+	_line(316,69,"Attributes   %d"%p.stat_points,AQUA)
+	_line(316,83,"Skill points   %d"%p.skill_points,AQUA)
+	_line(316,97,"Potions   %d/%d"%[p.potion_charges,p.max_potion_charges])
 	if rows:
 		_preview(rows[cursor])
 	else:
 		_line(27,67,"No linked shrine" if page==3 else "No items here")
 	_line(26,229,message if message else place.capitalize()+"   /   "+book.form.capitalize(),GOLD,10,424)
-	_line(26,249,"Left / right   Pages       Up / down   Select       Enter / A   Confirm       Esc / B   Back",INK,9,430)
+	_line(26,249,"Left / right   Pages       Up / down   Select       Enter / A   Confirm       Esc / B   Back",Color("b4a7d6"),8,430)

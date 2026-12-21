@@ -105,7 +105,7 @@ def pipeline(tmp, export):
     suite = godot("tests", *gut, "-gdir=res://tests", "-ginclude_subdirs")
     total = re.search(r"^Tests\s+(\d+)$", suite, re.M)
     passed = re.search(r"^Passing Tests\s+(\d+)$", suite, re.M)
-    check(total and passed and int(total[1]) >= 168 and total[1] == passed[1],
+    check(total and passed and int(total[1]) >= 170 and total[1] == passed[1],
           "Incomplete test run")
     scripts = re.search(r"^Scripts\s+(\d+)$", suite, re.M)
     assertions = re.search(r"^Asserts\s+(\d+)$", suite, re.M)
@@ -170,6 +170,8 @@ def pipeline(tmp, export):
                 "assets/anime_portraits/ranga.png.import", "assets/anime_portraits/veldora.png.import",
                 "assets/anime_portraits/shizu.png.import", "assets/anime_portraits/gobta.png.import",
                 "assets/anime_portraits/ifrit.png.import", "assets/anime_portraits/great_sage.png.import",
+                "assets/anime_portraits/rigurd.png.import", "assets/anime_portraits/shion.png.import",
+                "assets/anime_portraits/souei.png.import",
                 "shaders/water_hd2d.gdshader", "shaders/magic_ring.gdshader", "shaders/transition.gdshader",
                 "shaders/slash_arc.gdshader",
                 "shaders/toon_cel.gdshader", "shaders/slime_3d.gdshader", "shaders/ink_outline.gdshader",

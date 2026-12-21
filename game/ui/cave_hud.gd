@@ -185,13 +185,20 @@ func _bars() -> void:
 	draw_rect(Rect2i(18,59,roundi(battle.skills.book.mp*94/battle.skills.book.max_mp),2),Color("c4b5fd"))
 	label(120,65,str(int(battle.skills.book.mp)),Color("acd9ff"),9)
 	if not hero.stats.is_empty():
-		draw_rect(Rect2i(18,55,roundi(94*hero.stamina/hero.stats.max_stamina),2),Color("90e68e"))
+		var st_ratio: float = hero.stamina/maxf(1.0,hero.stats.max_stamina)
+		var st_col := Color("ff9f43") if st_ratio < 0.25 else Color("90e68e")
+		draw_rect(Rect2i(18,55,roundi(94*st_ratio),2),st_col)
 		if hero.poisoned<=0 and hero.slow<=0:
 			var p := battle.flow.p
 			draw_rect(Rect2i(9,70,143,15),PANEL)
 			label(18,81,"Lv %d    %d XP    %d S"%[p.level,p.xp,p.coins],GOLD,8)
+		if battle.flow.combo_hits>=2:
+			draw_rect(Rect2i(392,50,76,20),PANEL)
+			draw_rect(Rect2i(392,50,2,20),VIOLET)
+			label(399,64,"%d HIT!  +%d MP"%[battle.flow.combo_hits,mini(4,battle.flow.combo_hits/3)],GOLD,9)
 		if battle.flow.toast_time>0:
 			draw_rect(Rect2i(93,191,294,18),PANEL)
+			draw_rect(Rect2i(93,191,2,18),VIOLET)
 			label(101,204,battle.flow.toast,GOLD,9)
 	if hero.poisoned > 0 or hero.slow > 0:
 		var hc := Settings.color_access == 1

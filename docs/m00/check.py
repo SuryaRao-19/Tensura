@@ -128,6 +128,8 @@ class Planning(unittest.TestCase):
                       "anime_portraits_ranga", "anime_portraits_veldora",
                       "anime_portraits_shizu", "anime_portraits_gobta",
                       "anime_portraits_ifrit", "anime_portraits_sage",
+                      "anime_portraits_rigurd", "anime_portraits_shion",
+                      "anime_portraits_souei",
                       "campaign_stage",
                       "rpg_shrine",
                       "rpg_combat",

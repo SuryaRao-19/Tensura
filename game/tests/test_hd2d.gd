@@ -66,11 +66,13 @@ func test_hd2d_sanctuary_scene_structure_and_actions() -> void:
 func test_anime_portraits_load_for_dialogue_cast() -> void:
 	for speaker: String in [
 		"Rimuru", "Rimuru (Slime)", "Great Sage", "Veldora",
-		"Shizu", "Ranga", "Gobta", "Shuna", "Benimaru", "Ifrit"
+		"Shizu", "Ranga", "Gobta", "Rigurd", "Shuna", "Benimaru",
+		"Shion", "Souei", "Ifrit"
 	]:
 		var tex := AnimePortraits.resolve(speaker)
 		assert_not_null(tex, "Missing portrait for " + speaker)
 		assert_eq(tex.get_width(), 512, speaker)
+		assert_ne(AnimePortraits.role(speaker), "", "Missing role for " + speaker)
 
 
 func test_layered_audio_synthesis_produces_clean_loops() -> void:

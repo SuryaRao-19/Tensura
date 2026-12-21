@@ -139,7 +139,7 @@ func _show_page(next: String, selected := 0) -> void:
 			var lines := [
 				"Walk with WASD or left stick",
 				"Enter / A   Interact or rest",
-				keys.label("gear")+" / R3   Equipment and satchel",
+				keys.label("gear")+" / LT+R3   Equipment and satchel",
 				"At a beacon, open shrine pages",
 				"Left / right   Browse services",
 				keys.label("sage")+" / L3   Assign five skills",
