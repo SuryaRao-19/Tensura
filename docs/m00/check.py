@@ -127,7 +127,8 @@ class Planning(unittest.TestCase):
                       "anime_portraits_shuna", "anime_portraits_benimaru",
                       "anime_portraits_ranga", "anime_portraits_veldora",
                       "anime_portraits_shizu", "anime_portraits_gobta",
-                      "anime_portraits_ifrit", "anime_portraits_sage"})
+                      "anime_portraits_ifrit", "anime_portraits_sage",
+                      "rpg_progression", "rpg_core_tests"})
         for asset in assets[90:]:
             self.assertEqual(asset["status"], "private prototype")
             self.assertTrue((HERE.parents[1] / asset["source"]).is_file())

@@ -167,6 +167,7 @@ static func valid(data: Dictionary) -> bool:
 	var clean := capture(book,data.map_id,flags,quests.echoes,int(data.playtime),style)
 	var actual := data.duplicate()
 	actual.erase("slot")
+	actual.erase("rpg")
 	# Serialized JSON uses floats for every numeric field, including trait arrays.
 	return JSON.parse_string(JSON.stringify(clean)) == actual
 

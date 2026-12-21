@@ -3,7 +3,7 @@ extends RefCounted
 ## Fixed coin quotes. Craft inputs are valued at retail, never at the sell price.
 const LIMIT := 99
 const SLOTS := 40
-const TYPES := ["Material","Provision","Blade","Armor","Charm","Decor"]
+const TYPES := ["Material","Provision","Blade","Armor","Charm","Decor","Shield","ManaBrew","Accessory"]
 const QUALITY := ["Common","Fine","Rare"]
 # Each row is display name, price, category, quality, effect strength.
 const ITEMS := {
@@ -28,7 +28,13 @@ const ITEMS := {
 	"bead":["Glass bead",17,4,0,1], "pin":["Silver pin",30,4,1,2],
 	"seal":["River seal",47,4,2,4], "fence":["Cedar fence",19,5,0,1],
 	"flag":["Indigo flag",26,5,1,2], "lamp":["Oil lantern",35,5,1,3],
-	"pot":["Glazed pot",24,5,0,4], "garland":["Silk garland",43,5,2,5]
+	"pot":["Glazed pot",24,5,0,4], "garland":["Silk garland",43,5,2,5],
+	"mana_tonic":["Mana Potion",24,7,0,45], "mana_elixir":["Spirit Elixir",48,7,1,85],
+	"stamina_brew":["Wind Brew",18,7,0,60], "wood_buckler":["Cedar Buckler",28,6,0,10],
+	"iron_shield":["Iron Shield",58,6,1,22], "steel_kite":["Magic-Steel Shield",112,6,2,36],
+	"aegis_ward":["Tempest Aegis",165,6,2,50], "mana_crest":["Mana Crest",45,8,1,25],
+	"sage_ring":["Sage's Band",88,8,2,40], "gluttony_fang":["Predator Fang",72,8,2,25],
+	"ember_cloak":["Flame-Ward Charm",64,8,1,30], "wolf_boots":["Storm Anklet",68,8,1,20]
 }
 # Station, bill of materials. One output per transaction.
 const RECIPES := {

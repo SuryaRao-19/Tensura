@@ -77,7 +77,7 @@ func test_story_requirements_and_postwar_name() -> void:
 
 
 func test_fixed_prices_and_no_crafting_arbitrage() -> void:
-	assert_eq(Goods.ITEMS.size(),50)
+	assert_eq(Goods.ITEMS.size(),62)
 	assert_eq(Goods.RECIPES.size(),30)
 	for id: String in Goods.ITEMS:
 		assert_eq(Goods.price(id,true),floori(Goods.price(id)/2.0))

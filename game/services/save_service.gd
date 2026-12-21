@@ -41,7 +41,7 @@ func _decode(file: String, slot: int) -> Dictionary:
 			return {}
 	if not data.get("player") is Dictionary or data.player.size() != 3:
 		return {}
-	if data.size() != GameState.initial().size() + 1:
+	if data.size() != GameState.initial().size() + 1 + int(data.has("rpg")):
 		return {}
 	for value: Variant in [data.player.get("hp"), data.player.get("mp"), data.player.get("level"), data.get("playtime")]:
 		if not (value is int or value is float) or not is_finite(value) or value < 0 or floor(value) != value:
@@ -49,9 +49,20 @@ func _decode(file: String, slot: int) -> Dictionary:
 	if data.player.level != 1 or data.player.hp < 1 or data.player.hp > 100 or data.player.mp > 40:
 		return {}
 	if data.chapter_id in Road.CHAPTERS:
-		return data if Chronicle.restore(data,slot)!=null else {}
+		var chronicle := Chronicle.restore(data,slot)
+		if not chronicle:
+			return {}
+		data.rpg = chronicle.rpg
+		return data
 	if data.chapter_id == "c1":
-		return data if ChapterRecord.valid(data) else {}
+		if not ChapterRecord.valid(data):
+			return {}
+		data.rpg = PlayerProgression.decode(data.get("rpg",{}),data.skills,ChapterRecord.MAPS)
+		return {} if data.rpg.is_empty() else data
+	if data.has("rpg"):
+		data.rpg = PlayerProgression.decode(data.rpg,["water_blade"],[])
+		if data.rpg.is_empty():
+			return {}
 	if data.chapter_id != "prologue" or data.map_id != "modern_world":
 		return {}
 	for key in ["skills","forms","inventory","quests","flags","buildings","relationships","cooldowns","equipment"]:

@@ -7,6 +7,7 @@ const PATROLS := {
 	"cave_pool":[["beetle",Vector2(496,112)],["spider",Vector2(624,176)]],
 	"cave_depths":[["spider",Vector2(368,112)],["beetle",Vector2(848,336)]]
 }
+var rpg := PlayerProgression.initial()
 var fashion := PartyBook.new(true)
 var wardrobe := PartyPanel.new()
 var flags := {}
@@ -56,6 +57,7 @@ func _enter(id: String, recall := false) -> void:
 			flags = data.flags.duplicate()
 			found = data.quests.echoes.duplicate()
 			book = ChapterRecord.restore(data)
+			rpg = data.get("rpg",PlayerProgression.initial()).duplicate(true)
 	var pit := id=="serpent_pit"
 	if not pit:
 		anchor = id
@@ -112,6 +114,7 @@ func _save(rest: bool) -> bool:
 	else:
 		flags.erase("rest")
 	var next := ChapterRecord.capture(book,room.map_id,flags,found,int(elapsed),fashion.style_snapshot())
+	next.rpg = rpg.duplicate(true)
 	save_failed = SaveService.checkpoint(hud.campaign_slot,next)!=OK
 	if save_failed:
 		anchor = GameState.state.map_id

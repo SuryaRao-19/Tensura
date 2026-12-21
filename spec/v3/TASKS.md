@@ -42,3 +42,4 @@ Surya approved [M08 Settlement and economy](../../docs/m08/README.md). Surya app
 - [ ] Art — collect early-stage model references, owner approval and revisions before animation. The three V3 PNGs remain reference only.
 - [ ] Rights — no NinjaAdventure code reuse without explicit license. Confirm exact free pack terms for Ninja Adventure, Kenney and OpenGameArt before asset ingestion. Keep game release gated pending franchise rights review.
 - [ ] QA — run the Windows and physical controller checklist on target hardware.
+- [ ] Unified campaign foundation — A progression, B combat, C shrine services, D world presentation. Keep the 304-row plan intact.

@@ -56,3 +56,4 @@ Added `EndgameBook` (`user://endgame_record.json`, isolated from story saves), B
 ## M13 · QA and Windows export · 2026-12-21
 
 Updated `tools/ci.py` for M10–M13 modules, all 24 maps, Windows + Linux template paths, CRLF-safe license SHA-256 verification, and `TempestOrigins-M13-Windows.zip` packaging. Fixed `AudioService` `Dummy` audio-driver exit leak (2 ObjectDB instances). Verified clean-room `tools/ci.py --export` with zero errors/warnings/orphans: 144/144 tests (5,615 asserts), `combat-30`/`combat-60` 17/17, negative control sentinel, all 10 source and packed scenes, PE x64 header, `GDPC` magic, and native `TempestOrigins.exe` exit 0. Bumped version to `0.13.0`. Manual graphics/audio/controller playtest, art approvals, canon checks, and IP clearance remain open. See docs/m13.
+- RPG A — Added bounded progression, equipment, 12 goods, trade rollback and optional campaign migration.

@@ -24,7 +24,7 @@ def run(label, command, *, env, cwd, expected_failure=False):
                             stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
     log = re.sub(r"\x1b\[[0-9;]*m", "", result.stdout)
     (LOGS / (label + ".log")).write_text(log, encoding="utf-8")
-    clean = not re.search(r"ERROR:|WARNING:|\d+ Orphans|crashed with signal", log)
+    clean = not re.search(r"ERROR:|WARNING:|\d+ Orphans|ObjectDB instances leaked|resources still in use|crashed with signal", log)
     ok = result.returncode == 0
     if expected_failure:
         ok = result.returncode != 0 and "M13_SENTINEL" in log and re.search(r"Failing Tests\s+1\b", log)
@@ -105,9 +105,10 @@ def pipeline(tmp, export):
     suite = godot("tests", *gut, "-gdir=res://tests", "-ginclude_subdirs")
     total = re.search(r"^Tests\s+(\d+)$", suite, re.M)
     passed = re.search(r"^Passing Tests\s+(\d+)$", suite, re.M)
-    check(total and passed and int(total[1]) >= 152 and total[1] == passed[1],
+    check(total and passed and int(total[1]) >= 157 and total[1] == passed[1],
           "Incomplete test run")
     for needle in [
+        "res://tests/test_rpg_core.gd", "test_legacy_slot_migration_and_malformed_rpg",
         "res://tests/test_skills.gd", "test_trial_finisher_requires_three_unique_hits",
         "res://tests/test_art.gd", "test_finish_is_isolated",
         "res://tests/test_chapter.gd", "test_pact_exit_recap_without_optional_rewards",
@@ -182,6 +183,7 @@ def pipeline(tmp, export):
                 "world/exploration.tscn.remap", "world/trial.tscn.remap"]
     required.extend(f"skills/{module}.gdc" for module in
                     ("sage", "skill_art", "skill_input", "skill_book", "skill_runner"))
+    required.extend(['rpg/player_progression.gdc'])
     required.extend(["ui/sage_panel.gdc", "inventory/goods.gdc"])
     required.extend(f"settlement/{module}.gdc" for module in
                     ("hub", "village", "village_plan", "village_save", "village_art", "village_ledger"))

@@ -87,6 +87,12 @@ func stock() -> Array:
 		ids.append_array(["ingot","steel","sword"])
 	if trade=="river":
 		ids.append_array(["cord","cloth","tea"])
+	if buildings.has("smithy"):
+		ids.append_array(["wood_buckler","iron_shield","steel_kite","aegis_ward"])
+	if buildings.has("infirmary"):
+		ids.append_array(["mana_tonic","mana_elixir","stamina_brew"])
+	if buildings.has("research"):
+		ids.append_array(["mana_crest","sage_ring","gluttony_fang","ember_cloak","wolf_boots"])
 	return ids
 
 

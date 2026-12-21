@@ -2,6 +2,7 @@ class_name Chronicle
 extends VillageSave
 ## The settlement and the party live in this story slot. No practice files are opened.
 const Landmarks := preload("res://quests/landmarks.gd")
+var rpg := PlayerProgression.initial()
 var discoveries := {}
 var rares := {}
 var requests := Requests.new()
@@ -50,6 +51,13 @@ func start(data: Dictionary, active: int) -> void:
 	slot = active
 	cave = data.duplicate(true)
 	cave.erase("slot")
+	rpg = cave.get("rpg",PlayerProgression.initial())
+	cave.erase("rpg")
+	# Add the village founding grant once. Keep cave overflow in the field satchel.
+	current.coins = mini(Village.CAP,current.coins+rpg.coins)
+	for id: String in rpg.cargo.keys():
+		if Goods.exchange(current.bag,{},{id:rpg.cargo[id]})=="":
+			rpg.cargo.erase(id)
 	elapsed = cave.playtime
 	book = ChapterRecord.restore(cave)
 	book.journey = true
@@ -59,6 +67,7 @@ func start(data: Dictionary, active: int) -> void:
 
 
 func sync() -> void:
+	rpg.coins = current.coins
 	book.chapter = chapter()
 	book.shizu_complete = current.step>=3
 	book.form = form
@@ -198,6 +207,8 @@ func claim_rare(id: String) -> String:
 
 func record() -> Dictionary:
 	var data := GameState.initial()
+	data.rpg = rpg.duplicate(true)
+	data.rpg.coins = current.coins
 	data.chapter_id = chapter()
 	data.map_id = place()
 	data.playtime = int(elapsed)
@@ -366,6 +377,11 @@ static func restore(data: Dictionary,active: int) -> Chronicle:
 		c.book.mastery[skill] = c.book.mastery.get(skill,0)+int(q.earned[key])
 		if c.book.mastery[skill]>SkillBook.MAX_MASTERY:
 			return null
+	c.rpg = PlayerProgression.decode(data.get("rpg",{}),c.book.known,c.routes()+ChapterRecord.MAPS)
+	if c.rpg.is_empty() or data.get("rpg",{}).get("coins",c.current.coins)!=c.current.coins:
+		return null
+	c.rpg.coins = c.current.coins
 	var actual := data.duplicate()
+	actual.rpg = JSON.parse_string(JSON.stringify(c.rpg))
 	actual.erase("slot")
 	return c if JSON.parse_string(JSON.stringify(c.record()))==actual else null
