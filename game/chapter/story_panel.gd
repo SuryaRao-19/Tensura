@@ -24,11 +24,20 @@ var history: Array[Array] = []
 var revealed := 100000.0
 var catalog := StudyCatalog.new()
 var chime := AudioStreamPlayer.new()
+var portrait_rect := TextureRect.new()
 
 
 func _ready() -> void:
 	hide()
 	texture_filter = TEXTURE_FILTER_NEAREST
+	portrait_rect.position = Vector2(12, 162)
+	portrait_rect.size = Vector2(96, 96)
+	portrait_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	portrait_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	portrait_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait_rect.hide()
+	add_child(portrait_rect)
 	add_child(chime)
 	chime.bus = "UI"
 	chime.volume_db = -20
@@ -166,8 +175,10 @@ func label(x: int,y: int,value: String,ink: Color,size := 10) -> void:
 
 func _draw() -> void:
 	if not visible or lines.is_empty():
+		portrait_rect.hide()
 		return
 	if history_open:
+		portrait_rect.hide()
 		draw_rect(Rect2i(0,0,480,270),Color("050b18fa"))
 		label(22,24,"DIALOGUE HISTORY",GOLD,13)
 		label(356,24,"Tab / Esc  Close",MINT,9)
@@ -195,13 +206,24 @@ func _draw() -> void:
 			label(210,y+15,("›    " if cursor==i else "     ")+choices[i],Color("ffe66d") if cursor==i else WHITE,11)
 	draw_rect(Rect2i(0,154,480,116),bg)
 	draw_rect(Rect2i(0,154,480,2 if high_contrast else 1),Color.WHITE if high_contrast else Color("8b5cf6"))
-	var x := 130 if face else 22
-	if face:
+	var study_id := int(page[2]) if face else -1
+	var anime_tex := AnimePortraits.resolve(String(page[0]), study_id)
+	var has_pic := anime_tex != null or face
+	var x := 120 if has_pic else 22
+	if anime_tex != null:
+		draw_rect(Rect2i(10,160,100,100),Color("171b22"))
+		draw_rect(Rect2i(10,160,100,100),Color("8b5cf6"),false,1.5)
+		portrait_rect.texture = anime_tex
+		portrait_rect.show()
+	elif face:
+		portrait_rect.hide()
 		var row: Dictionary = catalog.data.studies[page[2]]
 		draw_circle(Vector2(63,207),55,Color("8b5cf638"))
 		draw_circle(Vector2(63,207),52,Color("171b22"))
 		draw_arc(Vector2(63,207),53,0,TAU,40,Color("8b5cf6cc"),1.5)
 		draw_texture_rect_region(catalog.HEADS,Rect2(0,130,128,128),catalog.portrait(row,page[3]))
+	else:
+		portrait_rect.hide()
 	label(x,174,page[0],Color("99ffea") if high_contrast else MINT,12)
 	var body: String = page[1]
 	var shown_text := body if not _typing() else body.left(int(revealed))

@@ -122,7 +122,12 @@ class Planning(unittest.TestCase):
                       "hd2d_shaders", "hd2d_textures", "hd2d_sanctuary", "hd2d_transition",
                       "rpg3d_blender", "rpg3d_shaders", "rpg3d_world",
                       "rpg3d_characters", "rpg3d_world_assets", "rpg3d_textures",
-                      "rpg3d_sky_shader", "rpg3d_cc0_sources"})
+                      "rpg3d_sky_shader", "rpg3d_cc0_sources",
+                      "anime_portraits_rimuru", "anime_portraits_slime",
+                      "anime_portraits_shuna", "anime_portraits_benimaru",
+                      "anime_portraits_ranga", "anime_portraits_veldora",
+                      "anime_portraits_shizu", "anime_portraits_gobta",
+                      "anime_portraits_ifrit", "anime_portraits_sage"})
         for asset in assets[90:]:
             self.assertEqual(asset["status"], "private prototype")
             self.assertTrue((HERE.parents[1] / asset["source"]).is_file())

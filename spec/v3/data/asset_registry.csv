@@ -150,3 +150,13 @@ rpg3d_world_assets,Blender 5.3 anime village and nature architecture generator,t
 rpg3d_textures,Hand-painted anime UV texture generator,tools/blender/gen_textures.py,original / private project only,private prototype,pending
 rpg3d_sky_shader,Procedural anime sky dome shader,game/shaders/anime_sky.gdshader,original / private project only,private prototype,pending
 rpg3d_cc0_sources,Poly Haven CC0-1.0 offline HDRI and normal maps manifest,game/assets/textures3d/SOURCES.md,CC0-1.0 Public Domain,private prototype,pending
+anime_portraits_rimuru,Painted anime bust portrait Rimuru Human,game/assets/anime_portraits/rimuru_human.png,original / private fan art,private prototype,pending
+anime_portraits_slime,Painted anime portrait Rimuru Slime,game/assets/anime_portraits/rimuru_slime.png,original / private fan art,private prototype,pending
+anime_portraits_shuna,Painted anime bust portrait Shuna,game/assets/anime_portraits/shuna.png,original / private fan art,private prototype,pending
+anime_portraits_benimaru,Painted anime bust portrait Benimaru,game/assets/anime_portraits/benimaru.png,original / private fan art,private prototype,pending
+anime_portraits_ranga,Painted anime bust portrait Ranga,game/assets/anime_portraits/ranga.png,original / private fan art,private prototype,pending
+anime_portraits_veldora,Painted anime bust portrait Veldora,game/assets/anime_portraits/veldora.png,original / private fan art,private prototype,pending
+anime_portraits_shizu,Painted anime bust portrait Shizu,game/assets/anime_portraits/shizu.png,original / private fan art,private prototype,pending
+anime_portraits_gobta,Painted anime bust portrait Gobta,game/assets/anime_portraits/gobta.png,original / private fan art,private prototype,pending
+anime_portraits_ifrit,Painted anime bust portrait Ifrit,game/assets/anime_portraits/ifrit.png,original / private fan art,private prototype,pending
+anime_portraits_sage,Painted anime emblem portrait Great Sage,game/assets/anime_portraits/great_sage.png,original / private fan art,private prototype,pending

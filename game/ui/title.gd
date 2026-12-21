@@ -45,7 +45,7 @@ func _ready() -> void:
 		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		vp.transparent_bg = false
 		vp.own_world_3d = true
-		var hd2d: Node3D = preload("res://rpg3d/world3d.tscn").instantiate()
+		var hd2d: Node3D = preload("res://hd2d/hd2d_cave.tscn").instantiate()
 		hd2d.diorama_only = true
 		hd2d.initial_realm = "tempest"
 		hd2d.initial_human = true
@@ -120,19 +120,20 @@ func _show_page(next: String, selected := 0) -> void:
 	items.clear()
 	licenses_view = null
 	_label("L U C I D F O R G E   S T U D I O S", 31, 21, 8, TEAL)
-	_label("M13   /   NEXT-GEN 3D  ·  0.15.0", 31, 254, 8, Color("b4a7d6"))
+	_label("M13   /   HD-2D ANIME  ·  0.16.0", 31, 254, 8, Color("b4a7d6"))
 	match page:
 		"home":
-			_label("T E M P E S T   O R I G I N S", 32, 84, 11, GOLD)
+			_label("T E M P E S T   O R I G I N S", 32, 74, 11, GOLD)
 			var recent := SaveService.latest()
-			_button("Continue    /    0%d" % recent if recent else "New game", 101,
+			_button("Continue    /    0%d" % recent if recent else "New game", 91,
 				_start.bind(recent) if recent else _show_page.bind("slots"))
-			_button("Practice", 122, _show_page.bind("practice"))
-			_button("Save slots", 143, _show_page.bind("slots"))
-			_button("Settings", 164, _show_page.bind("settings"))
-			_button("Credits", 185, _show_page.bind("credits"))
-			_button("Character art", 206, SceneRouter.go.bind(&"art"))
-			_button("Exit", 227, _show_page.bind("exit"))
+			_button("Practice", 111, _show_page.bind("practice"))
+			_button("Save slots", 131, _show_page.bind("slots"))
+			_button("Settings", 151, _show_page.bind("settings"))
+			_button("Credits", 171, _show_page.bind("credits"))
+			_button("Character art", 191, SceneRouter.go.bind(&"art"))
+			_button("Exit", 211, _show_page.bind("exit"))
+			_button("Play HD-2D (2.5D)", 231, ScreenTransition.transition_to.bind(&"hd2d", 1))
 		"practice":
 			_label("Practice & Modes", 30, 38, 15)
 			_button("Play Full 3D (Option B)", 64, ScreenTransition.transition_to.bind(&"rpg3d", 0))

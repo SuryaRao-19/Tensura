@@ -5,6 +5,8 @@ extends Node3D
 ##   2: Ember Ring (volcanic magma arena, animated Ifrit boss with 2 phases & telegraphs)
 
 @export var diorama_only := false
+@export var initial_realm := "sanctuary"
+@export var initial_human := false
 
 const REALMS := ["sanctuary", "tempest", "ember_ring"]
 const REALM_TITLES := {
@@ -59,6 +61,11 @@ var dialog_text := ""
 var dialog_speaker := ""
 var hud_layer := CanvasLayer.new()
 var hud_ctrl := Control.new()
+var portrait_rect := TextureRect.new()
+var sky_mat: ShaderMaterial
+var lighting_mode := 0
+var _env_cache: Dictionary = {}
+var _tex_cache: Dictionary = {}
 var burst_particles := CPUParticles3D.new()
 var banner_tex: GradientTexture2D
 var sun_light: DirectionalLight3D
@@ -68,25 +75,134 @@ func _ready() -> void:
 	floor_tex = Hd2dTextures.stone_floor()
 	wall_tex = Hd2dTextures.cliff_wall()
 	_build_core_rig()
-	load_realm("sanctuary")
+	load_realm(initial_realm)
+	if initial_human and not human_form:
+		toggle_form()
+	if diorama_only:
+		intro_time = 0.0
 	if not diorama_only:
 		_build_hud()
 
 
+func _spawn_env(name: String, pos: Vector3, scale_v := Vector3.ONE, yaw := 0.0) -> Node3D:
+	var path := "res://assets/models3d/%s.glb" % name
+	if not _env_cache.has(path):
+		_env_cache[path] = load(path)
+	var inst := (_env_cache[path] as PackedScene).instantiate() as Node3D
+	inst.position = pos
+	inst.scale = scale_v
+	inst.rotation.y = yaw
+	stage_root.add_child(inst)
+	return inst
+
+
+func _load_tex(path: String) -> Texture2D:
+	if not _tex_cache.has(path):
+		_tex_cache[path] = load(path)
+	return _tex_cache[path]
+
+
+func _add_grass_ring(inner_r: float, outer_r: float, count: int) -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.instance_count = count
+	var blade := QuadMesh.new()
+	blade.size = Vector2(0.46, 0.56)
+	var gm := ShaderMaterial.new()
+	gm.shader = preload("res://shaders/anime_grass.gdshader")
+	blade.material = gm
+	mm.mesh = blade
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2026
+	for i in count:
+		var ang := rng.randf_range(0.0, TAU)
+		var r := sqrt(rng.randf_range(inner_r * inner_r, outer_r * outer_r))
+		var sc := rng.randf_range(0.75, 1.4)
+		var b := Basis.from_euler(Vector3(0, rng.randf_range(0.0, TAU), 0)).scaled(Vector3(sc, sc, sc))
+		mm.set_instance_transform(i, Transform3D(b, Vector3(cos(ang) * r, 0.24 * sc, sin(ang) * r + 0.5)))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	stage_root.add_child(mmi)
+
+
+func _add_mountains(radius: float, count: int, y_off: float, y_scale := 0.72) -> void:
+	for i in count:
+		var ang := i * TAU / count + 0.15
+		_spawn_env("mountain_ridge", Vector3(cos(ang) * radius, y_off, sin(ang) * radius),
+			Vector3(1.8 + fmod(i * 0.37, 0.8), (1.2 + fmod(i * 0.41, 0.7)) * y_scale, 1.6), -ang + PI * 0.5)
+
+
+func _apply_tempest_sky() -> void:
+	var env := env_node.environment
+	match lighting_mode:
+		0:
+			sky_mat.set_shader_parameter("zenith_color", Color(0.16, 0.22, 0.56))
+			sky_mat.set_shader_parameter("mid_color", Color(0.62, 0.36, 0.58))
+			sky_mat.set_shader_parameter("horizon_color", Color(1.0, 0.66, 0.40))
+			sky_mat.set_shader_parameter("cloud_lit", Color(1.0, 0.90, 0.72))
+			sky_mat.set_shader_parameter("cloud_shadow", Color(0.46, 0.32, 0.54))
+			sky_mat.set_shader_parameter("cloud_amount", 0.54)
+			sky_mat.set_shader_parameter("star_amount", 0.25)
+			sky_mat.set_shader_parameter("sun_dir", Vector3(-0.48, 0.20, -0.85))
+			sun_light.light_color = Color("ffd096")
+			sun_light.light_energy = 1.05
+			sun_light.rotation_degrees = Vector3(-24, -32, 0)
+			env.ambient_light_color = Color("46324d")
+			env.ambient_light_energy = 0.45
+			env.fog_light_color = Color("8c566c")
+			env.fog_density = 0.011
+		1:
+			sky_mat.set_shader_parameter("zenith_color", Color(0.12, 0.44, 0.92))
+			sky_mat.set_shader_parameter("mid_color", Color(0.36, 0.68, 0.98))
+			sky_mat.set_shader_parameter("horizon_color", Color(0.78, 0.92, 1.0))
+			sky_mat.set_shader_parameter("cloud_amount", 0.52)
+			sky_mat.set_shader_parameter("star_amount", 0.0)
+			sun_light.light_color = Color("fff4dc")
+			sun_light.light_energy = 1.15
+			sun_light.rotation_degrees = Vector3(-42, -26, 0)
+			env.ambient_light_color = Color("465872")
+			env.ambient_light_energy = 0.48
+			env.fog_light_color = Color("9ec8ec")
+			env.fog_density = 0.008
+		_:
+			sky_mat.set_shader_parameter("zenith_color", Color(0.04, 0.06, 0.22))
+			sky_mat.set_shader_parameter("mid_color", Color(0.14, 0.14, 0.42))
+			sky_mat.set_shader_parameter("horizon_color", Color(0.38, 0.28, 0.66))
+			sky_mat.set_shader_parameter("cloud_amount", 0.40)
+			sky_mat.set_shader_parameter("star_amount", 1.0)
+			sun_light.light_color = Color("b0c8ff")
+			sun_light.light_energy = 0.85
+			sun_light.rotation_degrees = Vector3(-34, 34, 0)
+			env.ambient_light_color = Color("28244a")
+			env.ambient_light_energy = 0.42
+			env.fog_light_color = Color("221c44")
+			env.fog_density = 0.013
+
+
 func _build_core_rig() -> void:
 	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
+	env.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	sky_mat = ShaderMaterial.new()
+	sky_mat.shader = preload("res://shaders/anime_sky.gdshader")
+	sky.sky_material = sky_mat
+	sky.radiance_size = Sky.RADIANCE_SIZE_128
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("2a365c")
+	env.ambient_light_energy = 0.42
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 1.15
+	env.tonemap_exposure = 0.96
 	env.glow_enabled = true
-	env.glow_intensity = 0.92
-	env.glow_strength = 1.05
-	env.glow_bloom = 0.25
+	env.glow_intensity = 0.42
+	env.glow_strength = 0.78
+	env.glow_bloom = 0.06
+	env.glow_hdr_threshold = 1.25
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-	env.fog_density = 0.036
-	env.fog_sky_affect = 0.5
+	env.fog_density = 0.016
 	env_node.environment = env
 	add_child(env_node)
 
@@ -191,32 +307,39 @@ func load_realm(target: String, spawn_x := 0.0) -> void:
 
 	var env := env_node.environment
 	if target == "sanctuary":
-		env.background_color = Color("070a14")
+		sky_mat.set_shader_parameter("zenith_color", Color(0.03, 0.06, 0.18))
+		sky_mat.set_shader_parameter("mid_color", Color(0.06, 0.14, 0.34))
+		sky_mat.set_shader_parameter("horizon_color", Color(0.10, 0.34, 0.56))
+		sky_mat.set_shader_parameter("cloud_amount", 0.28)
+		sky_mat.set_shader_parameter("star_amount", 0.95)
 		env.ambient_light_color = Color("2a365c")
-		env.fog_light_color = Color("101830")
-		env.fog_density = 0.038
-		sun_light.light_color = Color("86b3ff")
-		sun_light.light_energy = 1.25
+		env.ambient_light_energy = 0.42
+		env.fog_light_color = Color("0c2040")
+		env.fog_density = 0.016
+		sun_light.light_color = Color("8cc2ff")
+		sun_light.light_energy = 0.95
 		_build_sanctuary_stage()
 		if not diorama_only:
 			AudioService.play_theme("cave")
 	elif target == "tempest":
-		env.background_color = Color("261b3a")
-		env.ambient_light_color = Color("7b5a6f")
-		env.fog_light_color = Color("3a2645")
-		env.fog_density = 0.026
-		sun_light.light_color = Color("ffb578")
-		sun_light.light_energy = 1.7
+		_apply_tempest_sky()
 		_build_tempest_stage()
 		if not diorama_only:
 			AudioService.play_theme("village")
 	else:
-		env.background_color = Color("18070d")
-		env.ambient_light_color = Color("5c2020")
-		env.fog_light_color = Color("2e0e14")
-		env.fog_density = 0.036
-		sun_light.light_color = Color("ff7840")
-		sun_light.light_energy = 1.5
+		sky_mat.set_shader_parameter("zenith_color", Color(0.10, 0.02, 0.06))
+		sky_mat.set_shader_parameter("mid_color", Color(0.36, 0.07, 0.08))
+		sky_mat.set_shader_parameter("horizon_color", Color(0.95, 0.34, 0.08))
+		sky_mat.set_shader_parameter("cloud_lit", Color(1.0, 0.48, 0.16))
+		sky_mat.set_shader_parameter("cloud_shadow", Color(0.22, 0.04, 0.06))
+		sky_mat.set_shader_parameter("cloud_amount", 0.56)
+		sky_mat.set_shader_parameter("star_amount", 0.15)
+		env.ambient_light_color = Color("4a1c1c")
+		env.ambient_light_energy = 0.40
+		env.fog_light_color = Color("3a0f0a")
+		env.fog_density = 0.016
+		sun_light.light_color = Color("ff7a3e")
+		sun_light.light_energy = 0.98
 		_build_ember_stage()
 		if not diorama_only:
 			AudioService.play_theme("boss")
@@ -404,8 +527,10 @@ func _build_sanctuary_stage() -> void:
 		cl.omni_range = 6.5
 		stage_root.add_child(cl)
 
-	_add_water(Color(0.03, 0.14, 0.28, 0.88), Color(0.11, 0.56, 0.72, 0.78), Color(0.55, 0.95, 1.0, 1.0))
-	_add_motes(Color("c4b5fd"), 64)
+	_add_water(Color(0.03, 0.14, 0.28, 0.90), Color(0.11, 0.56, 0.72, 0.80), Color(0.55, 0.95, 1.0, 1.0))
+	_spawn_env("rune_arch", Vector3(0.0, 0.0, -5.6), Vector3.ONE * 1.35)
+	_add_mountains(72.0, 14, -2.5, 0.74)
+	_add_motes(Color("c4b5fd"), 72)
 
 	if not diorama_only:
 		for i in 3:
@@ -448,47 +573,104 @@ func _build_tree(pos: Vector3, scale_f := 1.0) -> void:
 
 
 func _build_tempest_stage() -> void:
-	var ground := MeshInstance3D.new()
-	var gm := BoxMesh.new()
-	gm.size = Vector3(14.5, 1.2, 9.0)
-	ground.mesh = gm
-	ground.position = Vector3(0.0, -0.6, 0.0)
-	ground.material_override = _stone_mat(floor_tex, Vector3(7.0, 4.5, 1.0), Color("8ea885"))
-	stage_root.add_child(ground)
+	# Sprawling lush anime meadow extending to distant mountains!
+	var meadow := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(180.0, 180.0)
+	meadow.mesh = pm
+	meadow.position = Vector3(0.0, -0.02, 0.0)
+	var mmat := StandardMaterial3D.new()
+	mmat.albedo_texture = _load_tex("res://assets/textures3d/anime_grass.png")
+	mmat.uv1_scale = Vector3(36.0, 36.0, 1.0)
+	mmat.roughness = 0.88
+	mmat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	meadow.material_override = mmat
+	stage_root.add_child(meadow)
 
-	# Cozy stone walkway.
-	var road := MeshInstance3D.new()
-	var rm := BoxMesh.new()
-	rm.size = Vector3(13.2, 0.08, 2.5)
-	road.mesh = rm
-	road.position = Vector3(0.0, 0.04, 0.2)
-	road.material_override = _stone_mat(floor_tex, Vector3(6.0, 1.2, 1.0), Color("ebd2b2"))
-	stage_root.add_child(road)
+	# Mossy cobblestone plaza courtyard!
+	var plaza := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 9.2
+	cm.bottom_radius = 9.5
+	cm.height = 0.08
+	cm.radial_segments = 32
+	plaza.mesh = cm
+	plaza.position = Vector3(0.0, 0.01, 0.4)
+	var pmat := StandardMaterial3D.new()
+	pmat.albedo_texture = _load_tex("res://assets/textures3d/anime_cobble.png")
+	pmat.uv1_scale = Vector3(5.5, 5.5, 1.0)
+	pmat.roughness = 0.82
+	pmat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	plaza.material_override = pmat
+	stage_root.add_child(plaza)
 
-	for x_pos: float in [-5.8, -3.5, -1.2, 1.6, 4.0, 6.2]:
-		_build_tree(Vector3(x_pos, 0.0, -3.6 - absf(sin(x_pos)) * 1.4), 0.95 + fposmod(absf(x_pos), 0.35))
+	# Sparkling river + arched wooden footbridge + Great Hall + Torii Gate!
+	var river := MeshInstance3D.new()
+	var rvm := PlaneMesh.new()
+	rvm.size = Vector2(180.0, 5.2)
+	river.mesh = rvm
+	river.position = Vector3(0.0, 0.04, -8.8)
+	var wmat := ShaderMaterial.new()
+	wmat.shader = preload("res://shaders/water_hd2d.gdshader")
+	wmat.set_shader_parameter("deep_color", Color(0.06, 0.28, 0.56, 0.92))
+	wmat.set_shader_parameter("shallow_color", Color(0.18, 0.64, 0.86, 0.86))
+	wmat.set_shader_parameter("glow_color", Color(0.95, 0.92, 0.78, 1.0))
+	river.material_override = wmat
+	stage_root.add_child(river)
 
-	for pos: Vector3 in [Vector3(-4.2, 0, -2.0), Vector3(0.0, 0, -2.2), Vector3(4.2, 0, -2.0)]:
-		_build_pillar(pos, Color("ffd166"), Color("d9c0a3"))
+	_spawn_env("stone_bridge", Vector3(0.0, -0.02, -8.8), Vector3.ONE, PI * 0.5)
+	_spawn_env("tempest_shrine_hall", Vector3(0.0, 0.0, -15.6), Vector3.ONE * 1.15)
+	_spawn_env("tempest_gate", Vector3(0.0, 0.0, -4.4), Vector3.ONE * 1.15)
 
-	_add_water(Color(0.08, 0.16, 0.34, 0.9), Color(0.28, 0.42, 0.62, 0.8), Color(1.0, 0.78, 0.56, 1.0), 0.95)
-	_add_motes(Color("ffd98a"), 56)
+	# Cozy Japanese-fantasy cottages framing the village square!
+	for hs: Array in [
+		[Vector3(-11.8, 0, -3.2), 0.78], [Vector3(11.8, 0, -3.2), -0.78],
+		[Vector3(-13.2, 0, 5.0), 1.38], [Vector3(13.2, 0, 5.0), -1.38],
+	]:
+		_spawn_env("tempest_house", hs[0], Vector3.ONE, float(hs[1]))
+
+	# Warm glowing wooden streetlamps!
+	for lp: Array in [
+		[Vector3(-4.0, 0, -2.6), 0.0], [Vector3(4.0, 0, -2.6), PI],
+	]:
+		_spawn_env("lantern_post", lp[0], Vector3.ONE, float(lp[1]))
+		var ll := OmniLight3D.new()
+		ll.position = lp[0] + Vector3(0, 2.75, 0)
+		ll.light_color = Color("ffd166")
+		ll.light_energy = 2.0
+		ll.omni_range = 8.5
+		stage_root.add_child(ll)
+		lanterns.append(ll)
+
+	# Lush clustered Jura Forest canopy!
+	for ts: Array in [
+		[-8.2, -9.2, 1.3], [-15.2, -10.8, 1.5], [8.2, -9.2, 1.25], [15.5, -10.4, 1.55],
+		[-17.2, -1.2, 1.55], [17.4, -1.2, 1.6], [-7.2, -20.8, 1.7], [7.4, -20.8, 1.75],
+	]:
+		_spawn_env("anime_tree", Vector3(float(ts[0]), 0.0, float(ts[1])), Vector3.ONE * float(ts[2]), float(ts[0]) * 0.6)
+
+	for bpos: Vector3 in [Vector3(-5.5, 0, -1.8), Vector3(5.5, 0, -1.8)]:
+		_spawn_env("bush_flower", bpos, Vector3.ONE * 1.15)
+
+	_add_grass_ring(9.2, 24.0, 340)
+	_add_mountains(76.0, 16, -2.0, 0.72)
+	_add_motes(Color("ffd98a"), 64)
 
 	var shuna := Hd2dSprite.new()
-	shuna.setup("shuna", 0.036)
-	shuna.position = Vector3(-1.4, 1.15, -1.1)
+	shuna.setup("shuna", 0.039)
+	shuna.position = Vector3(-1.85, 1.25, -1.1)
 	shuna.play("wave")
 	stage_root.add_child(shuna)
-	npcs.append({"node": shuna, "name": "Shuna", "line": "Tempest is peaceful at dusk. Follow the east portal to face Ifrit in the Ember Ring!"})
+	npcs.append({"node": shuna, "name": "Shuna", "line": "Tempest is peaceful at golden hour! The Great Hall tea is warm, and the east gate leads to Ifrit."})
 
 	var scout := Hd2dSprite.new()
-	scout.setup("goblin_scout", 0.035)
-	scout.position = Vector3(1.8, 1.12, -1.0)
+	scout.setup("goblin_scout", 0.038)
+	scout.position = Vector3(2.05, 1.22, -1.0)
 	stage_root.add_child(scout)
-	npcs.append({"node": scout, "name": "Gobta", "line": "Whoa, Rimuru-sama! Water Blade (Q) hits Ifrit twice as hard!"})
+	npcs.append({"node": scout, "name": "Gobta", "line": "Whoa, Rimuru-sama! Look at those painted portraits and the new village! Water Blade (Q) crushes Ifrit!"})
 
-	_add_portal(Vector3(-5.5, 0.0, 0.2), "sanctuary", 4.1, "Sanctuary", Color("38e8ff"))
-	_add_portal(Vector3(5.5, 0.0, 0.2), "ember_ring", -4.2, "Ember Ring (Boss)", Color("ff6b35"))
+	_add_portal(Vector3(-6.2, 0.0, 0.4), "sanctuary", 4.1, "Sanctuary", Color("38e8ff"))
+	_add_portal(Vector3(6.2, 0.0, 0.4), "ember_ring", -4.2, "Ember Ring (Boss)", Color("ff6b35"))
 
 
 func _build_ember_stage() -> void:
@@ -506,12 +688,25 @@ func _build_ember_stage() -> void:
 	for pos: Vector3 in [Vector3(-4.2, 0, -2.9), Vector3(4.2, 0, -2.9), Vector3(-4.2, 0, 2.7), Vector3(4.2, 0, 2.7)]:
 		_build_pillar(pos, Color("ff5c26"), Color("5a3b42"))
 
-	_add_water(Color(0.26, 0.04, 0.02, 0.96), Color(0.86, 0.22, 0.06, 0.92), Color(1.0, 0.68, 0.18, 1.0), 1.6)
-	_add_motes(Color("ff9248"), 72)
+	var lava := MeshInstance3D.new()
+	var lm := PlaneMesh.new()
+	lm.size = Vector2(180.0, 180.0)
+	lava.mesh = lm
+	lava.position = Vector3(0.0, -0.52, 0.0)
+	var lmat := ShaderMaterial.new()
+	lmat.shader = preload("res://shaders/lava_flow.gdshader")
+	lava.material_override = lmat
+	stage_root.add_child(lava)
+	for i in 10:
+		var ang := i * TAU / 10.0 + 0.2
+		var rad := 12.8 if i % 2 == 0 else 21.0
+		_spawn_env("magma_pillar", Vector3(cos(ang) * rad, -0.5, sin(ang) * rad), Vector3.ONE * (1.2 if rad < 15.0 else 2.1), ang)
+	_add_mountains(74.0, 14, -2.5, 0.78)
+	_add_motes(Color("ff9248"), 76)
 
 	boss_node = Hd2dSprite.new()
 	boss_node.setup("ifrit", 0.042)
-	boss_node.position = Vector3(1.6, 1.95, -0.6)
+	boss_node.position = Vector3(1.6, 1.62, -0.6)
 	stage_root.add_child(boss_node)
 	boss_hp = boss_max
 	boss_phase = 1
@@ -534,6 +729,14 @@ func _build_hud() -> void:
 	hud_ctrl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud_ctrl.draw.connect(_draw_hud)
 	hud_layer.add_child(hud_ctrl)
+	portrait_rect.position = Vector2(34, 178)
+	portrait_rect.size = Vector2(56, 56)
+	portrait_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	portrait_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	portrait_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait_rect.hide()
+	hud_layer.add_child(portrait_rect)
 	add_child(hud_layer)
 
 
@@ -653,7 +856,7 @@ func _step_wisps(delta: float) -> void:
 func _step_boss(delta: float) -> void:
 	if not is_instance_valid(boss_node) or boss_defeated:
 		return
-	boss_node.position.y = 1.95 + sin(elapsed * 2.2) * 0.16
+	boss_node.position.y = 1.62 + sin(elapsed * 2.2) * 0.14
 	boss_node.flip_h = hero.position.x < boss_node.position.x
 	boss_timer -= delta
 	if boss_timer <= 0.0:
@@ -809,6 +1012,7 @@ func perform_slash(tint := Color("67e8f9"), radius := 2.4, dmg := 14, mp_cost :=
 func toggle_form() -> void:
 	human_form = not human_form
 	hero_sprite.setup("rimuru_human" if human_form else "rimuru_slime", 0.038 if human_form else 0.036)
+	hero_sprite.position.y = 1.18 if human_form else 0.62
 	_burst(hero.position + Vector3(0, 0.6, 0), Color("c084fc") if human_form else Color("38e8ff"))
 	if AudioServer.get_driver_name() != "Dummy":
 		AudioService.play_sage_tone()
@@ -854,6 +1058,10 @@ func _input(event: InputEvent) -> void:
 				perform_slash(Color("fbbf24"), 4.2, 36, 40.0)
 			KEY_C:
 				toggle_form()
+			KEY_T:
+				lighting_mode = (lighting_mode + 1) % 3
+				if realm == "tempest":
+					_apply_tempest_sky()
 			KEY_V:
 				cam_mode = (cam_mode + 1) % 3
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -864,8 +1072,8 @@ func _update_camera(delta: float, snap: bool) -> void:
 	var target_pos: Vector3
 	var look_at_pt: Vector3
 	if diorama_only:
-		target_pos = Vector3(-1.35 + sin(elapsed * 0.22) * 1.9, 4.1 + sin(elapsed * 0.35) * 0.22, 8.9)
-		look_at_pt = Vector3(-1.05, 0.72, -0.45)
+		target_pos = Vector3(-1.35 + sin(elapsed * 0.20) * 1.4, 2.75 + sin(elapsed * 0.35) * 0.14, 7.6)
+		look_at_pt = Vector3(-1.05, 1.55, -2.0)
 	elif cam_mode == 1:
 		target_pos = hero.position + Vector3(0.0, 3.0, 6.0)
 		look_at_pt = hero.position + Vector3(0.0, 0.7, 0.0)
@@ -926,12 +1134,25 @@ func _draw_hud() -> void:
 		hud_ctrl.draw_rect(Rect2((480 - pw) / 2, 218, pw, 18), Color("8b5cf6"), false, 1.0)
 		hud_ctrl.draw_string(f, Vector2((480 - pw) / 2 + 9, 230), prompt, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("ffd992"))
 
-	# Dialogue overlay card.
+	# Dialogue overlay card with high-resolution anime character bust portrait!
 	if dialog_text != "":
-		hud_ctrl.draw_rect(Rect2(26, 188, 428, 52), Color("0b0d10f2"))
-		hud_ctrl.draw_rect(Rect2(26, 188, 428, 52), Color("8b5cf6"), false, 1.0)
-		hud_ctrl.draw_string(f, Vector2(36, 203), dialog_speaker, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("c084fc"))
-		hud_ctrl.draw_multiline_string(f, Vector2(36, 219), dialog_text, HORIZONTAL_ALIGNMENT_LEFT, 408, 8, 2, Color("f0f6fc"))
+		var ptex := AnimePortraits.resolve(dialog_speaker)
+		hud_ctrl.draw_rect(Rect2(26, 172, 428, 68), Color("0b0d10f4"))
+		hud_ctrl.draw_rect(Rect2(26, 172, 3, 68), Color("8b5cf6"))
+		hud_ctrl.draw_rect(Rect2(26, 172, 428, 68), Color("30363d"), false, 1.0)
+		var tx := 38.0
+		if ptex != null:
+			hud_ctrl.draw_rect(Rect2(32, 176, 60, 60), Color("171b22"))
+			hud_ctrl.draw_rect(Rect2(32, 176, 60, 60), Color("8b5cf6"), false, 1.2)
+			portrait_rect.texture = ptex
+			portrait_rect.show()
+			tx = 100.0
+		else:
+			portrait_rect.hide()
+		hud_ctrl.draw_string(f, Vector2(tx, 190), dialog_speaker, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("ffd992"))
+		hud_ctrl.draw_multiline_string(f, Vector2(tx, 206), dialog_text, HORIZONTAL_ALIGNMENT_LEFT, 444.0 - tx, 8, 3, Color("f0f6fc"))
+	else:
+		portrait_rect.hide()
 
 	var tip := "WASD Move  Shift Dash  Space Jump  J Slash  Q/E/R Magic  C Form  V Cam  Enter Use  Esc Title"
 	var w := ceili(f.get_string_size(tip, HORIZONTAL_ALIGNMENT_LEFT, -1, 6).x) + 14

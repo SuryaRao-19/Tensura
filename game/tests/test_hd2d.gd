@@ -63,6 +63,16 @@ func test_hd2d_sanctuary_scene_structure_and_actions() -> void:
 	await get_tree().process_frame
 
 
+func test_anime_portraits_load_for_dialogue_cast() -> void:
+	for speaker: String in [
+		"Rimuru", "Rimuru (Slime)", "Great Sage", "Veldora",
+		"Shizu", "Ranga", "Gobta", "Shuna", "Benimaru", "Ifrit"
+	]:
+		var tex := AnimePortraits.resolve(speaker)
+		assert_not_null(tex, "Missing portrait for " + speaker)
+		assert_eq(tex.get_width(), 512, speaker)
+
+
 func test_layered_audio_synthesis_produces_clean_loops() -> void:
 	for id: String in AudioService.THEMES:
 		var wav := AudioService.synthesize_loop(AudioService.THEMES[id])
