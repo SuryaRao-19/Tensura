@@ -140,7 +140,7 @@ func _draw() -> void:
 					"%s   Party      %s   Support      %s   Order      %s   Form      %s   Ride      M   Map"%[
 					bindings.label("party"),bindings.label("call"),bindings.label("order"),bindings.label("form"),bindings.label("ride")])
 			elif campaign_slot:
-				text += "   Right   Style    R3   Gear" if controller else "    "+bindings.label("party")+"   Style    "+bindings.label("gear")+"   Gear"
+				text += "   Right   Style    LT+R3   Gear" if controller else "    "+bindings.label("party")+"   Style    "+bindings.label("gear")+"   Gear"
 		var w := ceili(ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x) + 16
 		draw_rect(Rect2i((480-w)/2,220,w,16), PANEL)
 		label((480-w)/2+8,232,text,WHITE if hint.is_empty() else GOLD,9)
@@ -177,7 +177,8 @@ func _bars() -> void:
 	draw_rect(Rect2i(18,44,94,5), Color("2a1a2e"))
 	draw_rect(Rect2i(18,44,roundi(94.0*hero.hp/hero.max_hp()),5), Color("f43f5e"))
 	draw_rect(Rect2i(18,44,roundi(94.0*hero.hp/hero.max_hp()),2), Color("fda4af"))
-	draw_rect(Rect2i(18,52,roundi(94*(1-hero.cooldown/HeroCombat.COOLDOWN)),2), AQUA)
+	if hero.stats.is_empty():
+		draw_rect(Rect2i(18,52,roundi(94*(1-hero.cooldown/HeroCombat.COOLDOWN)),2), AQUA)
 	label(120,52,str(hero.hp), WHITE, 9)
 	draw_rect(Rect2i(18,59,94,5),Color("1a1e38"))
 	draw_rect(Rect2i(18,59,roundi(battle.skills.book.mp*94/battle.skills.book.max_mp),5),VIOLET)

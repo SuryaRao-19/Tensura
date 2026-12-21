@@ -28,9 +28,9 @@ func read(event: InputEvent) -> String:
 			if event.physical_keycode == keys[action]:
 				return action
 	if event is InputEventJoypadButton and event.pressed:
-		if event.button_index==JOY_BUTTON_RIGHT_STICK:
-			return "gear"
 		var modifier := Input.get_joy_axis(event.device,JOY_AXIS_TRIGGER_LEFT)>0.45
+		if modifier and event.button_index==JOY_BUTTON_RIGHT_STICK:
+			return "gear"
 		if modifier and event.button_index==JOY_BUTTON_START:
 			return "roads"
 		if event.button_index==JOY_BUTTON_DPAD_RIGHT:

@@ -105,7 +105,7 @@ def pipeline(tmp, export):
     suite = godot("tests", *gut, "-gdir=res://tests", "-ginclude_subdirs")
     total = re.search(r"^Tests\s+(\d+)$", suite, re.M)
     passed = re.search(r"^Passing Tests\s+(\d+)$", suite, re.M)
-    check(total and passed and int(total[1]) >= 165 and total[1] == passed[1],
+    check(total and passed and int(total[1]) >= 168 and total[1] == passed[1],
           "Incomplete test run")
     scripts = re.search(r"^Scripts\s+(\d+)$", suite, re.M)
     assertions = re.search(r"^Asserts\s+(\d+)$", suite, re.M)
@@ -135,7 +135,7 @@ def pipeline(tmp, export):
     print(suite[suite.rindex("Totals"):].strip())
     for fps in ("30", "60"):
         replay = godot(f"combat-{fps}", "--max-fps", fps, *gut, "-gtest=res://tests/test_combat.gd")
-        check(re.search(r"^Passing Tests\s+17$", replay, re.M), f"Combat replay incomplete at {fps}")
+        check(re.search(r"^Passing Tests\s+20$", replay, re.M), f"Combat replay incomplete at {fps}")
     sentinel = game / "negative.gd"
     sentinel.write_text('extends GutTest\nfunc test_failure():\n\tassert_true(false, "M13_SENTINEL")\n', encoding="utf-8")
     godot("runner-negative-control", *gut, "-gtest=res://negative.gd", fail=True)

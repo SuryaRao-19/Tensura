@@ -140,6 +140,56 @@ func test_damage_and_status_expiry() -> void:
 	assert_eq(hero.slow, 0.0)
 
 
+func test_guard_tap_spam_rearm_and_poison_no_parry() -> void:
+	for rate: int in [30, 60]:
+		var dt := 1.0 / rate
+		hero = HeroCombat.new()
+		hero.stats = PlayerProgression.compute_stats(PlayerProgression.initial())
+		var parries := 0
+		for i in rate:
+			hero.step(dt, true)
+			if hero.receive(4, Vector2.ZERO, false, "poison") == "Parry":
+				parries += 1
+		assert_eq(parries, 0)
+		assert_eq(hero.hp, 96)
+		hero.step(dt, false)
+		hero.step(dt, true)
+		assert_false(hero.perfect())
+		hero.step(dt, false)
+		hero.step(HeroCombat.PARRY_REARM + dt, false)
+		hero.step(dt, true)
+		assert_true(hero.perfect())
+
+
+func test_heavy_commits_stamina_until_release_at_both_rates() -> void:
+	for rate: int in [30, 60]:
+		var dt := 1.0 / rate
+		hero = HeroCombat.new()
+		hero.stats = PlayerProgression.compute_stats(PlayerProgression.initial())
+		hero.queue(_action(&"heavy"))
+		for i in rate * 2:
+			hero.step(dt, false)
+		assert_eq(hero.charge, HeroCombat.FULL_CHARGE)
+		assert_eq(hero.stamina, 82.0)
+		hero.held = false
+		hero.step(dt, false)
+		assert_not_null(hero.strike)
+		assert_eq(hero.strike.power, 38)
+
+
+func test_campaign_right_stick_locks_without_opening_shrine() -> void:
+	var scene := preload("res://chapter/campaign.tscn").instantiate()
+	add_child_autofree(scene)
+	scene.set_physics_process(false)
+	scene.player.position = Vector2(280,272)
+	var pad := InputEventJoypadButton.new()
+	pad.pressed = true
+	pad.button_index = JOY_BUTTON_RIGHT_STICK
+	scene._input(pad)
+	assert_eq(scene.battle.locked, scene.battle.foes[0])
+	assert_false(scene.shrine.visible)
+
+
 func test_stick_and_gamepad_button_focus() -> void:
 	assert_eq(BattleInput.stick(Vector2(0.12,0.12)), Vector2.ZERO)
 	assert_eq(BattleInput.stick(Vector2(0.5,0.5)), Vector2.ONE.normalized())

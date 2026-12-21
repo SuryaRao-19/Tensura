@@ -2,6 +2,9 @@ class_name Encounter
 extends Node2D
 ## The room owns all combatants and hazards. Only exploration advances the clock.
 
+const SHOT_SPEED := 150.0
+const SHOT_LIFE := 1.1
+const SHOT_RADIUS := 10.0
 const GROUPS := {
 	"cave_entry": [Vector2(304,272), Vector2(528,272)],
 	"cave_pool": [Vector2(208,304), Vector2(336,176)],
@@ -163,8 +166,8 @@ func step(move: ActionCommand, delta: float, guard: bool) -> void:
 			cues.play("warning")
 		if effect == "web":
 			for angle: float in foe.web_angles():
-				hazards.append({"source": foe, "pos": foe.position, "v": foe.strike.direction.rotated(angle)*150,
-					"bolt": foe is Adversary, "life": 1.1, "amount": foe.strike.power})
+				hazards.append({"source": foe, "pos": foe.position, "v": foe.strike.direction.rotated(angle)*SHOT_SPEED,
+					"bolt": foe is Adversary, "life": SHOT_LIFE, "amount": foe.strike.power})
 		elif effect == "pool":
 			for i in foe.phase:
 				var pos := foe.position.lerp(foe.lunge_start, float(i+1) / (foe.phase+1))
@@ -285,9 +288,9 @@ func _hazards(delta: float) -> void:
 		if hazard.life <= 0 or not clear_path(from, hazard.pos):
 			hazards.erase(hazard)
 			continue
-		if partner and partner.visible and partner.position.distance_to(hazard.pos)<=(19 if pool else 10):
+		if partner and partner.visible and partner.position.distance_to(hazard.pos)<=(19 if pool else SHOT_RADIUS):
 			partner.hurt(hazard.amount)
-		if player.position.distance_to(hazard.pos) <= (19 if pool else 10):
+		if player.position.distance_to(hazard.pos) <= (19 if pool else SHOT_RADIUS):
 			_receive(hazard.source, hazard.amount, hazard.pos, false, "poison" if pool else "" if hazard.get("bolt",false) else "web")
 			if not pool:
 				hazards.erase(hazard)

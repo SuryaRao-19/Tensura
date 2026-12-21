@@ -83,7 +83,7 @@ func _warning(foe: CaveEnemy) -> void:
 		for angle: float in foe.web_angles():
 			var aim := a.direction.rotated(angle)
 			var end := origin + aim * distance
-			draw_line(origin, end, Color("ff543341"), 2*width)
+			draw_line(origin, end, Color("ff54332a"), 2*width)
 			for sign_value in [-1,1]:
 				var edge: Vector2 = aim.orthogonal() * width * sign_value
 				draw_line(origin + edge, end + edge, ink, 1)

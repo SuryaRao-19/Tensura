@@ -110,9 +110,9 @@ func _lamp(at: Vector3, tint: Color, reach: float) -> OmniLight3D:
 
 func build(shrine: Vector2, theme: String) -> void:
 	view = SubViewport.new()
-	view.size = Vector2i(FRAME)*2
+	view.size = Vector2i(FRAME)
 	view.own_world_3d = true
-	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	view.render_target_update_mode = SubViewport.UPDATE_ONCE
 	view.transparent_bg = true
 	add_child(view)
 	var atlas: TileSetAtlasSource = ground.tile_set.get_source(0)
@@ -142,6 +142,7 @@ func build(shrine: Vector2, theme: String) -> void:
 	sun.light_color = Color("cdeaff") if theme=="cave" else Color("ffe3ac")
 	sun.light_energy = 0.61 if theme=="cave" else 0.51
 	sun.shadow_enabled = true
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 58
 	view.add_child(sun)
 	lens = Camera3D.new()
@@ -179,7 +180,7 @@ func build(shrine: Vector2, theme: String) -> void:
 				_scenery(model,Vector2(i*32+16,j*32+14),0.6+0.08*(i%4))
 	texture = view.get_texture()
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	scale = Vector2.ONE*0.5
+	scale = Vector2.ONE
 	_update_view()
 
 
@@ -192,13 +193,24 @@ func _scenery(model: String, at: Vector2, factor: float) -> void:
 	prop.rotation.y = sin(at.x)*0.55
 
 
+var _last_cam := Vector2(-99999, -99999)
+var _last_actor := Vector2(-99999, -99999)
+var _last_fire := -1.0
+
+
 func _update_view() -> void:
 	var center := get_viewport_rect().get_center()
 	position = (get_canvas_transform().affine_inverse()*center).round()
-	lens.position = project(position)+lens.transform.basis.z*32.0
-	wisp.position = project(actor.position,1.2)
-	wisp.light_energy = 0.54
-	fire.light_energy = 1.1+0.12*sin(clock*5.3)
+	var next_fire := 1.1+0.12*sin(clock*5.3)
+	if position != _last_cam or actor.position.round() != _last_actor or absf(next_fire - _last_fire) > 0.03:
+		_last_cam = position
+		_last_actor = actor.position.round()
+		_last_fire = next_fire
+		lens.position = project(position)+lens.transform.basis.z*32.0
+		wisp.position = project(actor.position,1.2)
+		wisp.light_energy = 0.54
+		fire.light_energy = next_fire
+		view.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 func _process(delta: float) -> void:

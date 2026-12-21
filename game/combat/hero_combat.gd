@@ -6,6 +6,11 @@ const DODGE := 0.18
 const IMMUNE := 0.12
 const COOLDOWN := 0.65
 const PARRY := 0.12
+const PARRY_REARM := 0.18
+const REGEN_DELAY := 0.45
+const DODGE_COST := 22
+const LIGHT_COST := 8
+const HEAVY_COST := 18
 const FULL_CHARGE := 0.5
 
 var stats := {}
@@ -25,6 +30,8 @@ var charge := 0.0
 var charging := false
 var held := false
 var guarding := false
+var parry_open := false
+var guard_rearm := 0.0
 var guard_time := 0.0
 var guard_cooldown := 0.0
 var counter := 0.0
@@ -50,7 +57,7 @@ func evading() -> bool:
 
 
 func perfect() -> bool:
-	return guarding and guard_time < stats.get("parry",PARRY) - Strike.EPS
+	return guarding and parry_open and guard_time < stats.get("parry",PARRY) - Strike.EPS
 
 
 func pay(cost: float) -> bool:
@@ -59,7 +66,7 @@ func pay(cost: float) -> bool:
 	if stamina < cost:
 		return false
 	stamina -= cost
-	stamina_delay = 0.45
+	stamina_delay = REGEN_DELAY
 	return true
 
 
@@ -99,13 +106,14 @@ func _start_attack(direction: Vector2, heavy: bool) -> void:
 func step(delta: float, guard_down: bool) -> void:
 	wind_time = maxf(0,wind_time-delta)
 	stamina_delay = maxf(0,stamina_delay-delta)
-	if not stats.is_empty() and not guarding and stamina_delay==0:
+	if not stats.is_empty() and not guarding and not charging and stamina_delay<=Strike.EPS:
 		stamina = minf(stats.max_stamina,stamina+stats.stamina_regen*delta*(1.2 if wind_time>0 else 1.0))
 	cooldown = maxf(0, cooldown - delta)
 	dash_left = maxf(0, dash_left - delta)
 	hurt = maxf(0, hurt - delta)
 	grace = maxf(0, grace - delta)
 	guard_cooldown = maxf(0, guard_cooldown - delta)
+	guard_rearm = maxf(0, guard_rearm - delta)
 	combo_window = maxf(0, combo_window - delta)
 	counter = maxf(0, counter - delta)
 	slow = maxf(0, slow - delta)
@@ -128,25 +136,34 @@ func step(delta: float, guard_down: bool) -> void:
 			_start_attack(aim, true)
 	var can_act := hurt <= Strike.EPS and dash_left <= Strike.EPS
 	var can_guard := can_act and not strike and not charging and guard_cooldown <= Strike.EPS
+	var was_guarding := guarding
 	guard_time = guard_time + delta if guarding else 0.0
 	guarding = guard_down and can_guard and stats.get("block",1.0)>0
+	if guarding and not was_guarding:
+		parry_open = guard_rearm <= Strike.EPS
+		guard_time = 0.0
+	elif not guarding and was_guarding:
+		parry_open = false
+		guard_rearm = PARRY_REARM
 	if guarding and not pay(4.0*delta*stats.get("block_cost",1.0)):
 		guarding = false
+		parry_open = false
 		guard_cooldown = 0.75
 	if not pending:
 		return
 	var action := pending.action_id
 	if can_act and action == &"dodge" and cooldown <= Strike.EPS and (
-			not strike or strike.phase == Strike.Phase.RECOVERY) and pay(22):
+			not strike or strike.phase == Strike.Phase.RECOVERY) and pay(DODGE_COST):
 		charging = false
 		charge = 0.0
 		strike = null
 		guarding = false
+		parry_open = false
 		dash_left = DODGE
 		dash_velocity = pending.direction.normalized() * 220.0 * stats.get("dash",1.0)
 		cooldown = COOLDOWN
 		pending = null
-	elif can_act and not strike and not charging and action != &"dodge" and pay(18 if action==&"heavy" else 8):
+	elif can_act and not strike and not charging and action != &"dodge" and pay(HEAVY_COST if action==&"heavy" else LIGHT_COST):
 		if action == &"heavy":
 			aim = pending.direction
 			charging = true
@@ -180,8 +197,9 @@ func receive(amount: int, origin: Vector2, heavy := false, status := "") -> Stri
 		parried = false
 		counter = 0.65
 		return "Perfect dodge"
-	if perfect():
+	if status != "poison" and perfect():
 		parried = not stats.is_empty()
+		parry_open = false
 		counter = 0.8
 		return "Parry"
 	var result := ""
