@@ -546,11 +546,13 @@ namespace TempestOrigins.Runtime
             _shrineTf.position = z.Id == "sanctuary" ? new Vector3(-5.1f, 1.25f, 0f) : new Vector3(-5.4f, -0.2f, 0f);
             _heroTf.position = new Vector3(-2.6f, -0.2f, 0f);
 
-            bool hasNpc = !string.IsNullOrEmpty(z.NpcKey);
+            // Canon cast timing: Shuna appears in Tempest Square only after Ogre Survivors (Ch. 5)!
+            string activeNpcKey = z.Id == "tempest_square" && _storyIndex >= 10 ? "shuna" : z.NpcKey;
+            bool hasNpc = !string.IsNullOrEmpty(activeNpcKey);
             _shunaTf.gameObject.SetActive(hasNpc);
             if (hasNpc)
             {
-                _shunaAnim.Initialize(z.NpcKey, 64, 64,
+                _shunaAnim.Initialize(activeNpcKey, 64, 64,
                     new Dictionary<string, (int, int, float)> { ["idle"] = (0, 4, 7f), ["wave"] = (1, 4, 7f) }, 38f);
                 _shunaAnim.SetColor(Color.white);
             }
@@ -867,6 +869,26 @@ namespace TempestOrigins.Runtime
             int targetZone = EncounterCatalog.IndexOf(beat.ZoneId);
             if (_zoneIdx != targetZone)
                 ApplyZone(targetZone, showBanner: false);
+            // Prologue plays over the rainy Tokyo crossing backdrop before awakening in the cave!
+            if (beat.Id == "prologue_awake")
+            {
+                var cityTex = Resources.Load<Texture2D>("Environments/modern_world");
+                if (cityTex != null && _bgRenderer != null)
+                {
+                    cityTex.filterMode = FilterMode.Bilinear;
+                    _bgRenderer.sprite = Sprite.Create(cityTex, new Rect(0, 0, cityTex.width, cityTex.height), new Vector2(0.5f, 0.5f), cityTex.width / 18.8f);
+                    _bgRenderer.color = Color.white;
+                }
+                foreach (var f in _foes) if (f.Root != null) f.Root.SetActive(false);
+                _shrineTf.gameObject.SetActive(false);
+                _portalTf.gameObject.SetActive(false);
+                _poisonTf.gameObject.SetActive(false);
+            }
+            else
+            {
+                _shrineTf.gameObject.SetActive(true);
+                _portalTf.gameObject.SetActive(true);
+            }
             _storySceneOpen = true;
             _storyLineIdx = 0;
             _storyChoiceReplyActive = false;
@@ -957,6 +979,9 @@ namespace TempestOrigins.Runtime
                 else if (!StoryScript.IsComplete(_storyIndex))
                 {
                     var next = StoryScript.GetBeat(_storyIndex);
+                    // Ensure switching off Prologue reloads the real cave_pool backdrop cleanly.
+                    if (beat.Id == "prologue_awake")
+                        ApplyZone(EncounterCatalog.IndexOf(next.ZoneId), showBanner: false);
                     if (string.IsNullOrEmpty(next.RequiredBossKey) && next.RequiredKillsDelta == 0)
                         OpenCurrentStoryBeat();
                     else

@@ -87,26 +87,26 @@ namespace TempestOrigins.Core
         public static readonly IReadOnlyList<ZoneCatalogDef> Zones = new[]
         {
             new ZoneCatalogDef(
-                "sanctuary", "Sanctuary Cave", "cave_pool",
-                0.68f, 0.66f, 0.84f, 0.44f, "shuna", hasPoisonPool: true, hasVeldoraSeal: false,
+                "sanctuary", "Storm Dragon Cave", "cave_pool",
+                0.68f, 0.66f, 0.84f, 0.44f, "", hasPoisonPool: true, hasVeldoraSeal: false,
                 -6.8f, 6.8f, -3.5f, 3.3f,
                 new[]
                 {
-                    new FoeSpawnDef("direwolf", "Star-Fang Wolf", "normal", 110, 80, 64, 1.05f, 4, 2.8f, -0.2f)
+                    new FoeSpawnDef("crystal_stalker", "Cave Crystal Beetle", "normal", 105, 64, 64, 1.08f, 4, 4.1f, -0.2f)
                 }),
             new ZoneCatalogDef(
                 "tempest_square", "Tempest Square", "tempest_square",
-                0.78f, 0.80f, 0.88f, 0.56f, "shuna", hasPoisonPool: false, hasVeldoraSeal: false,
+                0.78f, 0.80f, 0.88f, 0.56f, "gobta", hasPoisonPool: false, hasVeldoraSeal: false,
                 -6.8f, 6.8f, -3.4f, 3.2f,
                 Array.Empty<FoeSpawnDef>()),
             new ZoneCatalogDef(
-                "cave_entry", "Storm Cavern Entry", "cave_entry",
+                "cave_entry", "Forest Clearing", "cave_entry",
                 0.66f, 0.70f, 0.86f, 0.45f, "gobta", hasPoisonPool: false, hasVeldoraSeal: false,
                 -6.8f, 6.8f, -3.5f, 3.2f,
                 new[]
                 {
-                    new FoeSpawnDef("goblin_scout", "Jura Raider", "elite", 130, 64, 64, 1.12f, 4, 2.4f, 0.9f),
-                    new FoeSpawnDef("direwolf", "Pack Scout", "normal", 95, 80, 64, 0.98f, 4, 3.8f, -1.2f)
+                    new FoeSpawnDef("direwolf", "Jura Direwolf", "elite", 130, 80, 64, 1.12f, 4, 3.9f, 0.8f),
+                    new FoeSpawnDef("direwolf", "Pack Scout", "normal", 95, 80, 64, 0.98f, 4, 4.6f, -1.2f)
                 }),
             new ZoneCatalogDef(
                 "veldora_chamber", "Veldora's Seal", "veldora_chamber",
