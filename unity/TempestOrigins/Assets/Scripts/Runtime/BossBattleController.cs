@@ -276,19 +276,34 @@ namespace TempestOrigins.Runtime
             heroLight.intensity = 0.85f;
             heroLight.pointLightOuterRadius = 4.2f;
 
-            // Boss actor (right — colossal silhouette!)
+            // Boss actor (right — colossal silhouette OR studio-grade anime portrait standee!)
             bossGo = new GameObject("Boss_" + bossDef.id);
             bossGo.transform.position = BossHome;
             bossGo.transform.localScale = Vector3.one * bossDef.spriteScale;
-            bossAnim = bossGo.AddComponent<Hd2dSpriteAnimator>();
-            bossAnim.Initialize(bossDef.sprite, bossDef.frameW, bossDef.frameH, new Dictionary<string, (int, int, float)>
+            if (bossDef.sprite != null && bossDef.sprite.StartsWith("standee:"))
             {
-                ["idle"] = (0, 4, 6.5f),
-                ["attack"] = (1, 4, 10f)
-            }, 46f);
-            bossAnim.SetFlipX(true);
-            bossAnim.SetSortingOrder(110);
-            bossSr = bossGo.GetComponent<SpriteRenderer>();
+                string key = bossDef.sprite.Substring("standee:".Length);
+                var pTex = AnimePortraitLoader.LoadExpression(key, "smug_laugh", out _);
+                bossSr = bossGo.AddComponent<SpriteRenderer>();
+                if (pTex != null)
+                {
+                    bossSr.sprite = Sprite.Create(pTex, new Rect(0, 0, pTex.width, pTex.height), new Vector2(0.5f, 0.35f), 96f);
+                    bossSr.flipX = false;
+                }
+                bossSr.sortingOrder = 110;
+            }
+            else
+            {
+                bossAnim = bossGo.AddComponent<Hd2dSpriteAnimator>();
+                bossAnim.Initialize(bossDef.sprite, bossDef.frameW, bossDef.frameH, new Dictionary<string, (int, int, float)>
+                {
+                    ["idle"] = (0, 4, 6.5f),
+                    ["attack"] = (1, 4, 10f)
+                }, 46f);
+                bossAnim.SetFlipX(true);
+                bossAnim.SetSortingOrder(110);
+                bossSr = bossGo.GetComponent<SpriteRenderer>();
+            }
 
             var bl = new GameObject("BossLight");
             bl.transform.SetParent(bossGo.transform, false);
@@ -739,7 +754,7 @@ namespace TempestOrigins.Runtime
             targetRingSr.color = bannerColor;
             shrinkingRingSr.color = Color.white;
             targetRingGo.transform.localScale = Vector3.one * 0.92f;
-            bossAnim.Play("attack", false);
+            bossAnim?.Play("attack", false);
             hudDirty = true;
         }
 

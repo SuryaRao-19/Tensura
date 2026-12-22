@@ -51,10 +51,12 @@ namespace TempestOrigins.Runtime
             _clips["step_stone"] = MakeSweep("step_stone", 0.045f, 180f, 95f, 0.08f, noiseMix: 0.75f);
             _clips["step_grass"] = MakeSweep("step_grass", 0.055f, 360f, 220f, 0.07f, noiseMix: 0.90f);
 
-            // 3 distinct zone themes
-            _tracks["cave"] = MakeTheme("bgm_cave", new[] { 110f, 164.81f, 220f, 329.63f }, 0.85f, pulse: false, warm: false);
-            _tracks["village"] = MakeTheme("bgm_village", new[] { 261.63f, 293.66f, 329.63f, 392f, 440f, 392f }, 0.55f, pulse: false, warm: true);
-            _tracks["boss"] = MakeTheme("bgm_boss", new[] { 98f, 146.83f, 116.54f, 130.81f, 98f, 155.56f }, 0.34f, pulse: true, warm: false);
+            // Load rich multi-layered WAV BGM tracks from Resources/Audio/ (procedural fallback if missing)
+            _tracks["menu"] = Resources.Load<AudioClip>("Audio/bgm_menu") ?? MakeTheme("bgm_menu", new[] { 220f, 261.63f, 329.63f, 392f }, 0.75f, pulse: false, warm: true);
+            _tracks["cave"] = Resources.Load<AudioClip>("Audio/bgm_cave") ?? MakeTheme("bgm_cave", new[] { 110f, 164.81f, 220f, 329.63f }, 0.85f, pulse: false, warm: false);
+            _tracks["village"] = Resources.Load<AudioClip>("Audio/bgm_village") ?? MakeTheme("bgm_village", new[] { 261.63f, 293.66f, 329.63f, 392f, 440f, 392f }, 0.55f, pulse: false, warm: true);
+            _tracks["boss"] = Resources.Load<AudioClip>("Audio/bgm_boss") ?? MakeTheme("bgm_boss", new[] { 98f, 146.83f, 116.54f, 130.81f, 98f, 155.56f }, 0.34f, pulse: true, warm: false);
+            _tracks["finale"] = Resources.Load<AudioClip>("Audio/bgm_finale") ?? MakeTheme("bgm_finale", new[] { 261.63f, 329.63f, 392f, 523.25f }, 0.65f, pulse: false, warm: true);
 
             _music = gameObject.AddComponent<AudioSource>();
             _voice = gameObject.AddComponent<AudioSource>();
@@ -79,8 +81,10 @@ namespace TempestOrigins.Runtime
 
         public static string ThemeKeyForZone(string zoneId)
         {
-            if (zoneId == "tempest_square") return "village";
-            if (zoneId == "serpent_pit") return "boss";
+            if (zoneId == "menu") return "menu";
+            if (zoneId == "finale") return "finale";
+            if (zoneId == "tempest_square" || zoneId == "goblin_village" || zoneId == "jura_path" || zoneId == "wolf_glade") return "village";
+            if (zoneId == "serpent_pit" || zoneId == "boss") return "boss";
             return "cave";
         }
 

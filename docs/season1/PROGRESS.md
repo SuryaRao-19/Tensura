@@ -68,4 +68,11 @@ Implementation `3d6124e69057b8971d650c22966b2bc3abfd70a8` follows `e059e8b` on `
 - **P12 Verification:**
   - `.NET` xUnit ([Season1CampaignTests.cs](../../unity/TempestOrigins.Core.Tests/Season1CampaignTests.cs) + updated `SeasonMenuTests.cs`): **`104/104 passed`, `0 failed`, `0 warnings`**.
   - Unity `6000.7.1f1` Win64 Build: **`Build Finished, Result: Success.`** (`0` CS errors, **`185 MB`** `unity/builds/TempestOrigins.exe`, `Boot -> MainMenu -> WorldStage -> ActStage -> BossBattle -> Chapter1 -> Sanctuary`).
-- **Remaining Polish Opportunities (Optional Post-S1 Pass):** Real CC0/composed looping OGG tracks replacing procedural synth themes, bespoke painted pixel sprites for `Gazel`/`Gabiru`/`Milim`/`Charybdis`/`Elemental Colossus` (currently mapped to closest existing sprites), and expanding Acts 02–11 from `ActStage` dialogue+boss arcs into multi-room explorable tilemaps as desired.
+- **Remaining Polish Opportunities (Optional Post-S1 Pass):** Expand **Acts 03–11** from `ActStage` dialogue+boss arcs into multi-room explorable tilemaps.
+
+## Audio/Sprite Polish & Chapter 2 Multi-Room Campaign
+
+- **5 Looping Musical BGM WAV Tracks (`Resources/Audio/`):** `bgm_menu`, `bgm_cave`, `bgm_village`, `bgm_boss`, `bgm_finale` (multi-harmonic pads, arpeggios, boss bass pulse, loop echo), wired into `ProceduralSfx.cs` with graceful procedural fallback.
+- **Hand-Crafted Pixel Sprites (+ `_n.png` Normals):** Extracted front-facing smooth-bob 4×2 sheets from `game/assets/studies/turns.png` for **`rigurd`**, **`gazel`**, **`gabiru`**, and **`ranga`**. Removed crude geometric sheets and added high-res transparent anime standee support (`standee:milim`) in `BossBattleController.cs`.
+- **Chapter 2 (`Chapter2.unity` — Village of the Weak):** Pure C# [Chapter2Data.cs](../../unity/TempestOrigins/Assets/Scripts/Core/Chapter2Data.cs) + retained-uGUI [Chapter2GameController.cs](../../unity/TempestOrigins/Assets/Scripts/Runtime/Chapter2GameController.cs) (`jura_path` Direwolf scouts -> `goblin_village` Rigurd, Gobta & barricade defense -> `wolf_glade` **`Direwolf Alpha` JRPG BossBattle** + **Ranga Naming Pact** -> Act 03 Dwargon). Textured `jura_path.png` and `wolf_glade.png` from `anime_grass.png` & `anime_cobble.png`.
+- **Verified:** `.NET` xUnit ([Chapter2Tests.cs](../../unity/TempestOrigins.Core.Tests/Chapter2Tests.cs)) **`106/106 passed`, `0 failed`, `0 warnings`**. Unity `6000.7.1f1` built `Chapter2.unity` & Win64 **`unity/builds/TempestOrigins.exe` (`188 MB`, exit code `0`, `0` CS errors)**.
