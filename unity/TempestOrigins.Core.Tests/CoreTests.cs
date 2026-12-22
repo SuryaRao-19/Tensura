@@ -296,6 +296,63 @@ namespace TempestOrigins.Core.Tests
                 Assert.NotNull(loaded.Envelope);
                 Assert.True(loaded.UsedBackup);
                 Assert.Equal(40, loaded.Envelope.Progression.Coins);
+                Assert.Equal(SaveModel.CurrentSchemaVersion, loaded.Envelope.SchemaVersion);
+            }
+            finally
+            {
+                if (Directory.Exists(tempDir))
+                    Directory.Delete(tempDir, recursive: true);
+            }
+        }
+
+        [Fact]
+        public void SaveModel_MigratesV1ToV2AndPersistsAllSessionFlags()
+        {
+            string tempDir = Path.Combine(Path.GetTempPath(), "tempest_origins_v2_" + Guid.NewGuid().ToString("N"));
+            string savePath = Path.Combine(tempDir, "save.json");
+            try
+            {
+                Directory.CreateDirectory(tempDir);
+                // Write a legacy v1 envelope without v2 fields
+                var v1 = new SaveEnvelope { SchemaVersion = 1, KnownSkills = new List<string>(KnownSkills) };
+                v1.LastZoneId = null;
+                v1.CompletedQuests = null;
+                v1.ClaimedNpcGifts = null;
+                File.WriteAllText(savePath, SaveModel.Serialize(v1));
+
+                var migrated = SaveModel.LoadWithFallback(savePath, KnownPlaces);
+                Assert.NotNull(migrated.Envelope);
+                Assert.Equal(2, migrated.Envelope.SchemaVersion);
+                Assert.Equal("sanctuary", migrated.Envelope.LastZoneId);
+                Assert.NotNull(migrated.Envelope.CompletedQuests);
+                Assert.NotNull(migrated.Envelope.ClaimedNpcGifts);
+
+                // Save full v2 state and confirm every field round-trips
+                var v2 = migrated.Envelope;
+                v2.LastZoneId = "veldora_chamber";
+                v2.BuiltBuildings.Add("smithy");
+                v2.CompletedQuests.Add("pawprints");
+                v2.ClaimedNpcGifts.Add("gobta");
+                v2.VeldoraPactClaimed = true;
+                v2.IfritDefeated = true;
+                v2.KillsCount = 7;
+                v2.SynergiesTriggered = 4;
+
+                Assert.Equal(string.Empty, SaveModel.SaveAtomic(savePath, v2, KnownPlaces));
+                var reloaded = SaveModel.LoadWithFallback(savePath, KnownPlaces);
+                Assert.NotNull(reloaded.Envelope);
+                Assert.Equal("veldora_chamber", reloaded.Envelope.LastZoneId);
+                Assert.Contains("smithy", reloaded.Envelope.BuiltBuildings);
+                Assert.Contains("pawprints", reloaded.Envelope.CompletedQuests);
+                Assert.Contains("gobta", reloaded.Envelope.ClaimedNpcGifts);
+                Assert.True(reloaded.Envelope.VeldoraPactClaimed);
+                Assert.True(reloaded.Envelope.IfritDefeated);
+                Assert.Equal(7, reloaded.Envelope.KillsCount);
+                Assert.Equal(4, reloaded.Envelope.SynergiesTriggered);
+
+                // Reject unsupported future schema
+                var bad = new SaveEnvelope { SchemaVersion = 99 };
+                Assert.False(SaveModel.MigrateToCurrent(bad));
             }
             finally
             {

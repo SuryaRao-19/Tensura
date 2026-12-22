@@ -108,24 +108,27 @@ namespace TempestOrigins.Runtime
         private const float VirtualH = 720f;
         private const int MaxDecals = 18;
 
-        private ProgressionData _progression;
-        private CombatState _combat;
-        private readonly StrongholdState _stronghold = new StrongholdState();
+        private GameSessionController _session;
+        private CombatVfxPool _pool;
+        private ProgressionData _progression => _session.Progression;
+        private CombatState _combat => _session.Combat;
+        private StrongholdState _stronghold => _session.Stronghold;
+        private Dictionary<string, int> _bag => _session.Bag;
+        private SkillCatalog _skills => _session.Skills;
+        private WorldDataCatalog _worldData => _session.WorldData;
+        private List<string> _knownSkills => _session.KnownSkills;
+        private HashSet<string> _completedQuests => _session.CompletedQuests;
+        private HashSet<string> _claimedNpcGifts => _session.ClaimedNpcGifts;
+        private string _form { get => _session.Form; set => _session.Form = value; }
+        private bool _hasExistingSave => _session.HasExistingSave;
+        private bool _veldoraPactClaimed { get => _session.VeldoraPactClaimed; set => _session.VeldoraPactClaimed = value; }
+        private bool _ifritDefeated { get => _session.IfritDefeated; set => _session.IfritDefeated = value; }
+        private int _killsCount { get => _session.KillsCount; set => _session.KillsCount = value; }
+        private int _synergiesTriggered { get => _session.SynergiesTriggered; set => _session.SynergiesTriggered = value; }
+
         private readonly LagBar _heroHpLag = new LagBar();
         private ParticleBurstSystem _particles;
-        private Dictionary<string, int> _bag = new Dictionary<string, int>();
-        private SkillCatalog _skills;
-        private WorldDataCatalog _worldData;
         private ProceduralSfx _sfx;
-        private string _savePath;
-        private bool _hasExistingSave;
-        private string _form = "slime";
-        private readonly List<string> _knownSkills = new List<string>
-        {
-            "water_blade", "acid_shot", "body_slam", "lightning_arc", "fire_bolt"
-        };
-        private readonly HashSet<string> _completedQuests = new HashSet<string>();
-        private readonly HashSet<string> _claimedNpcGifts = new HashSet<string>();
 
         private bool _onTitleScreen = true;
         private int _zoneIdx;
@@ -163,7 +166,6 @@ namespace TempestOrigins.Runtime
         private Transform _sealTf;
         private SpriteRenderer _sealSprite;
         private Light2D _sealLight;
-        private bool _veldoraPactClaimed;
 
         private Transform _poisonTf;
 
@@ -192,14 +194,11 @@ namespace TempestOrigins.Runtime
         private string _toast = "Great Sage   /   Welcome back to Tempest Origins";
         private float _toastTimer;
 
-        private int _synergiesTriggered;
-        private int _killsCount;
-        private bool _ifritDefeated;
-
         private Sprite _circleSprite;
         private Sprite _ringSprite;
         private Sprite _slashSprite;
         private Sprite _crystalSprite;
+        private Sprite _diamondSprite;
         private Texture2D _solidTex;
         private Texture2D _vignetteTex;
         private float _animTime;
@@ -222,7 +221,7 @@ namespace TempestOrigins.Runtime
 
         private void Awake()
         {
-            _savePath = Path.Combine(Application.persistentDataPath, "tempest_unity_save.json");
+            string savePath = Path.Combine(Application.persistentDataPath, "tempest_unity_save.json");
             _solidTex = new Texture2D(1, 1);
             _solidTex.SetPixel(0, 0, Color.white);
             _solidTex.Apply();
@@ -231,27 +230,24 @@ namespace TempestOrigins.Runtime
             _ringSprite = CreateRingSprite(128, 5);
             _slashSprite = CreateSlashArcSprite(96);
             _crystalSprite = CreateCrystalClusterSprite();
+            _diamondSprite = CreateDiamondSprite(16);
             _vignetteTex = CreateVignetteTexture(128);
             _sfx = gameObject.AddComponent<ProceduralSfx>();
             _particles = gameObject.AddComponent<ParticleBurstSystem>();
+            _pool = gameObject.AddComponent<CombatVfxPool>();
 
             var skillAsset = Resources.Load<TextAsset>("Data/skills");
-            _skills = SkillCatalog.FromJson(skillAsset != null ? skillAsset.text : "[]");
+            var skills = SkillCatalog.FromJson(skillAsset != null ? skillAsset.text : "[]");
 
             var ch = Resources.Load<TextAsset>("Data/chapters");
             var qu = Resources.Load<TextAsset>("Data/quests");
             var wd = Resources.Load<TextAsset>("Data/world");
-            _worldData = WorldDataCatalog.FromJson(
+            var worldData = WorldDataCatalog.FromJson(
                 ch != null ? ch.text : "[]",
                 qu != null ? qu.text : "[]",
                 wd != null ? wd.text : "{}");
 
-            InitializeOrLoadSave();
-            _combat = new CombatState(PlayerProgression.ComputeStats(_progression, _form), () => Random.value);
-            RecomputeCombatStats();
-            _combat.Hp = _combat.MaxHp;
-            _combat.Mp = _combat.MaxMp;
-            _combat.Stamina = _combat.Stats.MaxStamina;
+            _session = new GameSessionController(savePath, skills, worldData);
 
             var cam = Camera.main;
             if (cam != null)
@@ -271,70 +267,18 @@ namespace TempestOrigins.Runtime
             BuildPortalAndSeal();
             BuildPoisonHazard();
             BuildAmbientMotes();
-            ApplyZone(0, showBanner: false);
+            ApplyZone(EncounterCatalog.IndexOf(_session.LastZoneId), showBanner: false);
         }
 
-        private void InitializeOrLoadSave()
-        {
-            var places = EncounterCatalog.AllZoneIds.ToList();
-            var loaded = SaveModel.LoadWithFallback(_savePath, places);
-            if (loaded.Envelope != null)
-            {
-                _hasExistingSave = true;
-                _progression = loaded.Envelope.Progression;
-                _form = loaded.Envelope.Form == "human" ? "human" : "slime";
-                _bag = new Dictionary<string, int>(_progression.Cargo);
-                _stronghold.Built.Clear();
-                if (loaded.Envelope.BuiltBuildings != null)
-                    foreach (var b in loaded.Envelope.BuiltBuildings)
-                        _stronghold.Built.Add(b);
-                return;
-            }
-            ResetNewJourney();
-        }
-
-        private void ResetNewJourney()
-        {
-            _progression = PlayerProgression.Initial();
-            _progression.Hotbar = new List<string> { "water_blade", "acid_shot", "body_slam", "lightning_arc", "fire_bolt" };
-            _progression.ShrinesDiscovered = EncounterCatalog.AllZoneIds.ToList();
-            _form = "slime";
-            _bag = new Dictionary<string, int>
-            {
-                ["salve"] = 2,
-                ["mana_tonic"] = 2,
-                ["iron_shield"] = 1,
-                ["katana"] = 1
-            };
-            _completedQuests.Clear();
-            _claimedNpcGifts.Clear();
-            _stronghold.Built.Clear();
-            _veldoraPactClaimed = false;
-            _killsCount = 0;
-            _synergiesTriggered = 0;
-            _ifritDefeated = false;
-            if (_combat != null)
-            {
-                _combat.Stats = PlayerProgression.ComputeStats(_progression, _form);
-                _combat.Hp = _combat.MaxHp;
-                _combat.Mp = _combat.MaxMp;
-                _combat.Stamina = _combat.Stats.MaxStamina;
-            }
-        }
+        private void ResetNewJourney() => _session.ResetNewJourney();
 
         private bool CommitDiskSave()
         {
-            var places = EncounterCatalog.AllZoneIds.ToList();
-            _progression.Cargo = new Dictionary<string, int>(_bag);
-            var env = new SaveEnvelope
-            {
-                Form = _form,
-                KnownSkills = new List<string>(_knownSkills),
-                BuiltBuildings = _stronghold.Built.ToList(),
-                Progression = _progression.Clone()
-            };
-            return string.IsNullOrEmpty(SaveModel.SaveAtomic(_savePath, env, places));
+            _session.LastZoneId = EncounterCatalog.Zones[_zoneIdx].Id;
+            return _session.CommitSave();
         }
+
+        private void RecomputeCombatStats() => _session.RecomputeCombatStats();
 
         private void BuildArena()
         {
@@ -530,6 +474,7 @@ namespace TempestOrigins.Runtime
         {
             _zoneIdx = ((idx % EncounterCatalog.Zones.Count) + EncounterCatalog.Zones.Count) % EncounterCatalog.Zones.Count;
             var z = EncounterCatalog.Zones[_zoneIdx];
+            _session.LastZoneId = z.Id;
             ClearProjectilesAndDecals();
             ClearFoes();
 
@@ -641,11 +586,11 @@ namespace TempestOrigins.Runtime
 
         private void ClearProjectilesAndDecals()
         {
-            foreach (var p in _projectiles) Destroy(p.Go);
+            foreach (var p in _projectiles) _pool.Return(p.Go);
             _projectiles.Clear();
-            foreach (var d in _decals) Destroy(d);
+            foreach (var d in _decals) _pool.Return(d);
             _decals.Clear();
-            foreach (var l in _loots) if (l.Go != null) Destroy(l.Go);
+            foreach (var l in _loots) if (l.Go != null) _pool.Return(l.Go);
             _loots.Clear();
         }
 
@@ -833,7 +778,7 @@ namespace TempestOrigins.Runtime
                             _veldoraPactClaimed = true;
                             PlayerProgression.GainXp(_progression, 80);
                             _progression.Coins += 45;
-                            _combat.Stats = PlayerProgression.ComputeStats(_progression, _form);
+                            RecomputeCombatStats();
                             CommitDiskSave();
                             _sfx.Play("levelup");
                             SpawnVfxRing(_sealTf.position, Cyan, 0.5f, 3.6f, 0.55f);
@@ -892,16 +837,6 @@ namespace TempestOrigins.Runtime
                 if (pad.leftTrigger.ReadValue() > 0.5f) _shrineOpen = !_shrineOpen;
                 else CycleLockTarget();
             }
-        }
-
-        private void RecomputeCombatStats()
-        {
-            var derived = PlayerProgression.ComputeStats(_progression, _form, _stronghold.ToBuffs());
-            derived.MaxMp += _stronghold.TotalBonusMp();
-            _combat.Stats = derived;
-            _combat.Hp = Mathf.Min(_combat.Hp, _combat.MaxHp);
-            _combat.Mp = Mathf.Min(_combat.Mp, _combat.MaxMp);
-            _combat.Stamina = Mathf.Min(_combat.Stamina, _combat.Stats.MaxStamina);
         }
 
         private void HandleStrongholdInput()
@@ -979,7 +914,7 @@ namespace TempestOrigins.Runtime
             string rewardLabel = bagErr.Length > 0 ? "sold " + GoodsCatalog.Label(q.Reward) : GoodsCatalog.Label(q.Reward);
             int lvl = PlayerProgression.GainXp(_progression, 35);
             _progression.Coins = Mathf.Min(GoodsCatalog.WalletCap, _progression.Coins + bonusCoins);
-            if (lvl > 0) _combat.Stats = PlayerProgression.ComputeStats(_progression, _form);
+            if (lvl > 0) RecomputeCombatStats();
             CommitDiskSave();
             _sfx.Play(lvl > 0 ? "levelup" : "absorb");
             ShowToast($"{q.Outcomes[choiceIdx]}   (+{rewardLabel}, +35 XP, +{bonusCoins} S)");
@@ -1037,7 +972,7 @@ namespace TempestOrigins.Runtime
                 case ShrinePage.SkillRanks:
                     if (PlayerProgression.Spend(_progression, id, _knownSkills))
                     {
-                        _combat.Stats = PlayerProgression.ComputeStats(_progression, _form); CommitDiskSave(); _sfx.Play("levelup");
+                        RecomputeCombatStats(); CommitDiskSave(); _sfx.Play("levelup");
                         ShowToast($"Upgraded {id} & saved");
                     }
                     else ShowToast("No points available or rank capped");
@@ -1047,7 +982,7 @@ namespace TempestOrigins.Runtime
                     else
                     {
                         string err = RestShrineService.EquipGear(_progression, _bag, _shrineSlot, id, CommitDiskSave);
-                        _combat.Stats = PlayerProgression.ComputeStats(_progression, _form); _shrineSlot = string.Empty; ShowToast(err);
+                        RecomputeCombatStats(); _shrineSlot = string.Empty; ShowToast(err);
                     }
                     break;
                 case ShrinePage.Satchel:
@@ -1271,11 +1206,7 @@ namespace TempestOrigins.Runtime
 
         private void SpawnEnemyEmber(Vector3 origin, Vector2 dir)
         {
-            var go = new GameObject("EmberShot");
-            go.transform.position = origin;
-            var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = _circleSprite; sr.color = new Color(1f, 0.46f, 0.15f, 1f); sr.sortingOrder = 1400;
-            go.transform.localScale = Vector3.one * 0.34f;
+            var go = _pool.Rent("EmberShot", _circleSprite, new Color(1f, 0.46f, 0.15f, 1f), origin, Vector3.one * 0.34f, 1400);
             _projectiles.Add(new Projectile { Go = go, Velocity = dir * 5.2f, Power = 10, FromEnemy = true, Life = 2.1f });
         }
 
@@ -1294,14 +1225,12 @@ namespace TempestOrigins.Runtime
             _sfx.Play("cast");
 
             var aim = GetAim(Vector2.zero);
-            var projGo = new GameObject($"Proj_{skillId}");
-            projGo.transform.position = _heroTf.position + new Vector3(aim.X * 0.7f, 0.45f + aim.Y * 0.6f, 0f);
-            var sr = projGo.AddComponent<SpriteRenderer>();
-            sr.sprite = skillId == "water_blade" ? _slashSprite : _circleSprite;
-            sr.color = skillId switch { "acid_shot" => new Color(0.50f, 0.95f, 0.25f), "lightning_arc" => Gold, "fire_bolt" => new Color(1.0f, 0.45f, 0.18f), _ => Cyan };
-            sr.sortingOrder = 1400;
+            var projSprite = skillId == "water_blade" ? _slashSprite : _circleSprite;
+            var projColor = skillId switch { "acid_shot" => new Color(0.50f, 0.95f, 0.25f), "lightning_arc" => Gold, "fire_bolt" => new Color(1.0f, 0.45f, 0.18f), _ => Cyan };
+            var projGo = _pool.Rent($"Proj_{skillId}", projSprite, projColor,
+                _heroTf.position + new Vector3(aim.X * 0.7f, 0.45f + aim.Y * 0.6f, 0f),
+                Vector3.one * (skillId == "water_blade" ? 0.95f : 0.48f), 1400);
             projGo.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(aim.Y, aim.X) * Mathf.Rad2Deg);
-            projGo.transform.localScale = Vector3.one * (skillId == "water_blade" ? 0.95f : 0.48f);
             _projectiles.Add(new Projectile { Go = projGo, Velocity = new Vector2(aim.X, aim.Y) * 9.0f, SkillId = skillId, Power = def.EffectivePower(rank), Life = 1.4f });
         }
 
@@ -1352,7 +1281,7 @@ namespace TempestOrigins.Runtime
                         break;
                     }
                 }
-                if (hit || p.Life <= 0f) { Destroy(p.Go); _projectiles.RemoveAt(i); }
+                if (hit || p.Life <= 0f) { _pool.Return(p.Go); _projectiles.RemoveAt(i); }
             }
         }
 
@@ -1412,13 +1341,7 @@ namespace TempestOrigins.Runtime
 
         private void SpawnGroundLoot(Vector3 origin, int coins, string itemId)
         {
-            var go = new GameObject("GroundLoot");
-            go.transform.position = origin;
-            go.transform.localScale = Vector3.one * 0.28f;
-            var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = CreateDiamondSprite(16);
-            sr.color = coins >= 20 ? Gold : Cyan;
-            sr.sortingOrder = 1450;
+            var go = _pool.Rent("GroundLoot", _diamondSprite, coins >= 20 ? Gold : Cyan, origin, Vector3.one * 0.28f, 1450);
             _loots.Add(new GroundLoot { Go = go, Vel = new Vector2(Random.Range(-1.8f, 1.8f), Random.Range(1.8f, 3.1f)), Coins = coins, ItemId = itemId });
         }
 
@@ -1448,7 +1371,7 @@ namespace TempestOrigins.Runtime
                         string bagErr = GoodsCatalog.Exchange(_bag, GoodsCatalog.EmptyBag, new Dictionary<string, int> { [l.ItemId] = 1 });
                         _sfx.Play("absorb");
                         SpawnNote(_heroTf.position + Vector3.up * 1.25f, $"+{l.Coins} S  {(bagErr.Length == 0 ? GoodsCatalog.Label(l.ItemId) : "")}", Gold);
-                        Destroy(l.Go);
+                        _pool.Return(l.Go);
                         _loots.RemoveAt(i);
                     }
                 }
@@ -1457,45 +1380,42 @@ namespace TempestOrigins.Runtime
 
         private void SpawnSlashArc(Vector2 dir, float scale, Color color)
         {
-            var go = new GameObject("SlashArc");
-            go.transform.position = _heroTf.position + new Vector3(dir.x * 0.85f, 0.45f + dir.y * 0.65f, 0f);
+            var go = _pool.Rent("SlashArc", _slashSprite, color,
+                _heroTf.position + new Vector3(dir.x * 0.85f, 0.45f + dir.y * 0.65f, 0f),
+                Vector3.one * (scale * 0.65f), 1500);
             go.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
-            var sr = go.AddComponent<SpriteRenderer>(); sr.sprite = _slashSprite; sr.color = color; sr.sortingOrder = 1500;
+            var sr = go.GetComponent<SpriteRenderer>();
             _vfx.Add(new VfxSprite { Go = go, Sr = sr, StartColor = color, StartScale = Vector3.one * (scale * 0.65f), EndScale = Vector3.one * (scale * 1.15f), Life = 0.16f, Duration = 0.16f });
         }
 
         private void SpawnVfxRing(Vector3 pos, Color color, float startScale, float endScale, float duration)
         {
-            var go = new GameObject("RingVfx"); go.transform.position = pos;
-            var sr = go.AddComponent<SpriteRenderer>(); sr.sprite = _ringSprite; sr.color = color; sr.sortingOrder = 1300;
+            var go = _pool.Rent("RingVfx", _ringSprite, color, pos, Vector3.one * startScale, 1300);
+            var sr = go.GetComponent<SpriteRenderer>();
             _vfx.Add(new VfxSprite { Go = go, Sr = sr, StartColor = color, StartScale = Vector3.one * startScale, EndScale = Vector3.one * endScale, Life = duration, Duration = duration });
         }
 
         private void SpawnAfterimage()
         {
             if (_heroSprite == null || _heroSprite.sprite == null) return;
-            var go = new GameObject("Afterimage"); go.transform.position = _heroTf.position; go.transform.localScale = _heroTf.localScale;
-            var sr = go.AddComponent<SpriteRenderer>(); sr.sprite = _heroSprite.sprite; sr.flipX = _heroSprite.flipX;
             var col = _form == "slime" ? new Color(0.45f, 1f, 0.98f, 0.52f) : new Color(0.65f, 0.45f, 1f, 0.52f);
-            sr.color = col; sr.sortingOrder = _heroSprite.sortingOrder - 1;
+            var go = _pool.Rent("Afterimage", _heroSprite.sprite, col, _heroTf.position, _heroTf.localScale, _heroSprite.sortingOrder - 1);
+            var sr = go.GetComponent<SpriteRenderer>();
+            sr.flipX = _heroSprite.flipX;
             _vfx.Add(new VfxSprite { Go = go, Sr = sr, StartColor = col, StartScale = go.transform.localScale, EndScale = go.transform.localScale, Life = 0.22f, Duration = 0.22f });
         }
 
         private void SpawnDecal(Vector3 pos, Color color, float scale)
         {
-            var go = new GameObject("Decal");
-            go.transform.position = new Vector3(pos.x, pos.y - 0.1f, 0.3f); go.transform.localScale = new Vector3(scale, scale * 0.55f, 1f);
-            var sr = go.AddComponent<SpriteRenderer>(); sr.sprite = _circleSprite; sr.color = color; sr.sortingOrder = -950;
-            _decals.Add(go); if (_decals.Count > MaxDecals) { Destroy(_decals[0]); _decals.RemoveAt(0); }
+            var go = _pool.Rent("Decal", _circleSprite, color, new Vector3(pos.x, pos.y - 0.1f, 0.3f), new Vector3(scale, scale * 0.55f, 1f), -950);
+            _decals.Add(go); if (_decals.Count > MaxDecals) { _pool.Return(_decals[0]); _decals.RemoveAt(0); }
         }
 
         private void SpawnAbsorbOrbs(Vector3 origin)
         {
             for (int i = 0; i < 8; i++)
             {
-                var go = new GameObject("GluttonyOrb"); go.transform.position = origin;
-                var sr = go.AddComponent<SpriteRenderer>(); sr.sprite = _circleSprite; sr.color = i < 4 ? Cyan : VioletLight; sr.sortingOrder = 1600;
-                go.transform.localScale = Vector3.one * (0.26f - i * 0.016f);
+                var go = _pool.Rent("GluttonyOrb", _circleSprite, i < 4 ? Cyan : VioletLight, origin, Vector3.one * (0.26f - i * 0.016f), 1600);
                 _orbs.Add(new AbsorbOrb { Go = go, Start = origin, T = -i * 0.04f, Duration = 0.45f });
             }
         }
@@ -1506,7 +1426,7 @@ namespace TempestOrigins.Runtime
             {
                 var o = _orbs[i]; o.T += dt; float u = Mathf.Clamp01(o.T / o.Duration);
                 o.Go.transform.position = Vector3.Lerp(o.Start, _heroTf.position + Vector3.up * 0.3f, u) + Vector3.up * Mathf.Sin(u * Mathf.PI) * 1.4f;
-                if (u >= 1f) { Destroy(o.Go); _orbs.RemoveAt(i); }
+                if (u >= 1f) { _pool.Return(o.Go); _orbs.RemoveAt(i); }
             }
         }
 
@@ -1517,7 +1437,7 @@ namespace TempestOrigins.Runtime
                 var v = _vfx[i]; v.Life -= dt; float t = 1f - Mathf.Clamp01(v.Life / v.Duration);
                 v.Go.transform.localScale = Vector3.Lerp(v.StartScale, v.EndScale, t);
                 Color c = v.StartColor; c.a *= (1f - t); v.Sr.color = c;
-                if (v.Life <= 0f) { Destroy(v.Go); _vfx.RemoveAt(i); }
+                if (v.Life <= 0f) { _pool.Return(v.Go); _vfx.RemoveAt(i); }
             }
         }
 

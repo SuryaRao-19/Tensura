@@ -4,8 +4,9 @@ using UnityEngine;
 namespace TempestOrigins.Runtime
 {
     /// <summary>
-    /// Crisp zero-prefab pixel-particle burst emitter for sparks, parry explosions,
+    /// Object-pooled pixel-particle burst emitter for sparks, parry explosions,
     /// crystal shards, Gluttony essence motes, and bonfire rest embers.
+    /// Zero per-burst Destroy/Instantiate churn after initial warmup.
     /// </summary>
     public sealed class ParticleBurstSystem : MonoBehaviour
     {
@@ -20,11 +21,17 @@ namespace TempestOrigins.Runtime
             public float Duration;
         }
 
-        private readonly List<Spark> _sparks = new List<Spark>();
+        private readonly List<Spark> _active = new List<Spark>();
+        private readonly Stack<GameObject> _pool = new Stack<GameObject>();
         private Sprite _pixelSprite;
+        private Transform _container;
 
         private void Awake()
         {
+            var root = new GameObject("PooledParticles");
+            root.transform.SetParent(transform, false);
+            _container = root.transform;
+
             var tex = new Texture2D(4, 4) { filterMode = FilterMode.Point };
             var cols = new Color[16];
             for (int i = 0; i < cols.Length; i++) cols[i] = Color.white;
@@ -55,14 +62,28 @@ namespace TempestOrigins.Runtime
 
         private void SpawnSpark(Vector3 pos, Vector2 vel, Color color, float life, float gravity, float size)
         {
-            var go = new GameObject("Spark");
+            GameObject go;
+            SpriteRenderer sr;
+            if (_pool.Count > 0)
+            {
+                go = _pool.Pop();
+                sr = go.GetComponent<SpriteRenderer>();
+                go.SetActive(true);
+            }
+            else
+            {
+                go = new GameObject("Spark");
+                go.transform.SetParent(_container, false);
+                sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = _pixelSprite;
+                sr.sortingOrder = 1650;
+            }
+
             go.transform.position = pos;
             go.transform.localScale = Vector3.one * size;
-            var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = _pixelSprite;
             sr.color = color;
-            sr.sortingOrder = 1650;
-            _sparks.Add(new Spark
+
+            _active.Add(new Spark
             {
                 Go = go, Sr = sr, Vel = vel, Color = color,
                 Gravity = gravity, Life = life, Duration = life
@@ -72,14 +93,15 @@ namespace TempestOrigins.Runtime
         private void Update()
         {
             float dt = Time.deltaTime;
-            for (int i = _sparks.Count - 1; i >= 0; i--)
+            for (int i = _active.Count - 1; i >= 0; i--)
             {
-                var s = _sparks[i];
+                var s = _active[i];
                 s.Life -= dt;
                 if (s.Life <= 0f)
                 {
-                    Destroy(s.Go);
-                    _sparks.RemoveAt(i);
+                    s.Go.SetActive(false);
+                    _pool.Push(s.Go);
+                    _active.RemoveAt(i);
                     continue;
                 }
                 s.Vel.y -= s.Gravity * dt;
@@ -88,7 +110,7 @@ namespace TempestOrigins.Runtime
                 var c = s.Color;
                 c.a = a;
                 s.Sr.color = c;
-                s.Go.transform.localScale *= (0.985f);
+                s.Go.transform.localScale *= 0.985f;
             }
         }
     }
