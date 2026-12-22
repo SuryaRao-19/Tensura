@@ -21,6 +21,7 @@ namespace TempestOrigins.Core
         public List<string> ClaimedNpcGifts { get; set; } = new List<string>();
         public bool VeldoraPactClaimed { get; set; }
         public bool IfritDefeated { get; set; }
+        public bool OrcDefeated { get; set; }
         public int KillsCount { get; set; }
         public int SynergiesTriggered { get; set; }
         public ProgressionData Progression { get; set; } = PlayerProgression.Initial();

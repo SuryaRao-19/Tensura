@@ -122,8 +122,8 @@ namespace TempestOrigins.Core
                 -6.9f, 6.9f, -3.6f, 3.4f,
                 new[]
                 {
-                    new FoeSpawnDef("direwolf", "Alpha Fang", "elite", 135, 80, 64, 1.10f, 4, 2.2f, 0.8f),
-                    new FoeSpawnDef("direwolf", "Shadow Fang", "normal", 105, 80, 64, 1.00f, 4, 4.1f, -0.9f)
+                    new FoeSpawnDef("black_serpent", "Black Serpent", "boss", 220, 96, 96, 1.32f, 4, 3.0f, 0.2f),
+                    new FoeSpawnDef("direwolf", "Shadow Fang", "normal", 105, 80, 64, 1.00f, 4, 4.3f, -1.3f)
                 }),
             new ZoneCatalogDef(
                 "serpent_pit", "Ember Crucible", "serpent_pit",

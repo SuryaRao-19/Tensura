@@ -125,6 +125,8 @@ namespace TempestOrigins.Runtime
         private bool _hasExistingSave => _session.HasExistingSave;
         private bool _veldoraPactClaimed { get => _session.VeldoraPactClaimed; set => _session.VeldoraPactClaimed = value; }
         private bool _ifritDefeated { get => _session.IfritDefeated; set => _session.IfritDefeated = value; }
+        private bool _orcDefeated { get => _session.OrcDefeated; set => _session.OrcDefeated = value; }
+        private bool _creditsOpen;
         private int _killsCount { get => _session.KillsCount; set => _session.KillsCount = value; }
         private int _synergiesTriggered { get => _session.SynergiesTriggered; set => _session.SynergiesTriggered = value; }
 
@@ -527,6 +529,13 @@ namespace TempestOrigins.Runtime
             foreach (var spawn in z.Spawns)
                 SpawnFoe(spawn);
 
+            // Once Ifrit falls, Ember Crucible escalates into the Orc Disaster (Geld) climax fight!
+            if (z.Id == "serpent_pit" && _ifritDefeated && !_orcDefeated)
+            {
+                ClearFoes();
+                SpawnFoe(new FoeSpawnDef("orc_disaster", "Orc Disaster Geld", "boss", 310, 96, 96, 1.44f, 4, 3.1f, -0.1f));
+            }
+
             RebuildZonePropsAndCollisions(z);
             if (z.Id != "tempest_square")
                 SpawnZoneCrystals();
@@ -691,6 +700,7 @@ namespace TempestOrigins.Runtime
             HandleGlobalHotkeys();
 
             if (_shrineOpen) { HandleShrineInput(); UpdateAmbientVisuals(); return; }
+            if (_creditsOpen) { UpdateAmbientVisuals(); return; }
             if (_settingsOpen) { HandleSettingsInput(); UpdateAmbientVisuals(); return; }
             if (_strongholdOpen) { HandleStrongholdInput(); UpdateAmbientVisuals(); return; }
             if (_questOpen) { HandleQuestInput(); UpdateAmbientVisuals(); return; }
@@ -1350,6 +1360,38 @@ namespace TempestOrigins.Runtime
 
             _combat.Mp -= cost; _skillCooldowns[slot] = def.CooldownSeconds;
             int rank = _progression.SkillRanks.TryGetValue(skillId, out var r) ? r : 1;
+            var kind = SkillBehaviorEngine.Classify(def);
+
+            if (kind == SkillExecutionKind.SelfHeal)
+            {
+                int heal = SkillBehaviorEngine.ComputeSkillHeal(def, rank, _combat.Stats);
+                _combat.Hp = Mathf.Min(_combat.MaxHp, _combat.Hp + heal);
+                _sfx.Play("absorb");
+                _particles.EmitUpwardEmbers(_heroTf.position + Vector3.up * 0.35f, new Color(0.45f, 1f, 0.72f), 14, 0.55f);
+                SpawnVfxRing(_heroTf.position + Vector3.up * 0.4f, new Color(0.45f, 1f, 0.72f), 0.3f, 2.2f, 0.38f);
+                SpawnNote(_heroTf.position + Vector3.up * 1.1f, $"+{heal} HP", new Color(0.57f, 1f, 0.85f));
+                return;
+            }
+
+            if (kind == SkillExecutionKind.AoENova)
+            {
+                _sfx.Play("synergy");
+                _shake = 0.65f;
+                Color novaCol = skillId.Contains("flame") || skillId.Contains("fire") ? new Color(1f, 0.48f, 0.16f) : Gold;
+                SpawnVfxRing(_heroTf.position + Vector3.up * 0.35f, novaCol, 0.45f, 4.4f, 0.42f);
+                _particles.EmitBurst(_heroTf.position + Vector3.up * 0.35f, novaCol, 18, 2.4f, 5.2f, 0.38f);
+                foreach (var f in _foes)
+                {
+                    if (!f.Alive || Vector2.Distance(f.Tf.position, _heroTf.position) > 4.4f) continue;
+                    float elem = SkillBehaviorEngine.ElementalMultiplier(skillId, f.Def.Key);
+                    int dmg = StrikeTimeline.ComputeDamage(def.EffectivePower(rank), Mathf.RoundToInt(_combat.Stats.Magic), 1.15f, f.Status.ShredTimer > 0f ? 2 : 6, element: elem);
+                    var st = new StrikeTimeline(950 + slot, "hero", Vec2.Right, 0f, 0.1f, 0f, def.EffectivePower(rank), 4f) { SkillId = skillId };
+                    var res = _combat.RegisterHitLanded(st, f.Status);
+                    DamageFoe(f, dmg, elem > 1.1f ? "WEAK!" : elem < 0.9f ? "RESIST" : "", res.Reaction);
+                }
+                return;
+            }
+
             _sfx.Play("cast");
 
             var aim = GetAim(Vector2.zero);
@@ -1388,12 +1430,16 @@ namespace TempestOrigins.Runtime
                         hit = true;
                         var strike = new StrikeTimeline(900 + i, "hero", new Vec2(p.Velocity.x, p.Velocity.y), 0f, 0.1f, 0f, p.Power, 1f) { SkillId = p.SkillId };
                         var res = _combat.RegisterHitLanded(strike, f.Status);
-                        if (p.SkillId == "water_blade") f.Status.SoakedTimer = 4.0f;
-                        if (p.SkillId == "acid_shot") SpawnDecal(f.Tf.position, new Color(0.45f, 0.88f, 0.22f, 0.38f), 1.1f);
+                        string applied = SkillBehaviorEngine.StatusAppliedBy(p.SkillId);
+                        if (applied == "soaked") f.Status.SoakedTimer = 4.0f;
+                        if (applied == "bound") f.Status.BoundTimer = 3.5f;
+                        if (applied == "acid") SpawnDecal(f.Tf.position, new Color(0.45f, 0.88f, 0.22f, 0.38f), 1.1f);
                         if (p.SkillId == "fire_bolt" || p.SkillId == "lightning_arc") SpawnDecal(f.Tf.position, new Color(0.10f, 0.05f, 0.06f, 0.48f), 1.1f);
-                        int dmg = StrikeTimeline.ComputeDamage(p.Power, Mathf.RoundToInt(_combat.Stats.Magic), 1.1f, f.Status.ShredTimer > 0f ? 2 : 6);
+                        float elem = SkillBehaviorEngine.ElementalMultiplier(p.SkillId, f.Def.Key);
+                        int dmg = StrikeTimeline.ComputeDamage(p.Power, Mathf.RoundToInt(_combat.Stats.Magic), 1.1f, f.Status.ShredTimer > 0f ? 2 : 6, element: elem);
                         _sfx.Play("hit");
-                        DamageFoe(f, dmg, p.SkillId == "water_blade" ? "SOAKED" : "", res.Reaction);
+                        string elemTag = elem > 1.1f ? "WEAK!" : elem < 0.9f ? "RESIST" : (applied == "soaked" ? "SOAKED" : applied == "bound" ? "BOUND" : "");
+                        DamageFoe(f, dmg, elemTag, res.Reaction);
 
                         // Chain Storm Shock lightning to nearby living foes
                         if (res.Reaction == SynergyReaction.StormShock)
@@ -1429,11 +1475,16 @@ namespace TempestOrigins.Runtime
             if (f.Hp <= 0 && f.Alive)
             {
                 f.Alive = false; _killsCount++;
-                if (f.Def.Tier == "boss") _ifritDefeated = true;
+                if (f.Def.Key == "ifrit") _ifritDefeated = true;
+                if (f.Def.Key == "orc_disaster")
+                {
+                    _orcDefeated = true;
+                    _creditsOpen = true;
+                }
                 var commit = PlayerProgression.CommitKill(_progression, _bag, _combat.Stats, f.Def.Tier);
                 _combat.Hp = Mathf.Min(_combat.MaxHp, _combat.Hp + commit.Restore.Hp);
                 _combat.Mp = Mathf.Min(_combat.MaxMp, _combat.Mp + commit.Restore.Mp);
-                if (commit.LevelsGained > 0) CommitDiskSave();
+                if (commit.LevelsGained > 0 || f.Def.Tier == "boss") CommitDiskSave();
 
                 SpawnAbsorbOrbs(f.Tf.position + Vector3.up * 0.4f);
                 _particles.EmitBurst(f.Tf.position + Vector3.up * 0.4f, VioletLight, 20, 1.8f, 4.8f, 0.48f);
@@ -1636,6 +1687,7 @@ namespace TempestOrigins.Runtime
                 if (_strongholdOpen) DrawStrongholdOverlay(vw, vh);
                 if (_settingsOpen) DrawSettingsOverlay(vw, vh);
                 if (_shrineOpen) DrawShrineOverlay(vw, vh);
+                if (_creditsOpen) DrawCreditsOverlay(vw, vh);
                 if (_playerDefeated) DrawDefeatOverlay(vw, vh);
             }
 
@@ -1831,17 +1883,43 @@ namespace TempestOrigins.Runtime
             DrawLabel(new Rect(panel.x + 24, panel.yMax - 34, panel.width - 48, 22), "W / S: Select   ·   Enter / Space: Build   ·   G / Esc: Close", VioletLight, 11, FontStyle.Normal, TextAnchor.MiddleCenter);
         }
 
+        private void DrawCreditsOverlay(float w, float h)
+        {
+            DrawRect(new Rect(0, 0, w, h), new Color(0.02f, 0.02f, 0.05f, 0.84f));
+            Rect card = new Rect(w * 0.5f - 310, h * 0.5f - 170, 620, 340);
+            DrawPanel(card, BgObsidian, Gold);
+            DrawRect(new Rect(card.x, card.y, card.width, 4), Gold);
+            DrawLabel(new Rect(card.x, card.y + 32, card.width, 22), "EPILOGUE  ·  BIRTH OF TEMPEST", VioletLight, 13, FontStyle.Bold, TextAnchor.MiddleCenter);
+            DrawLabel(new Rect(card.x, card.y + 62, card.width, 44), "TEMPEST ORIGINS", Gold, 34, FontStyle.Bold, TextAnchor.MiddleCenter);
+            DrawLabel(new Rect(card.x + 36, card.y + 116, card.width - 72, 62),
+                "With the Orc Disaster subdued and Veldora's pact sworn, the Jura-Tempest Federation rises beneath a calm sky. All 21 bonds, stronghold upgrades, and gear carry into free roam.",
+                Ink, 13, FontStyle.Normal, TextAnchor.MiddleCenter);
+            DrawLabel(new Rect(card.x, card.y + 190, card.width, 26),
+                $"Level {_progression.Level}  ·  {_killsCount} Defeated  ·  {_synergiesTriggered} Synergies  ·  {_stronghold.Built.Count}/4 Stronghold",
+                Cyan, 12, FontStyle.Bold, TextAnchor.MiddleCenter);
+            if (DrawClickablePill(new Rect(card.x + 170, card.y + 242, 280, 42), "CONTINUE FREE ROAM", Gold))
+            {
+                _creditsOpen = false;
+                _sfx.Play("shrine");
+            }
+        }
+
         private void DrawQuestTracker(float w)
         {
             var z = EncounterCatalog.Zones[_zoneIdx];
-            Rect card = new Rect(w - 256, 62, 238, 108);
+            string chId = CampaignState.ResolveCurrentChapterId(_veldoraPactClaimed, _ifritDefeated, _orcDefeated, _killsCount);
+            var chDef = _worldData.GetChapter(chId);
+            string chTitle = chDef != null ? $"{chId.ToUpperInvariant()} · {chDef.Title}" : z.Title;
+
+            Rect card = new Rect(w - 256, 62, 238, 126);
             DrawPanel(card, CardObsidian, BorderSlate);
             DrawRect(new Rect(card.x, card.y, 3, card.height), Violet);
-            DrawLabel(new Rect(card.x + 12, card.y + 6, 214, 18), z.Title.ToUpperInvariant(), Gold, 11, FontStyle.Bold);
+            DrawLabel(new Rect(card.x + 12, card.y + 6, 214, 18), chTitle.ToUpperInvariant(), Gold, 10, FontStyle.Bold);
             DrawLabel(new Rect(card.x + 12, card.y + 28, 214, 18), $"{(_killsCount > 0 ? "✓" : "○")} Defeat a foe ({_killsCount})", _killsCount > 0 ? Cyan : Ink, 10);
             DrawLabel(new Rect(card.x + 12, card.y + 46, 214, 18), $"{(_synergiesTriggered > 0 ? "✓" : "○")} Trigger elemental combo", _synergiesTriggered > 0 ? Cyan : Ink, 10);
             DrawLabel(new Rect(card.x + 12, card.y + 64, 214, 18), $"{(_veldoraPactClaimed ? "✓" : "○")} Seal pact in Veldora's Seal", _veldoraPactClaimed ? Cyan : Ink, 10);
-            DrawLabel(new Rect(card.x + 12, card.y + 82, 214, 18), $"{(_ifritDefeated ? "✓" : "○")} Subdue Ifrit (Crucible)", _ifritDefeated ? Gold : Ink, 10);
+            DrawLabel(new Rect(card.x + 12, card.y + 82, 214, 18), $"{(_ifritDefeated ? "✓" : "○")} Subdue Ifrit (Crucible)", _ifritDefeated ? Cyan : Ink, 10);
+            DrawLabel(new Rect(card.x + 12, card.y + 100, 214, 18), $"{(_orcDefeated ? "✓" : "○")} Subdue Orc Disaster Geld", _orcDefeated ? Gold : Ink, 10);
         }
 
         private void DrawWorldBars(float guiScale, float vh)

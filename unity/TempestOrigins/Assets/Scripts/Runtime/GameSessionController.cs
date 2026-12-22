@@ -26,6 +26,7 @@ namespace TempestOrigins.Runtime
         public bool UsedBackupOnLoad { get; private set; }
         public bool VeldoraPactClaimed { get; set; }
         public bool IfritDefeated { get; set; }
+        public bool OrcDefeated { get; set; }
         public int KillsCount { get; set; }
         public int SynergiesTriggered { get; set; }
 
@@ -75,6 +76,7 @@ namespace TempestOrigins.Runtime
 
                 VeldoraPactClaimed = env.VeldoraPactClaimed;
                 IfritDefeated = env.IfritDefeated;
+                OrcDefeated = env.OrcDefeated;
                 KillsCount = env.KillsCount;
                 SynergiesTriggered = env.SynergiesTriggered;
 
@@ -105,6 +107,7 @@ namespace TempestOrigins.Runtime
             ClaimedNpcGifts.Clear();
             VeldoraPactClaimed = false;
             IfritDefeated = false;
+            OrcDefeated = false;
             KillsCount = 0;
             SynergiesTriggered = 0;
 
@@ -150,6 +153,7 @@ namespace TempestOrigins.Runtime
                 ClaimedNpcGifts = ClaimedNpcGifts.ToList(),
                 VeldoraPactClaimed = VeldoraPactClaimed,
                 IfritDefeated = IfritDefeated,
+                OrcDefeated = OrcDefeated,
                 KillsCount = KillsCount,
                 SynergiesTriggered = SynergiesTriggered,
                 Progression = Progression.Clone()

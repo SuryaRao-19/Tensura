@@ -573,5 +573,41 @@ namespace TempestOrigins.Core.Tests
             Assert.Contains(ringDiff, d => d.Label == "Max MP" && Math.Abs(d.Delta - 40f) < 0.01f);
             Assert.Contains(ringDiff, d => d.Label == "MP Cost" && d.Delta < 0f && d.IsImprovement);
         }
+
+        [Fact]
+        public void SkillBehaviorEngine_ClassifiesAll30SkillsAndElementalWeaknesses()
+        {
+            string skillsPath = Path.GetFullPath(
+                Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..",
+                    "TempestOrigins", "Assets", "Resources", "Data", "skills.json"));
+            var catalog = SkillCatalog.LoadFromFile(skillsPath);
+            Assert.Equal(30, catalog.All.Count);
+
+            foreach (var s in catalog.All)
+            {
+                var kind = SkillBehaviorEngine.Classify(s);
+                Assert.True(Enum.IsDefined(typeof(SkillExecutionKind), kind));
+            }
+
+            Assert.Equal(SkillExecutionKind.SelfHeal, SkillBehaviorEngine.Classify(catalog.Get("regeneration")));
+            Assert.Equal(SkillExecutionKind.PredatorDevour, SkillBehaviorEngine.Classify(catalog.Get("predator")));
+            Assert.True(SkillBehaviorEngine.ElementalMultiplier("water_blade", "ifrit") > 1.3f);
+            Assert.True(SkillBehaviorEngine.ElementalMultiplier("fire_bolt", "ifrit") < 0.8f);
+            Assert.True(SkillBehaviorEngine.ElementalMultiplier("fire_bolt", "black_serpent") > 1.3f);
+            Assert.True(SkillBehaviorEngine.ElementalMultiplier("lightning_arc", "orc_disaster") > 1.2f);
+            Assert.Equal("soaked", SkillBehaviorEngine.StatusAppliedBy("water_blade"));
+        }
+
+        [Fact]
+        public void CampaignState_AdvancesThroughChaptersToEpilogue()
+        {
+            Assert.Equal("c1", CampaignState.ResolveCurrentChapterId(false, false, false, 0));
+            Assert.Equal("c2", CampaignState.ResolveCurrentChapterId(true, false, false, 0));
+            Assert.Equal("c4", CampaignState.ResolveCurrentChapterId(true, false, false, 3));
+            Assert.Equal("c7", CampaignState.ResolveCurrentChapterId(true, true, false, 5));
+            Assert.Equal("epilogue", CampaignState.ResolveCurrentChapterId(true, true, true, 8));
+            Assert.False(CampaignState.IsCampaignComplete(true, true, false));
+            Assert.True(CampaignState.IsCampaignComplete(true, true, true));
+        }
     }
 }
