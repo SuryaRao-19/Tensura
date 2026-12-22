@@ -27,6 +27,9 @@ namespace TempestOrigins.Runtime
         public bool VeldoraPactClaimed { get; set; }
         public bool IfritDefeated { get; set; }
         public bool OrcDefeated { get; set; }
+        public bool BlackSerpentDefeated { get; set; }
+        public bool HumanFormUnlocked { get; set; }
+        public int StoryBeatIndex { get; set; }
         public int KillsCount { get; set; }
         public int SynergiesTriggered { get; set; }
 
@@ -77,6 +80,9 @@ namespace TempestOrigins.Runtime
                 VeldoraPactClaimed = env.VeldoraPactClaimed;
                 IfritDefeated = env.IfritDefeated;
                 OrcDefeated = env.OrcDefeated;
+                BlackSerpentDefeated = env.BlackSerpentDefeated;
+                HumanFormUnlocked = env.HumanFormUnlocked;
+                StoryBeatIndex = env.StoryBeatIndex;
                 KillsCount = env.KillsCount;
                 SynergiesTriggered = env.SynergiesTriggered;
 
@@ -108,6 +114,9 @@ namespace TempestOrigins.Runtime
             VeldoraPactClaimed = false;
             IfritDefeated = false;
             OrcDefeated = false;
+            BlackSerpentDefeated = false;
+            HumanFormUnlocked = false;
+            StoryBeatIndex = 0;
             KillsCount = 0;
             SynergiesTriggered = 0;
 
@@ -154,6 +163,9 @@ namespace TempestOrigins.Runtime
                 VeldoraPactClaimed = VeldoraPactClaimed,
                 IfritDefeated = IfritDefeated,
                 OrcDefeated = OrcDefeated,
+                BlackSerpentDefeated = BlackSerpentDefeated,
+                HumanFormUnlocked = HumanFormUnlocked,
+                StoryBeatIndex = StoryBeatIndex,
                 KillsCount = KillsCount,
                 SynergiesTriggered = SynergiesTriggered,
                 Progression = Progression.Clone()

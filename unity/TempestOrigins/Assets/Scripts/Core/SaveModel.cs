@@ -22,6 +22,9 @@ namespace TempestOrigins.Core
         public bool VeldoraPactClaimed { get; set; }
         public bool IfritDefeated { get; set; }
         public bool OrcDefeated { get; set; }
+        public bool BlackSerpentDefeated { get; set; }
+        public bool HumanFormUnlocked { get; set; }
+        public int StoryBeatIndex { get; set; }
         public int KillsCount { get; set; }
         public int SynergiesTriggered { get; set; }
         public ProgressionData Progression { get; set; } = PlayerProgression.Initial();

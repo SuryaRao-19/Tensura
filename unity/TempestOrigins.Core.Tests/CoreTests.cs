@@ -671,5 +671,40 @@ namespace TempestOrigins.Core.Tests
                     Directory.Delete(tempDir, recursive: true);
             }
         }
+
+        [Fact]
+        public void StoryScript_FollowsCanonicalOrderAndAllPortraitsExist()
+        {
+            Assert.Equal(14, StoryScript.Beats.Count);
+            Assert.Equal("prologue", StoryScript.Beats[0].ChapterId);
+            Assert.Equal("c1", StoryScript.Beats[1].ChapterId);
+            Assert.Equal("black_serpent", StoryScript.Beats[2].RequiredBossKey);
+            Assert.True(StoryScript.Beats[3].GrantsVeldoraPact);
+            Assert.Equal("ifrit", StoryScript.Beats[8].RequiredBossKey);
+            Assert.True(StoryScript.Beats[9].UnlocksHumanForm);
+            Assert.Equal("orc_disaster", StoryScript.Beats[12].RequiredBossKey);
+            Assert.True(StoryScript.Beats[13].TriggersEpilogue);
+
+            string portraitDir = Path.GetFullPath(
+                Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..",
+                    "TempestOrigins", "Assets", "Resources", "AnimePortraits"));
+
+            foreach (var beat in StoryScript.Beats)
+            {
+                Assert.NotEmpty(beat.Lines);
+                Assert.Contains(EncounterCatalog.Zones, z => z.Id == beat.ZoneId);
+                foreach (var line in beat.Lines)
+                {
+                    Assert.NotNull(AnimePortraitCatalog.ResolveInfo(line.PortraitKey));
+                    Assert.True(File.Exists(Path.Combine(portraitDir, line.PortraitKey + ".png")),
+                        $"Missing story portrait: {line.PortraitKey}");
+                }
+                if (beat.HasDecision)
+                {
+                    Assert.Equal(2, beat.Choices.Count);
+                    Assert.Equal(2, beat.ChoiceReplies.Count);
+                }
+            }
+        }
     }
 }

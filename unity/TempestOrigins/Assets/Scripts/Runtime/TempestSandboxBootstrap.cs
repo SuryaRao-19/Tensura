@@ -133,7 +133,15 @@ namespace TempestOrigins.Runtime
         private bool _veldoraPactClaimed { get => _session.VeldoraPactClaimed; set => _session.VeldoraPactClaimed = value; }
         private bool _ifritDefeated { get => _session.IfritDefeated; set => _session.IfritDefeated = value; }
         private bool _orcDefeated { get => _session.OrcDefeated; set => _session.OrcDefeated = value; }
+        private bool _blackSerpentDefeated { get => _session.BlackSerpentDefeated; set => _session.BlackSerpentDefeated = value; }
+        private bool _humanFormUnlocked { get => _session.HumanFormUnlocked; set => _session.HumanFormUnlocked = value; }
+        private int _storyIndex { get => _session.StoryBeatIndex; set => _session.StoryBeatIndex = value; }
         private bool _creditsOpen;
+        private bool _storySceneOpen;
+        private int _storyLineIdx;
+        private bool _storyChoiceReplyActive;
+        private string _storyChoiceReplyText = string.Empty;
+        private int _storyKillsBaseline;
         private int _killsCount { get => _session.KillsCount; set => _session.KillsCount = value; }
         private int _synergiesTriggered { get => _session.SynergiesTriggered; set => _session.SynergiesTriggered = value; }
 
@@ -550,8 +558,8 @@ namespace TempestOrigins.Runtime
             foreach (var spawn in z.Spawns)
                 SpawnFoe(spawn);
 
-            // Once Ifrit falls, Ember Crucible escalates into the Orc Disaster (Geld) climax fight!
-            if (z.Id == "serpent_pit" && _ifritDefeated && !_orcDefeated)
+            // Once Ifrit falls (or Story reaches Ch.7), Ember Crucible hosts Orc Disaster Geld!
+            if (z.Id == "serpent_pit" && (_ifritDefeated || _storyIndex >= 12) && !_orcDefeated)
             {
                 ClearFoes();
                 SpawnFoe(new FoeSpawnDef("orc_disaster", "Orc Disaster Geld", "boss", 310, 96, 96, 1.44f, 4, 3.1f, -0.1f));
@@ -722,6 +730,7 @@ namespace TempestOrigins.Runtime
 
             if (_shrineOpen) { HandleShrineInput(); UpdateAmbientVisuals(); return; }
             if (_creditsOpen) { UpdateAmbientVisuals(); return; }
+            if (_storySceneOpen) { HandleStorySceneInput(); UpdateAmbientVisuals(); return; }
             if (_settingsOpen) { HandleSettingsInput(); UpdateAmbientVisuals(); return; }
             if (_strongholdOpen) { HandleStrongholdInput(); UpdateAmbientVisuals(); return; }
             if (_questOpen) { HandleQuestInput(); UpdateAmbientVisuals(); return; }
@@ -776,16 +785,17 @@ namespace TempestOrigins.Runtime
             {
                 _onTitleScreen = false;
                 _sfx.Play("shrine");
-                ShowToast(_hasExistingSave
-                    ? $"Great Sage   /   Resumed Lv {_progression.Level} save ({_progression.Coins} S)"
-                    : "Great Sage   /   WASD Move · J Slash · K Heavy · Shift Parry · 1-5 Skills · C Quests");
+                if (!_hasExistingSave || _storyIndex == 0)
+                    OpenCurrentStoryBeat();
+                else
+                    ShowToast($"Great Sage   /   Resumed {StoryScript.GetBeat(_storyIndex).ChapterBanner}");
             }
             else if (kb.nKey.wasPressedThisFrame)
             {
                 ResetNewJourney();
                 CommitDiskSave();
                 _onTitleScreen = false;
-                ApplyZone(0, showBanner: true);
+                OpenCurrentStoryBeat();
             }
         }
 
@@ -844,6 +854,135 @@ namespace TempestOrigins.Runtime
                 cam.transform.position = _camBasePos + new Vector3(offset.x, offset.y, 0f);
             }
             else { _shake = 0f; cam.transform.position = _camBasePos; }
+        }
+
+        private void OpenCurrentStoryBeat()
+        {
+            if (StoryScript.IsComplete(_storyIndex))
+            {
+                ShowToast("Campaign complete — Free Roam active!");
+                return;
+            }
+            var beat = StoryScript.GetBeat(_storyIndex);
+            int targetZone = EncounterCatalog.IndexOf(beat.ZoneId);
+            if (_zoneIdx != targetZone)
+                ApplyZone(targetZone, showBanner: false);
+            _storySceneOpen = true;
+            _storyLineIdx = 0;
+            _storyChoiceReplyActive = false;
+            _storyChoiceReplyText = string.Empty;
+            _storyKillsBaseline = _killsCount;
+            _sfx.Play("shrine");
+        }
+
+        private void HandleStorySceneInput()
+        {
+            var kb = Keyboard.current;
+            if (kb == null) return;
+            var beat = StoryScript.GetBeat(_storyIndex);
+
+            if (_storyChoiceReplyActive)
+            {
+                if (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)
+                    FinishCurrentStoryBeat(beat);
+                return;
+            }
+
+            if (_storyLineIdx >= beat.Lines.Count - 1 && beat.HasDecision)
+            {
+                if (kb.digit1Key.wasPressedThisFrame) ChooseStoryOption(beat, 0);
+                else if (kb.digit2Key.wasPressedThisFrame) ChooseStoryOption(beat, 1);
+                return;
+            }
+
+            if (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)
+            {
+                if (_storyLineIdx < beat.Lines.Count - 1)
+                {
+                    _storyLineIdx++;
+                    _sfx.Play("ui_click");
+                }
+                else FinishCurrentStoryBeat(beat);
+            }
+        }
+
+        private void ChooseStoryOption(StoryBeat beat, int choiceIdx)
+        {
+            _storyChoiceReplyActive = true;
+            _storyChoiceReplyText = beat.ChoiceReplies[choiceIdx];
+            _sfx.Play("ui_click");
+        }
+
+        private void FinishCurrentStoryBeat(StoryBeat beat)
+        {
+            _storySceneOpen = false;
+            _storyChoiceReplyActive = false;
+
+            if (beat.GrantsVeldoraPact && !_veldoraPactClaimed)
+            {
+                _veldoraPactClaimed = true;
+                PlayerProgression.GainXp(_progression, 80);
+                _progression.Coins += 45;
+                _sfx.Play("levelup");
+                ShowToast("Veldora Pact!  +80 XP  +45 S");
+            }
+            if (beat.AutoBuildSmithy && !_stronghold.Has("smithy"))
+            {
+                _stronghold.Built.Add("smithy");
+                _sfx.Play("levelup");
+            }
+            if (beat.UnlocksHumanForm && !_humanFormUnlocked)
+            {
+                _humanFormUnlocked = true;
+                ShowToast("Mimicry complete! Human Form [Q] unlocked");
+            }
+            if (!string.IsNullOrEmpty(beat.GrantSkillId) && !_knownSkills.Contains(beat.GrantSkillId))
+            {
+                _knownSkills.Add(beat.GrantSkillId);
+                for (int i = 0; i < _progression.Hotbar.Count; i++)
+                    if (string.IsNullOrEmpty(_progression.Hotbar[i])) { _progression.Hotbar[i] = beat.GrantSkillId; break; }
+            }
+            RecomputeCombatStats();
+
+            bool hasGate = !string.IsNullOrEmpty(beat.RequiredBossKey) || beat.RequiredKillsDelta > 0;
+            if (!hasGate)
+            {
+                _storyIndex = Mathf.Min(StoryScript.Beats.Count, _storyIndex + 1);
+                CommitDiskSave();
+                if (beat.TriggersEpilogue)
+                {
+                    _creditsOpen = true;
+                    _sfx.Play("levelup");
+                }
+                else if (!StoryScript.IsComplete(_storyIndex))
+                {
+                    var next = StoryScript.GetBeat(_storyIndex);
+                    if (string.IsNullOrEmpty(next.RequiredBossKey) && next.RequiredKillsDelta == 0)
+                        OpenCurrentStoryBeat();
+                    else
+                        RequestZoneTransition(EncounterCatalog.IndexOf(next.ZoneId));
+                }
+            }
+            else
+            {
+                CommitDiskSave();
+                ShowToast($"{beat.ChapterBanner}   /   {beat.Objective}");
+            }
+        }
+
+        private void CheckStoryGateAdvance(string defeatedBossKey = "")
+        {
+            if (StoryScript.IsComplete(_storyIndex) || _storySceneOpen) return;
+            var beat = StoryScript.GetBeat(_storyIndex);
+
+            bool bossCleared = !string.IsNullOrEmpty(beat.RequiredBossKey) && beat.RequiredBossKey == defeatedBossKey;
+            bool killsCleared = beat.RequiredKillsDelta > 0 && (_killsCount - _storyKillsBaseline) >= beat.RequiredKillsDelta;
+            if (bossCleared || killsCleared)
+            {
+                _storyIndex = Mathf.Min(StoryScript.Beats.Count, _storyIndex + 1);
+                CommitDiskSave();
+                OpenCurrentStoryBeat();
+            }
         }
 
         private void HandleGlobalHotkeys()
@@ -914,10 +1053,17 @@ namespace TempestOrigins.Runtime
                     if (_shrineOpen && _shrineSlot.Length > 0) _shrineSlot = string.Empty;
                     else { _shrineOpen = false; _dialogueOpen = false; _questOpen = false; _strongholdOpen = false; _settingsOpen = false; }
                 }
+                else if (kb.yKey.wasPressedThisFrame && !_shrineOpen && !_questOpen && !_settingsOpen)
+                    OpenCurrentStoryBeat();
                 else if (kb.tKey.wasPressedThisFrame && !_shrineOpen && !_questOpen) _dialogueOpen = !_dialogueOpen;
                 else if (kb.bKey.wasPressedThisFrame && !_shrineOpen && !_questOpen) RequestZoneTransition(_zoneIdx + 1);
                 else if (kb.qKey.wasPressedThisFrame && !_shrineOpen && !_questOpen)
                 {
+                    if (!_humanFormUnlocked && _form == "slime" && !StoryScript.IsComplete(_storyIndex))
+                    {
+                        ShowToast("Complete Chapter 4 (Flame and Mask) to unlock Human Form");
+                        return;
+                    }
                     _form = _form == "slime" ? "human" : "slime";
                     ApplyHeroFormSprite();
                     RecomputeCombatStats();
@@ -1504,12 +1650,9 @@ namespace TempestOrigins.Runtime
             if (f.Hp <= 0 && f.Alive)
             {
                 f.Alive = false; _killsCount++;
+                if (f.Def.Key == "black_serpent") _blackSerpentDefeated = true;
                 if (f.Def.Key == "ifrit") _ifritDefeated = true;
-                if (f.Def.Key == "orc_disaster")
-                {
-                    _orcDefeated = true;
-                    _creditsOpen = true;
-                }
+                if (f.Def.Key == "orc_disaster") _orcDefeated = true;
                 var commit = PlayerProgression.CommitKill(_progression, _bag, _combat.Stats, f.Def.Tier);
                 _combat.Hp = Mathf.Min(_combat.MaxHp, _combat.Hp + commit.Restore.Hp);
                 _combat.Mp = Mathf.Min(_combat.MaxMp, _combat.Mp + commit.Restore.Mp);
@@ -1526,6 +1669,8 @@ namespace TempestOrigins.Runtime
 
                 if (_lockedIndex >= 0 && !_foes[_lockedIndex].Alive)
                     _lockedIndex = EncounterCatalog.CycleLockTarget(_lockedIndex, _foes.Select(x => x.Alive).ToList());
+
+                CheckStoryGateAdvance(f.Def.Key);
             }
         }
 
@@ -1756,6 +1901,7 @@ namespace TempestOrigins.Runtime
                 DrawWorldBars(s, vh);
                 if (_toastTimer > 0f) DrawToast(vw);
                 if (_dialogueOpen) DrawDialogueBar(vw, vh);
+                if (_storySceneOpen) DrawStorySceneOverlay(vw, vh);
                 if (_questOpen) DrawQuestOverlay(vw, vh);
                 if (_strongholdOpen) DrawStrongholdOverlay(vw, vh);
                 if (_settingsOpen) DrawSettingsOverlay(vw, vh);
@@ -1782,21 +1928,22 @@ namespace TempestOrigins.Runtime
             DrawLabel(new Rect(card.x, card.y + 116, card.width, 24), "5 Connected Zones  ·  21 Anime Portraits  ·  Gluttony ARPG", Ink, 13, FontStyle.Normal, TextAnchor.MiddleCenter);
 
             if (DrawClickablePill(new Rect(card.x + 120, card.y + 162, 320, 42),
-                _hasExistingSave ? $"CONTINUE JOURNEY  (Lv {_progression.Level})" : "BEGIN JOURNEY", Gold))
+                _hasExistingSave ? $"CONTINUE STORY  (Lv {_progression.Level})" : "BEGIN STORY", Gold))
             {
                 _onTitleScreen = false;
                 _sfx.Play("shrine");
-                ShowToast(_hasExistingSave
-                    ? $"Great Sage   /   Resumed Lv {_progression.Level} save ({_progression.Coins} S)"
-                    : "Great Sage   /   WASD Move · J Slash · K Heavy · Shift Parry · 1-5 Skills · C Quests");
+                if (!_hasExistingSave || _storyIndex == 0)
+                    OpenCurrentStoryBeat();
+                else
+                    ShowToast($"Great Sage   /   Resumed {StoryScript.GetBeat(_storyIndex).ChapterBanner}");
             }
 
-            if (_hasExistingSave && DrawClickablePill(new Rect(card.x + 170, card.y + 212, 220, 26), "New Journey [N]", VioletLight))
+            if (_hasExistingSave && DrawClickablePill(new Rect(card.x + 170, card.y + 212, 220, 26), "New Story [N]", VioletLight))
             {
                 ResetNewJourney();
                 CommitDiskSave();
                 _onTitleScreen = false;
-                ApplyZone(0, showBanner: true);
+                OpenCurrentStoryBeat();
             }
             DrawLabel(new Rect(card.x, card.y + 244, card.width, 22), "Private fan project  ·  100% offline & free", new Color(0.6f, 0.65f, 0.78f), 10, FontStyle.Normal, TextAnchor.MiddleCenter);
         }
@@ -1977,22 +2124,59 @@ namespace TempestOrigins.Runtime
             }
         }
 
+        private void DrawStorySceneOverlay(float w, float h)
+        {
+            var beat = StoryScript.GetBeat(_storyIndex);
+            var line = beat.Lines[Mathf.Clamp(_storyLineIdx, 0, beat.Lines.Count - 1)];
+            var pInfo = AnimePortraitCatalog.ResolveInfo(line.PortraitKey);
+            var tex = AnimePortraitLoader.Load(line.PortraitKey);
+
+            Rect box = new Rect(w * 0.5f - 400, h - 252, 800, 174);
+            DrawPanel(box, BgObsidian, Violet);
+            DrawRect(new Rect(box.x, box.y, box.width, 4), Gold);
+            DrawLabel(new Rect(box.x + 18, box.y + 10, 520, 18), beat.ChapterBanner, VioletLight, 10, FontStyle.Bold);
+            DrawLabel(new Rect(box.xMax - 120, box.y + 10, 102, 18), $"{_storyLineIdx + 1}/{beat.Lines.Count}", Cyan, 10, FontStyle.Bold, TextAnchor.MiddleRight);
+
+            if (tex != null)
+            {
+                Rect pr = new Rect(box.x + 16, box.y + 34, 122, 122);
+                DrawPanel(pr, CardObsidian, Violet);
+                GUI.DrawTexture(new Rect(pr.x + 2, pr.y + 2, pr.width - 4, pr.height - 4), tex, ScaleMode.ScaleToFit);
+            }
+
+            DrawLabel(new Rect(box.x + 156, box.y + 34, 340, 24), _storyChoiceReplyActive ? "Great Sage · Outcome" : line.Speaker, Gold, 16, FontStyle.Bold);
+            DrawLabel(new Rect(box.x + 156, box.y + 56, 340, 16), pInfo != null ? pInfo.Role : "", VioletLight, 11);
+            DrawLabel(new Rect(box.x + 156, box.y + 76, box.width - 180, 48), _storyChoiceReplyActive ? _storyChoiceReplyText : line.Text, Ink, 14, FontStyle.Normal, TextAnchor.UpperLeft, true);
+
+            if (!_storyChoiceReplyActive && _storyLineIdx >= beat.Lines.Count - 1 && beat.HasDecision)
+            {
+                if (DrawClickablePill(new Rect(box.x + 156, box.yMax - 40, 300, 28), $"[1]  {beat.Choices[0]}", Gold))
+                    ChooseStoryOption(beat, 0);
+                if (DrawClickablePill(new Rect(box.x + 472, box.yMax - 40, 300, 28), $"[2]  {beat.Choices[1]}", Gold))
+                    ChooseStoryOption(beat, 1);
+            }
+            else if (DrawClickablePill(new Rect(box.xMax - 178, box.yMax - 38, 160, 26), _storyLineIdx < beat.Lines.Count - 1 ? "Next [Space/Enter] ▸" : "Continue ▸", Gold))
+            {
+                if (_storyChoiceReplyActive || _storyLineIdx >= beat.Lines.Count - 1) FinishCurrentStoryBeat(beat);
+                else { _storyLineIdx++; _sfx.Play("ui_click"); }
+            }
+        }
+
         private void DrawQuestTracker(float w)
         {
-            var z = EncounterCatalog.Zones[_zoneIdx];
-            string chId = CampaignState.ResolveCurrentChapterId(_veldoraPactClaimed, _ifritDefeated, _orcDefeated, _killsCount);
-            var chDef = _worldData.GetChapter(chId);
-            string chTitle = chDef != null ? $"{chId.ToUpperInvariant()} · {chDef.Title}" : z.Title;
-
-            Rect card = new Rect(w - 256, 62, 238, 126);
+            var beat = StoryScript.GetBeat(_storyIndex);
+            Rect card = new Rect(w - 266, 62, 248, 118);
             DrawPanel(card, CardObsidian, BorderSlate);
-            DrawRect(new Rect(card.x, card.y, 3, card.height), Violet);
-            DrawLabel(new Rect(card.x + 12, card.y + 6, 214, 18), chTitle.ToUpperInvariant(), Gold, 10, FontStyle.Bold);
-            DrawLabel(new Rect(card.x + 12, card.y + 28, 214, 18), $"{(_killsCount > 0 ? "✓" : "○")} Defeat a foe ({_killsCount})", _killsCount > 0 ? Cyan : Ink, 10);
-            DrawLabel(new Rect(card.x + 12, card.y + 46, 214, 18), $"{(_synergiesTriggered > 0 ? "✓" : "○")} Trigger elemental combo", _synergiesTriggered > 0 ? Cyan : Ink, 10);
-            DrawLabel(new Rect(card.x + 12, card.y + 64, 214, 18), $"{(_veldoraPactClaimed ? "✓" : "○")} Seal pact in Veldora's Seal", _veldoraPactClaimed ? Cyan : Ink, 10);
-            DrawLabel(new Rect(card.x + 12, card.y + 82, 214, 18), $"{(_ifritDefeated ? "✓" : "○")} Subdue Ifrit (Crucible)", _ifritDefeated ? Cyan : Ink, 10);
-            DrawLabel(new Rect(card.x + 12, card.y + 100, 214, 18), $"{(_orcDefeated ? "✓" : "○")} Subdue Orc Disaster Geld", _orcDefeated ? Gold : Ink, 10);
+            DrawRect(new Rect(card.x, card.y, 3, card.height), Gold);
+            DrawLabel(new Rect(card.x + 12, card.y + 6, 224, 18), beat.ChapterBanner, Gold, 10, FontStyle.Bold);
+            DrawLabel(new Rect(card.x + 12, card.y + 28, 224, 40),
+                StoryScript.IsComplete(_storyIndex) ? "Epilogue complete — Free Roam across all 6 realms." : beat.Objective,
+                Ink, 11, FontStyle.Normal, TextAnchor.UpperLeft, true);
+            DrawLabel(new Rect(card.x + 12, card.y + 70, 224, 16),
+                $"Story Progress: {Mathf.Min(_storyIndex, StoryScript.Beats.Count)}/{StoryScript.Beats.Count}",
+                Cyan, 10, FontStyle.Bold);
+            if (!StoryScript.IsComplete(_storyIndex) && DrawClickablePill(new Rect(card.x + 12, card.y + 90, 224, 22), "Open Story Scene [Y]", VioletLight))
+                OpenCurrentStoryBeat();
         }
 
         private void DrawWorldBars(float guiScale, float vh)
