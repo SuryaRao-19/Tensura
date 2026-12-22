@@ -129,6 +129,7 @@ namespace TempestOrigins.Runtime
         private Transform _portalTf;
         private SpriteRenderer _portalSprite;
         private Light2D _portalLight;
+        private bool _playerDefeated;
 
         private Transform _sealTf;
         private SpriteRenderer _sealSprite;
@@ -480,6 +481,13 @@ namespace TempestOrigins.Runtime
             _portalSprite.sprite = _ringSprite;
             _portalSprite.color = VioletLight;
             portalGo.transform.localScale = new Vector3(1.1f, 1.85f, 1f);
+            var portalCore = new GameObject("PortalVortex");
+            portalCore.transform.SetParent(portalGo.transform, false);
+            var pcsr = portalCore.AddComponent<SpriteRenderer>();
+            pcsr.sprite = _circleSprite;
+            pcsr.color = new Color(0.28f, 0.14f, 0.62f, 0.68f);
+            pcsr.sortingOrder = -700;
+            portalCore.transform.localScale = Vector3.one * 0.88f;
             _portalLight = portalGo.AddComponent<Light2D>();
             _portalLight.lightType = Light2D.LightType.Point;
             _portalLight.color = Violet;
@@ -633,6 +641,20 @@ namespace TempestOrigins.Runtime
 
             if (_shrineOpen) { HandleShrineInput(); UpdateAmbientVisuals(); return; }
             if (_questOpen) { HandleQuestInput(); UpdateAmbientVisuals(); return; }
+            if (_playerDefeated)
+            {
+                var kbDef = Keyboard.current;
+                if (kbDef != null && (kbDef.eKey.wasPressedThisFrame || kbDef.enterKey.wasPressedThisFrame || kbDef.rKey.wasPressedThisFrame))
+                {
+                    _playerDefeated = false;
+                    RestShrineService.RestAndRefill(_progression, Zones[_zoneIdx].Id, _combat, CommitDiskSave);
+                    ApplyZone(0, showBanner: false);
+                    _sfx.Play("shrine");
+                    ShowToast("Awakened at Sanctuary Rest Shrine  ·  Pools & Charges Refilled");
+                }
+                UpdateAmbientVisuals();
+                return;
+            }
             if (_dialogueOpen)
             {
                 var kb = Keyboard.current;
@@ -756,6 +778,21 @@ namespace TempestOrigins.Runtime
                     ShowToast(_form == "slime"
                         ? "Slime Form   /   +20% Magic Resist · +25% Gluttony"
                         : "Human Form   /   +10% Crit · +20% Parry · +15% Katana Speed");
+                }
+                else if (kb.hKey.wasPressedThisFrame && !_shrineOpen && !_questOpen)
+                {
+                    int beforeHp = _combat.Hp;
+                    string healErr = RestShrineService.ConsumeProvision(_progression, _bag, _combat, "charge");
+                    if (healErr.Length == 0)
+                    {
+                        int gained = _combat.Hp - beforeHp;
+                        CommitDiskSave();
+                        _sfx.Play("absorb");
+                        SpawnVfxRing(_heroTf.position + Vector3.up * 0.4f, new Color(0.45f, 1f, 0.72f), 0.3f, 2.0f, 0.35f);
+                        SpawnNote(_heroTf.position + Vector3.up * 1.1f, $"+{gained} HP", new Color(0.57f, 1f, 0.85f));
+                        ShowToast($"Hipokute Charge ({_progression.PotionCharges}/{_progression.MaxPotionCharges} left)");
+                    }
+                    else ShowToast(healErr);
                 }
                 else if (kb.rKey.wasPressedThisFrame && !_shrineOpen && !_questOpen)
                 {
@@ -1016,6 +1053,13 @@ namespace TempestOrigins.Runtime
             }
 
             StepFoeAI(dt);
+            if (_combat.Hp <= 0 && !_playerDefeated)
+            {
+                _playerDefeated = true;
+                _lockedOn = false;
+                _sfx.Play("hurt");
+                ShowToast("Fallen in battle — Press E or Enter to wake at the Rest Shrine");
+            }
         }
 
         private void StepFoeAI(float dt)
@@ -1377,6 +1421,7 @@ namespace TempestOrigins.Runtime
             if (_dialogueOpen) DrawDialogueBar(vw, vh);
             if (_questOpen) DrawQuestOverlay(vw, vh);
             if (_shrineOpen) DrawShrineOverlay(vw, vh);
+            if (_playerDefeated) DrawDefeatOverlay(vw, vh);
 
             GUI.matrix = Matrix4x4.identity;
         }
@@ -1416,9 +1461,27 @@ namespace TempestOrigins.Runtime
                 DrawLabel(new Rect(slot.x + 4, slot.y + 36, slot.width - 8, 14), cd ? $"{_skillCooldowns[i]:0.0}s" : def != null ? $"{def.EffectiveMpCost(_combat.Stats):0} MP" : "", cd ? Danger : VioletLight, 10, FontStyle.Normal, TextAnchor.MiddleCenter);
             }
 
-            Rect pill = new Rect(w - 570, h - 28, 554, 22);
+            Rect pill = new Rect(w - 640, h - 28, 624, 22);
             DrawPanel(pill, new Color(0.04f, 0.05f, 0.08f, 0.84f), BorderSlate);
-            DrawLabel(pill, "Tab: Shrine/Codex · C: Quests · T: Story · Q: Form · E: Interact · F: Lock · B: Zone · R: Wave", VioletLight, 10, FontStyle.Normal, TextAnchor.MiddleCenter);
+            DrawLabel(pill, "H: Heal (" + _progression.PotionCharges + ") · Tab: Shrine/Codex · C: Quests · T: Story · Q: Form · E: Interact · F: Lock · R: Wave", VioletLight, 10, FontStyle.Normal, TextAnchor.MiddleCenter);
+
+            // Subtle low-HP warning pulse when below 30%
+            if (hpFrac > 0f && hpFrac <= 0.30f && !_playerDefeated)
+            {
+                float a = 0.08f + 0.08f * Mathf.Sin(_animTime * 6.5f);
+                DrawRect(new Rect(0, 0, w, 6), new Color(0.95f, 0.22f, 0.28f, a * 2.5f));
+                DrawRect(new Rect(0, h - 6, w, 6), new Color(0.95f, 0.22f, 0.28f, a * 2.5f));
+            }
+        }
+
+        private void DrawDefeatOverlay(float w, float h)
+        {
+            DrawRect(new Rect(0, 0, w, h), new Color(0.05f, 0.01f, 0.02f, 0.72f));
+            Rect card = new Rect(w * 0.5f - 250, h * 0.5f - 78, 500, 156);
+            DrawPanel(card, CardObsidian, Danger);
+            DrawLabel(new Rect(card.x, card.y + 24, card.width, 40), "YOU FELL IN BATTLE", Danger, 24, FontStyle.Bold, TextAnchor.MiddleCenter);
+            DrawLabel(new Rect(card.x, card.y + 72, card.width, 28), "Silver, XP, and equipment are preserved.", Ink, 13, FontStyle.Normal, TextAnchor.MiddleCenter);
+            DrawLabel(new Rect(card.x, card.y + 106, card.width, 28), "Press [E] or [Enter] to wake at the Rest Shrine", Gold, 13, FontStyle.Bold, TextAnchor.MiddleCenter);
         }
 
         private void DrawQuestTracker(float w)
@@ -1450,11 +1513,13 @@ namespace TempestOrigins.Runtime
             }
 
             Vector3 shrineSp = cam.WorldToScreenPoint(_shrineTf.position + Vector3.up * 1.25f);
-            DrawLabel(new Rect(shrineSp.x / guiScale - 70, vh - shrineSp.y / guiScale - 10, 140, 20), "REST SHRINE [E]", Gold, 11, FontStyle.Bold, TextAnchor.MiddleCenter);
+            bool nearShrine = Vector2.Distance(_heroTf.position, _shrineTf.position) < 2.4f;
+            DrawLabel(new Rect(shrineSp.x / guiScale - 74, vh - shrineSp.y / guiScale - 10, 148, 20), nearShrine ? "▸ REST SHRINE [E]" : "REST SHRINE [E]", nearShrine ? Cyan : Gold, 11, FontStyle.Bold, TextAnchor.MiddleCenter);
 
             Vector3 pSp = cam.WorldToScreenPoint(_portalTf.position + Vector3.up * 1.25f);
+            bool nearPortal = Vector2.Distance(_heroTf.position, _portalTf.position) < 2.0f;
             string nextZone = Zones[(_zoneIdx + 1) % Zones.Length].Title;
-            DrawLabel(new Rect(pSp.x / guiScale - 90, vh - pSp.y / guiScale - 10, 180, 20), $"TO {nextZone.ToUpperInvariant()} [E]", VioletLight, 10, FontStyle.Bold, TextAnchor.MiddleCenter);
+            DrawLabel(new Rect(pSp.x / guiScale - 96, vh - pSp.y / guiScale - 10, 192, 20), $"{(nearPortal ? "▸ " : "")}TO {nextZone.ToUpperInvariant()} [E]", nearPortal ? Gold : VioletLight, 10, FontStyle.Bold, TextAnchor.MiddleCenter);
 
             if (_sealTf.gameObject.activeSelf)
             {
