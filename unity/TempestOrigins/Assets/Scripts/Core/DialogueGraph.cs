@@ -78,19 +78,27 @@ namespace TempestOrigins.Core
 
         private static bool Cast(string act, Node line)
         {
-            switch (line.portrait)
+            if (act == "prologue" || act == "c1")
             {
-                case "": return line.side == "none";
-                case "great_sage": return line.side == "center_holo";
-                case "rimuru_slime": return line.side == "left";
-                case "veldora": return act == "c1" && line.side == "right";
-                default: return false;
+                switch (line.portrait)
+                {
+                    case "": return line.side == "none";
+                    case "great_sage": return line.side == "center_holo";
+                    case "rimuru_slime": return line.side == "left";
+                    case "veldora": return act == "c1" && line.side == "right";
+                    default: return false;
+                }
             }
+            var actDef = SeasonCampaignCatalog.GetById(act);
+            if (actDef == null) return false;
+            if (line.portrait == "") return line.side == "none";
+            if (line.portrait == "great_sage") return line.side == "center_holo";
+            return actDef.AllowedCast.Contains(line.portrait) && (line.side == "left" || line.side == "right");
         }
 
         private static void Validate(string act, Conversation c)
         {
-            if ((act != "prologue" && act != "c1") || c == null || !Token(c.id) || !Optional(c.bgm) || !Optional(c.cg)
+            if (SeasonCampaignCatalog.GetById(act) == null || c == null || !Token(c.id) || !Optional(c.bgm) || !Optional(c.cg)
                 || c.nodes == null || c.nodes.Length == 0 || c.nodes.Length > 256 || c.choices == null || c.choices.Length > 4)
                 throw new InvalidDataException("Malformed conversation in " + act);
             foreach (var line in c.nodes)

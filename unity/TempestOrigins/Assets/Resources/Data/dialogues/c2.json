@@ -1,0 +1,28 @@
+{
+  "actId": "c2",
+  "conversations": [
+    {
+      "id": "c2_open",
+      "bgm": "village",
+      "cg": "",
+      "nodes": [
+        { "speaker": "Rigurd", "portrait": "rigurd", "expression": "neutral", "side": "right", "motion": "slide_in", "voice": "deep", "text": "O great one! Our village is small and fragile. The Direwolves come again at sundown." },
+        { "speaker": "Gobta", "portrait": "gobta", "expression": "neutral", "side": "right", "motion": "hop", "voice": "young", "text": "Hey, they're huge! Are we sure a shiny blue ball can stop a whole pack?" },
+        { "speaker": "Rimuru", "portrait": "rimuru_slime", "expression": "smug_laugh", "side": "left", "motion": "hop", "voice": "slime", "text": "First rule of surviving Jura: never underestimate a slime with a plan. Let's build barricades and meet their leader." },
+        { "speaker": "Great Sage", "portrait": "great_sage", "expression": "neutral", "side": "center_holo", "motion": "pulse", "voice": "sage_chime", "text": "Direwolf Alpha approaching. Fire and Slash deal bonus Shield Break. Prepare Active Parry on Rush attacks." }
+      ],
+      "choices": []
+    },
+    {
+      "id": "c2_close",
+      "bgm": "village",
+      "cg": "",
+      "nodes": [
+        { "speaker": "Ranga", "portrait": "ranga", "expression": "smile", "side": "right", "motion": "slide_in", "voice": "deep", "text": "Master! My pack swears loyalty. Please—grant us names to carry in your storm!" },
+        { "speaker": "Rimuru", "portrait": "rimuru_slime", "expression": "determined", "side": "left", "motion": "hop", "voice": "slime", "text": "Your name is Ranga. And you elders and scouts—Rigurd, Gobta—let's turn this village into a real home." },
+        { "speaker": "Great Sage", "portrait": "great_sage", "expression": "neutral", "side": "center_holo", "motion": "pulse", "voice": "sage_chime", "text": "Naming complete. Party Assist [Ranga] unlocked. Stronghold upgraded to Tier 2." }
+      ],
+      "choices": []
+    }
+  ]
+}

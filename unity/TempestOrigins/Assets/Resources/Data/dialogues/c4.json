@@ -1,0 +1,28 @@
+{
+  "actId": "c4",
+  "conversations": [
+    {
+      "id": "c4_open",
+      "bgm": "cave",
+      "cg": "",
+      "nodes": [
+        { "speaker": "Shizu", "portrait": "shizu", "expression": "masked", "side": "right", "motion": "slide_in", "voice": "soft", "text": "You were from Japan too? That lantern scent... it feels like another lifetime." },
+        { "speaker": "Rimuru", "portrait": "rimuru_slime", "expression": "smile", "side": "left", "motion": "hop", "voice": "slime", "text": "I can show you the city I remembered. No flames, no war—just rain, coffee, and quiet streets." },
+        { "speaker": "Shizu", "portrait": "shizu", "expression": "sad_worried", "side": "right", "motion": "shake_subtle", "voice": "soft", "text": "No—my mask! Ifrit is waking up! Everyone, stand back—!" },
+        { "speaker": "Ifrit", "portrait": "ifrit", "expression": "angry", "side": "right", "motion": "shake", "voice": "deep", "text": "BURN TO ASH! I WILL NOT RETURN TO THE CAGE!" }
+      ],
+      "choices": []
+    },
+    {
+      "id": "c4_close",
+      "bgm": "cave",
+      "cg": "",
+      "nodes": [
+        { "speaker": "Shizu", "portrait": "shizu", "expression": "smile", "side": "right", "motion": "none", "voice": "soft", "text": "Thank you, Rimuru. Take my memory inside you... I don't want to vanish into a world that forgot me." },
+        { "speaker": "Rimuru", "portrait": "rimuru_human", "expression": "sad_worried", "side": "left", "motion": "slide_in", "voice": "slime", "text": "I promise, Shizu. I'll find the children you left behind—and the man who summoned you." },
+        { "speaker": "Great Sage", "portrait": "great_sage", "expression": "neutral", "side": "center_holo", "motion": "pulse", "voice": "sage_chime", "text": "Unique Skill Predator absorbed Ifrit and Shizue Izawa. Mimicry: Human Form unlocked. Anti-Magic Mask acquired." }
+      ],
+      "choices": []
+    }
+  ]
+}

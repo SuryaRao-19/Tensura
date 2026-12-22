@@ -1,0 +1,27 @@
+{
+  "actId": "c7",
+  "conversations": [
+    {
+      "id": "c7_open",
+      "bgm": "boss",
+      "cg": "",
+      "nodes": [
+        { "speaker": "Gelmud", "portrait": "gelmud", "expression": "neutral", "side": "right", "motion": "shake_subtle", "voice": "young", "text": "Become my Demon Lord, Orc Lord! Devour them all!" },
+        { "speaker": "Orc Disaster", "portrait": "geld_orc", "expression": "neutral", "side": "right", "motion": "shake", "voice": "deep", "text": "...Hungry. So hungry I can no longer remember my people's faces..." },
+        { "speaker": "Rimuru", "portrait": "rimuru_human", "expression": "determined", "side": "left", "motion": "none", "voice": "slime", "text": "He isn't evil—he's drowning in everyone else's starvation. Great Sage, prepare Predator! I'll swallow his hunger whole." }
+      ],
+      "choices": []
+    },
+    {
+      "id": "c7_close",
+      "bgm": "village",
+      "cg": "",
+      "nodes": [
+        { "speaker": "Orc Disaster", "portrait": "geld_orc", "expression": "neutral", "side": "right", "motion": "slump", "voice": "deep", "text": "Thank you... the pain is gone. My sins are forgiven inside your storm..." },
+        { "speaker": "Rimuru", "portrait": "rimuru_human", "expression": "sad_worried", "side": "left", "motion": "none", "voice": "slime", "text": "Rest well. Your people will live beside us in Tempest—no one starves again." },
+        { "speaker": "Great Sage", "portrait": "great_sage", "expression": "neutral", "side": "center_holo", "motion": "pulse", "voice": "sage_chime", "text": "Predator and Starved merged. Unique Skill GLUTTONY unlocked! High Orc peace treaty signed." }
+      ],
+      "choices": []
+    }
+  ]
+}

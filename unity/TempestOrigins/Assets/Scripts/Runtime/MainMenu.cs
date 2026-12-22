@@ -140,36 +140,48 @@ namespace TempestOrigins.Runtime
 
         private void Chapters()
         {
-            Begin("Chapter Select", Home, 1110);
-            Text(ui.Page, "Replay from the start of an Act. Story checkpoints stay unchanged.", 70, 190, 925, 54, 21, Muted);
+            Begin("Chapter Select  ·  Season 1 (Ep 1–24)", Home, 1110);
+            Text(ui.Page, "Acts 00–01: Full HD-2D Cave Exploration   •   Acts 02–11: Full Story + JRPG Boss Arcs.", 70, 190, 960, 54, 20, Muted);
             for (int i = 0; i < SeasonMenu.Titles.Length; i++)
             {
                 int act = i;
-                string tag = act > model.Highest ? "   /   Locked" : act > 1 ? "   /   World pending" : "";
-                ui.Button($"{act:00}    {SeasonMenu.Titles[i]}{tag}", 70 + 490*(i/6), 266 + 73*(i%6), 468, 62,
-                    model.CanReplay(act) ? () => status.text = kernel.Play(model.Replay(act, Difficulty), replay: true) : null);
+                string tag = act <= 1 ? "   /   Explore" : "   /   Story + Boss";
+                Action invoke = act <= 1
+                    ? () => status.text = kernel.Play(model.Replay(act, Difficulty), replay: true)
+                    : () => ActLaunchContext.Launch(act);
+                ui.Button($"{act:00}    {SeasonMenu.Titles[i]}{tag}", 70 + 490*(i/6), 266 + 73*(i%6), 468, 62, invoke, primary: act == 0 || act == 11);
             }
             End();
         }
 
         private void BossTrials()
         {
-            Begin("Boss Trials  ·  JRPG Mode", Home, 980);
+            Begin("Boss Trials  ·  JRPG Mode", Home, 1140);
             Text(ui.Page, "Side-view HD-2D Boss Battles with Break Shields, Timed Hits, and Active Parry / Dodge rings.",
-                70, 190, 860, 50, 20, Muted);
+                70, 190, 980, 44, 19, Muted);
             var bosses = new (string Id, string Title, string Hint)[]
             {
-                ("black_serpent", "Black Serpent — Abyssal Fang", "Act 01  •  4 Shields  •  Venom Fang & Coil Sweep"),
-                ("ifrit", "Ifrit — Superior Spirit of Flame", "Act 04  •  6 Shields  •  3 Phases & Flare Circle"),
-                ("orc_disaster", "Orc Disaster — Geld the Starved", "Act 07  •  8 Shields  •  Starved Aura & Gluttony"),
-                ("gazel", "King Gazel Dwargo — Sword King", "Act 08  •  5 Shields  •  4-Beat Heron Parry Duel")
+                ("black_serpent", "Black Serpent", "Act 01 • 4 Shields • Venom"),
+                ("direwolf_alpha", "Direwolf Alpha", "Act 02 • 4 Shields • Gale"),
+                ("armorsaurus", "Armorsaurus", "Act 03 • 6 Shields • Armor"),
+                ("ifrit", "Ifrit — Flame Spirit", "Act 04 • 6 Shields • 3 Phases"),
+                ("ogre_vanguard", "Ogre Vanguard", "Act 05 • 6 Shields • Tag Duel"),
+                ("gabiru", "Gabiru", "Act 06 • 4 Shields • Parry"),
+                ("orc_disaster", "Orc Disaster (Geld)", "Act 07 • 8 Shields • Gluttony"),
+                ("gazel", "King Gazel Dwargo", "Act 08 • 5 Shields • 4-Beat Duel"),
+                ("milim", "Milim Nava", "Act 09 • Honey Gambit!"),
+                ("charybdis", "Charybdis", "Act 10 • 9 Shields • Sky Calamity"),
+                ("elemental_colossus", "Elemental Colossus", "Act 11 • 8 Shields • Spirit Trial")
             };
             for (int i = 0; i < bosses.Length; i++)
             {
                 var b = bosses[i];
-                int y = 264 + i * 102;
-                ui.Button(b.Title, 70, y, 740, 58, () => BossLaunchContext.Launch(b.Id, "MainMenu", true), primary: i == 1);
-                Text(ui.Page, b.Hint, 92, y + 60, 700, 30, 16, Gold);
+                int col = i / 6;
+                int row = i % 6;
+                int x = 70 + col * 500;
+                int y = 250 + row * 80;
+                ui.Button(b.Title, x, y, 470, 46, () => BossLaunchContext.Launch(b.Id, "MainMenu", true), primary: b.Id == "ifrit" || b.Id == "charybdis");
+                Text(ui.Page, b.Hint, x + 18, y + 48, 440, 24, 14, Gold);
             }
             End();
         }

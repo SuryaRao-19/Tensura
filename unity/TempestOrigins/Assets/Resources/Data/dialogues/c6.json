@@ -1,0 +1,28 @@
+{
+  "actId": "c6",
+  "conversations": [
+    {
+      "id": "c6_open",
+      "bgm": "cave",
+      "cg": "",
+      "nodes": [
+        { "speaker": "Treyni", "portrait": "treyni", "expression": "neutral", "side": "right", "motion": "slide_in", "voice": "soft", "text": "Ruler of monsters, the Great Forest of Jura cries for aid. Two hundred thousand Orcs march toward the marsh." },
+        { "speaker": "Gabiru", "portrait": "gabiru", "expression": "neutral", "side": "right", "motion": "hop", "voice": "young", "text": "Stand back, weaklings! The great Gabiru shall lead the lizardmen—hey, stop laughing, you slender fool!" },
+        { "speaker": "Souei", "portrait": "souei", "expression": "neutral", "side": "left", "motion": "none", "voice": "deep", "text": "Gelmud is manipulating them from the shadows. One swift lesson will quiet the marsh captain." },
+        { "speaker": "Rimuru", "portrait": "rimuru_human", "expression": "smug_laugh", "side": "left", "motion": "none", "voice": "slime", "text": "All right, Gabiru—show me your best spear thrust. Let's test my parry timing." }
+      ],
+      "choices": []
+    },
+    {
+      "id": "c6_close",
+      "bgm": "village",
+      "cg": "",
+      "nodes": [
+        { "speaker": "Gabiru", "portrait": "gabiru", "expression": "neutral", "side": "right", "motion": "slump", "voice": "young", "text": "Magnificent... Lord Rimuru! The lizardmen stand beside you against the Orc Horde!" },
+        { "speaker": "Treyni", "portrait": "treyni", "expression": "neutral", "side": "right", "motion": "none", "voice": "soft", "text": "The Jura Forest Alliance is sealed. Only the Orc Lord remains." },
+        { "speaker": "Rimuru", "portrait": "rimuru_human", "expression": "determined", "side": "left", "motion": "none", "voice": "slime", "text": "Every ally is in position. Now we end Gelmud's scheme once and for all." }
+      ],
+      "choices": []
+    }
+  ]
+}

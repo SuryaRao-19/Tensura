@@ -1,0 +1,31 @@
+{
+  "id": "gabiru",
+  "name": "Gabiru — Captain of the Marsh",
+  "act": "c6",
+  "arenaBackdrop": "cave_pool",
+  "sprite": "gobta",
+  "frameW": 64,
+  "frameH": 64,
+  "spriteScale": 2.45,
+  "bgmTrack": "boss",
+  "maxHp": 560,
+  "shields": 4,
+  "speed": 106,
+  "weaknesses": ["lightning", "ice", "blunt"],
+  "resistances": ["water"],
+  "predatorThreshold": 0.0,
+  "rewardSkill": "web_trap",
+  "rewardXp": 340,
+  "rewardCoins": 170,
+  "rewardDrops": ["marsh_badge"],
+  "specialWinRule": "honor_duel",
+  "parts": [{ "id": "core", "name": "Gabiru", "hpShare": 1.0, "shields": 4, "weaknesses": ["lightning", "ice", "blunt"] }],
+  "phases": [
+    {
+      "phase": 1, "hpThreshold": 1.0, "banner": "GA-BI-RU! GA-BI-RU!",
+      "attacks": [
+        { "id": "vortex_spear", "name": "Vortex Crash", "ring": "parry_gold", "hits": [0.70, 1.15], "damage": 15, "element": "pierce", "breakOnPerfectParry": 2, "telegraphCue": "slash", "statusApplied": "" }
+      ]
+    }
+  ]
+}

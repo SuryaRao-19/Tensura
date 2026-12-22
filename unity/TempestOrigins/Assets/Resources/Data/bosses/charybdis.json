@@ -1,0 +1,42 @@
+{
+  "id": "charybdis",
+  "name": "Charybdis — Calamity of the Sky",
+  "act": "c10",
+  "arenaBackdrop": "veldora_chamber",
+  "sprite": "veldora_dragon",
+  "frameW": 160,
+  "frameH": 160,
+  "spriteScale": 2.0,
+  "bgmTrack": "boss",
+  "maxHp": 1350,
+  "shields": 9,
+  "speed": 100,
+  "weaknesses": ["lightning", "ice", "fire"],
+  "resistances": ["wind", "water"],
+  "predatorThreshold": 0.18,
+  "rewardSkill": "ultraspeed_regen",
+  "rewardXp": 780,
+  "rewardCoins": 400,
+  "rewardDrops": ["charybdis_core"],
+  "specialWinRule": "",
+  "parts": [
+    { "id": "left_wing", "name": "Left Sky Wing", "hpShare": 0.25, "shields": 3, "weaknesses": ["fire", "lightning"] },
+    { "id": "right_wing", "name": "Right Sky Wing", "hpShare": 0.25, "shields": 3, "weaknesses": ["fire", "lightning"] },
+    { "id": "core", "name": "Phobio Core", "hpShare": 0.50, "shields": 6, "weaknesses": ["ice", "lightning"] }
+  ],
+  "phases": [
+    {
+      "phase": 1, "hpThreshold": 1.0, "banner": "SKY CALAMITY DESCENDS",
+      "attacks": [
+        { "id": "scale_barrage", "name": "Megalodon Scale Volley", "ring": "parry_gold", "hits": [0.64, 1.02, 1.42], "damage": 17, "element": "pierce", "breakOnPerfectParry": 1, "telegraphCue": "slash", "statusApplied": "" }
+      ]
+    },
+    {
+      "phase": 2, "hpThreshold": 0.45, "banner": "PHASE II  ·  INTERFERENCE ROAR",
+      "chargeAttack": "sky_cataclysm", "chargeTurns": 2,
+      "attacks": [
+        { "id": "sky_cataclysm", "name": "Tempest Scale Storm", "ring": "unblockable_hex", "hits": [1.15], "damage": 48, "element": "wind", "breakOnPerfectParry": 0, "telegraphCue": "heavy", "statusApplied": "" }
+      ]
+    }
+  ]
+}

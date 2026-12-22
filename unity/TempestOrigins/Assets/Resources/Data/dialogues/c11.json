@@ -1,0 +1,29 @@
+{
+  "actId": "c11",
+  "conversations": [
+    {
+      "id": "c11_open",
+      "bgm": "village",
+      "cg": "",
+      "nodes": [
+        { "speaker": "Yuuki", "portrait": "yuuki", "expression": "neutral", "side": "right", "motion": "slide_in", "voice": "young", "text": "Another otherworlder? I'm Yuuki, Grandmaster of the Freedom Association. Shizu's Class S kids are waiting for you." },
+        { "speaker": "Kenya", "portrait": "kenya", "expression": "neutral", "side": "right", "motion": "hop", "voice": "young", "text": "Whoa, you're Ms. Shizu's new teacher? Don't worry—we're tough!" },
+        { "speaker": "Chloe", "portrait": "chloe", "expression": "neutral", "side": "right", "motion": "none", "voice": "soft", "text": "That mask... it feels warm, like someone promised to keep us safe." },
+        { "speaker": "Ramiris", "portrait": "ramiris", "expression": "smug_laugh", "side": "right", "motion": "hop", "voice": "young", "text": "Welcome to the Dwelling of the Spirits! Beat Beretta and my Elemental Colossus if you want Superior Spirits!" }
+      ],
+      "choices": []
+    },
+    {
+      "id": "c11_close",
+      "bgm": "village",
+      "cg": "",
+      "nodes": [
+        { "speaker": "Ramiris", "portrait": "ramiris", "expression": "smile", "side": "right", "motion": "hop", "voice": "young", "text": "Whoa, you actually pulled it off! You're the coolest slime alive! Go save those kids!" },
+        { "speaker": "Beretta", "portrait": "beretta", "expression": "neutral", "side": "right", "motion": "none", "voice": "deep", "text": "New vessel accepted. I shall guard Queen Ramiris faithfully." },
+        { "speaker": "Chloe", "portrait": "chloe", "expression": "neutral", "side": "right", "motion": "hop", "voice": "soft", "text": "Thank you, Rimuru-sensei. Your mask fits me just right..." },
+        { "speaker": "Rimuru", "portrait": "rimuru_human", "expression": "smile", "side": "left", "motion": "none", "voice": "slime", "text": "Shizu's wish is finally fulfilled. The sky over Jura is brighter than ever—and our real story has only just begun." }
+      ],
+      "choices": []
+    }
+  ]
+}

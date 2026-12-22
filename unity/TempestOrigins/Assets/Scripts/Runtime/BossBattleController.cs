@@ -103,6 +103,7 @@ namespace TempestOrigins.Runtime
         private int activeHitIndex;
         private float attackElapsed;
         private bool hitResolvedThisWindow;
+        private bool windupChimePlayed;
         private bool pressedParryThisWindow;
         private bool pressedDodgeThisWindow;
         private float parryPressError;
@@ -745,6 +746,7 @@ namespace TempestOrigins.Runtime
         private void ResetHitWindow()
         {
             hitResolvedThisWindow = false;
+            windupChimePlayed = false;
             pressedParryThisWindow = false;
             pressedDodgeThisWindow = false;
             parryPressError = 99f;
@@ -760,6 +762,11 @@ namespace TempestOrigins.Runtime
             float progress = Mathf.Clamp01((attackElapsed - prevTime) / span);
 
             shrinkingRingGo.transform.localScale = Vector3.one * Mathf.Lerp(2.7f, 0.92f, progress);
+            if (!windupChimePlayed && attackElapsed >= hitTime - 0.28f)
+            {
+                windupChimePlayed = true;
+                sfx.Play(activeBossAttack.ring == "dodge_cyan" ? "dodge" : "ui_click", 0.02f);
+            }
 
             bool parryInput = (Keyboard.current != null && (Keyboard.current.leftShiftKey.wasPressedThisFrame || Keyboard.current.rightShiftKey.wasPressedThisFrame))
                 || (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame);
@@ -925,17 +932,19 @@ namespace TempestOrigins.Runtime
             string weakTxt = engine.WeaknessesRevealed ? "WEAK: " + string.Join(" / ", bossDef.weaknesses).ToUpperInvariant() : "WEAK: ???  ([3] Analyze)";
             Text(page, weakTxt, sx + 18, 86, 400, 28, 14, engine.WeaknessesRevealed ? new Color(0.45f, 0.92f, 1f) : Muted, true);
 
-            // Hero Vitals (Bottom Left above deck)
+            // Hero Vitals (Bottom Left above deck) w/ Anime Portrait badge
             Box(page, 38, 566, 360, 126, Panel);
             Box(page, 38, 566, 4, 126, new Color(0.35f, 0.88f, 1f));
-            Text(page, $"RIMURU  •  {engine.Form.ToUpperInvariant()}", 56, 574, 240, 24, 17, Gold, true);
-            Text(page, $"ASSIST: {engine.AssistPips}/{engine.MaxAssistPips}", 278, 576, 110, 22, 14, Purple, true);
-            DrawUiBar(page, 56, 604, 322, 18, heroHpLag / engine.PlayerMaxHp, (float)engine.PlayerHp / engine.PlayerMaxHp, new Color32(60, 210, 130, 255),
+            var heroPort = AnimePortraitLoader.LoadExpression(engine.Form == "human" ? "rimuru_human" : "rimuru_slime", "determined", out _);
+            if (heroPort != null) Art(page, heroPort, 48, 578, 72, 72, Color.white);
+            Text(page, $"RIMURU  •  {engine.Form.ToUpperInvariant()}", 126, 574, 180, 24, 16, Gold, true);
+            Text(page, $"ASSIST: {engine.AssistPips}/{engine.MaxAssistPips}", 288, 576, 100, 22, 13, Purple, true);
+            DrawUiBar(page, 126, 604, 252, 18, heroHpLag / engine.PlayerMaxHp, (float)engine.PlayerHp / engine.PlayerMaxHp, new Color32(60, 210, 130, 255),
                 $"HP {engine.PlayerHp}/{engine.PlayerMaxHp}");
-            DrawUiBar(page, 56, 630, 322, 16, (float)engine.PlayerMp / engine.PlayerMaxMp, (float)engine.PlayerMp / engine.PlayerMaxMp, new Color32(72, 172, 255, 255),
+            DrawUiBar(page, 126, 630, 252, 16, (float)engine.PlayerMp / engine.PlayerMaxMp, (float)engine.PlayerMp / engine.PlayerMaxMp, new Color32(72, 172, 255, 255),
                 $"MP {engine.PlayerMp}/{engine.PlayerMaxMp}");
             string buffTxt = $"{(engine.BarrierActive ? "[BARRIER] " : "")}{(engine.GuardFocusActive ? "[FOCUS] " : "")}{(engine.DodgeBoostActive ? "[BOOST] " : "")}";
-            Text(page, buffTxt == "" ? $"Parries: {engine.PerfectParriesLanded}   •   Breaks: {engine.BreaksTriggered}" : buffTxt, 56, 656, 322, 24, 13, Muted);
+            Text(page, buffTxt == "" ? $"Parries: {engine.PerfectParriesLanded}   •   Breaks: {engine.BreaksTriggered}" : buffTxt, 56, 658, 322, 24, 13, Muted);
 
             // Hint Strip
             Box(page, 418, 654, 1142, 38, new Color32(16, 20, 28, 235));

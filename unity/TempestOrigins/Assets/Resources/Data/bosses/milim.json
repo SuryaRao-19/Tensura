@@ -1,0 +1,32 @@
+{
+  "id": "milim",
+  "name": "Milim Nava — Tyrant of Destruction",
+  "act": "c9",
+  "arenaBackdrop": "tempest_square",
+  "sprite": "ifrit",
+  "frameW": 96,
+  "frameH": 96,
+  "spriteScale": 2.25,
+  "bgmTrack": "boss",
+  "maxHp": 9999,
+  "shields": 8,
+  "speed": 140,
+  "weaknesses": ["water"],
+  "resistances": ["fire", "lightning", "slash", "blunt", "ice"],
+  "predatorThreshold": 0.0,
+  "rewardSkill": "recovery_shield",
+  "rewardXp": 580,
+  "rewardCoins": 300,
+  "rewardDrops": ["honey_jar"],
+  "specialWinRule": "milim_honey",
+  "parts": [{ "id": "core", "name": "Milim Nava", "hpShare": 1.0, "shields": 8, "weaknesses": ["water"] }],
+  "phases": [
+    {
+      "phase": 1, "hpThreshold": 1.0, "banner": "USE [5] ITEMS -> SWEET HONEY!",
+      "attacks": [
+        { "id": "drago_punch", "name": "Playful Drago Punch", "ring": "parry_gold", "hits": [0.60, 0.96], "damage": 18, "element": "blunt", "breakOnPerfectParry": 1, "telegraphCue": "heavy", "statusApplied": "" },
+        { "id": "drago_burst", "name": "Mini Dragon Nova", "ring": "dodge_cyan", "hits": [0.78], "damage": 26, "element": "fire", "breakOnPerfectParry": 1, "telegraphCue": "dodge", "statusApplied": "" }
+      ]
+    }
+  ]
+}

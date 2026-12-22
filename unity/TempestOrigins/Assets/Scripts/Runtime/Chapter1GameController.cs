@@ -163,6 +163,8 @@ namespace TempestOrigins.Runtime
         private GUIStyle _bodyStyle;
         private GUIStyle _smallStyle;
         private ConstellationOverlayUI _constellation;
+        private FieldHudUI _hud;
+        private ShrineOverlayUI _shrineUi;
         private GUIStyle _buttonStyle;
         private GUIStyle _labelStyle;
         private Texture2D _solidTex;
@@ -214,6 +216,16 @@ namespace TempestOrigins.Runtime
             _readLines = new HashSet<string>(kernel?.Active?.ReadDialogue ?? new HashSet<string>());
             _dialogue = new DialogueSession(_readLines);
             _stage = new DialogueStageUI(transform, _dialogue, _settings, _sfx);
+            _hud = new FieldHudUI(
+                transform,
+                _sfx,
+                () => TryPredator(),
+                () => OpenShrineOverlay(),
+                () => { _phase = GamePhase.Settings; _sfx.Play("ui_click"); },
+                () => { _settings.Muted = _sfx.ToggleMute(); GameSettingsService.Save(_settingsPath, _settings); ShowBanner(_settings.Muted ? "Audio Muted" : "Audio Unmuted", 1.5f); },
+                () => Home(),
+                (sid) => { if (_phase == GamePhase.Playing && _room != null) CastSkill(sid, PlayerProgression.ComputeStats(_save.Progression, "slime")); });
+            _shrineUi = new ShrineOverlayUI(transform, _sfx);
             var tree = kernel?.Tree;
             if (tree != null)
             {
@@ -787,8 +799,35 @@ namespace TempestOrigins.Runtime
 
             if (_constellation != null && _constellation.IsOpen)
             {
+                _hud?.SetVisible(false);
                 _constellation.Tick();
                 return;
+            }
+            if (_hud != null)
+            {
+                bool showHud = _phase == GamePhase.Playing && _room != null;
+                _hud.SetVisible(showHud);
+                if (showHud)
+                {
+                    var d = PlayerProgression.ComputeStats(_save.Progression, "slime");
+                    var marker = Chapter1Data.ObjectiveMarkerPx(_room, _flags, _skills);
+                    Vector2 delta = new Vector2(marker.X - _playerPx.x, marker.Y - _playerPx.y);
+                    string dirArrow = delta.magnitude < 26f ? "● Here" : Mathf.Abs(delta.x) > Mathf.Abs(delta.y) ? (delta.x > 0 ? "→ East" : "← West") : (delta.y > 0 ? "↓ South" : "↑ North");
+                    _hud.UpdateView(
+                        _flags.Contains("pact") ? "RIMURU TEMPEST" : "RIMURU  •  SLIME",
+                        _save.Progression.Level, _save.Progression.Coins,
+                        _hp, _hpLag, d.MaxHp, _mp, d.MaxMp, _sta, d.MaxStamina,
+                        _room.DisplayName, _echoes.Count,
+                        Chapter1Data.ObjectiveText(_room.Id, _flags, _skills),
+                        dirArrow,
+                        _flags.Contains("serpent") ? "Serpent Scale ✓" : "Violet pool optional",
+                        GetInteractHint(),
+                        _bannerTimer > 0f ? _bannerText : "",
+                        _settings.Muted,
+                        _skills.Contains("water_blade"), _skillCooldowns.ContainsKey("water_blade"),
+                        _skills.Contains("body_slam"), _skillCooldowns.ContainsKey("body_slam"),
+                        _skills.Contains("sticky_thread"), _skillCooldowns.ContainsKey("sticky_thread"));
+                }
             }
             switch (_phase)
             {
@@ -806,6 +845,7 @@ namespace TempestOrigins.Runtime
                 case GamePhase.Settings:
                     if (Pressed(Key.Escape) || Pressed(Key.Tab) || Pressed(Key.O))
                     {
+                        _shrineUi?.Close();
                         _phase = GamePhase.Playing;
                         _sfx.Play("ui_click");
                     }
@@ -1130,7 +1170,7 @@ namespace TempestOrigins.Runtime
                 if (_skillCooldowns[k] <= 0f) _skillCooldowns.Remove(k);
             }
 
-            if (Pressed(Key.Tab)) { _phase = GamePhase.Shrine; _sfx.Play("ui_click"); return; }
+            if (Pressed(Key.Tab)) { OpenShrineOverlay(); _sfx.Play("ui_click"); return; }
             if (Pressed(Key.O) || Pressed(Key.Escape)) { _phase = GamePhase.Settings; _sfx.Play("ui_click"); return; }
 
             // Guard & Fresh-press Parry (Shift)
@@ -1689,7 +1729,7 @@ namespace TempestOrigins.Runtime
                     _sta = stats.MaxStamina;
                     _sfx.Play("shrine");
                     if (!PersistSave(true)) return;
-                    _phase = GamePhase.Shrine;
+                    OpenShrineOverlay();
                     ShowBanner(GameKernel.Instance?.Replaying == true ? "Rested in replay" : $"Rested & Saved  —  {_room.DisplayName}", 2.2f);
                     return;
                 case '*':
@@ -1893,16 +1933,15 @@ namespace TempestOrigins.Runtime
             {
                 case GamePhase.ProloguePlatform: DrawPrologueBackdrop(); DrawProloguePlatform(); break;
                 case GamePhase.Playing:
-                    DrawHud();
+                    if (_hud == null) DrawHud();
                     DrawWorldPopups();
                     break;
                 case GamePhase.EchoDuet:
-                    DrawHud();
+                    if (_hud == null) DrawHud();
                     DrawEchoDuet();
                     break;
                 case GamePhase.Shrine:
-                    DrawHud();
-                    DrawShrinePanel();
+                    if (_shrineUi == null || !_shrineUi.IsOpen) DrawShrinePanel();
                     break;
                 case GamePhase.Settings:
                     DrawHud();
@@ -2134,6 +2173,35 @@ namespace TempestOrigins.Runtime
                 AttemptEchoChime();
             }
             if (GUI.Button(new Rect(660, 376, 150, 38), "Leave [Esc]", _buttonStyle)) _phase = GamePhase.Playing;
+        }
+
+        private void OpenShrineOverlay()
+        {
+            _phase = GamePhase.Shrine;
+            if (_shrineUi != null && _room != null)
+            {
+                _shrineUi.Open(
+                    _room.DisplayName,
+                    _save.Progression,
+                    _skills,
+                    _visited,
+                    () => { if (_phase == GamePhase.Shrine) _phase = GamePhase.Playing; },
+                    () =>
+                    {
+                        if (_constellation != null && GameKernel.Instance?.Active != null)
+                        {
+                            PersistSave(false);
+                            _constellation.Open(GameKernel.Instance.Active);
+                        }
+                        else
+                        {
+                            ShowBanner("Launch via Boot / MainMenu to open the Constellation Skill Tree.", 2.6f);
+                            _phase = GamePhase.Playing;
+                        }
+                    },
+                    (rid) => EnterRoom(rid, "+"),
+                    (msg) => { PersistSave(false); ShowBanner(msg, 2.0f); });
+            }
         }
 
         private void DrawShrinePanel()

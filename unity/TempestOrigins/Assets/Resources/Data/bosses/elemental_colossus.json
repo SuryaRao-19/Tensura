@@ -1,0 +1,37 @@
+{
+  "id": "elemental_colossus",
+  "name": "Elemental Colossus — Spirit Trial",
+  "act": "c11",
+  "arenaBackdrop": "veldora_chamber",
+  "sprite": "orc_disaster",
+  "frameW": 96,
+  "frameH": 96,
+  "spriteScale": 2.75,
+  "bgmTrack": "boss",
+  "maxHp": 1220,
+  "shields": 8,
+  "speed": 96,
+  "weaknesses": ["ice", "lightning", "fire"],
+  "resistances": ["blunt", "pierce"],
+  "predatorThreshold": 0.16,
+  "rewardSkill": "tempest_burst",
+  "rewardXp": 880,
+  "rewardCoins": 480,
+  "rewardDrops": ["spirit_prism"],
+  "specialWinRule": "",
+  "parts": [{ "id": "core", "name": "Colossus Core", "hpShare": 1.0, "shields": 8, "weaknesses": ["ice", "lightning", "fire"] }],
+  "phases": [
+    {
+      "phase": 1, "hpThreshold": 1.0, "banner": "DWELLING OF THE SPIRITS",
+      "attacks": [
+        { "id": "astral_fist", "name": "Astral Golem Slam", "ring": "parry_gold", "hits": [0.74, 1.24], "damage": 21, "element": "blunt", "breakOnPerfectParry": 2, "telegraphCue": "heavy", "statusApplied": "" }
+      ]
+    },
+    {
+      "phase": 2, "hpThreshold": 0.48, "banner": "PHASE II  ·  PRISMATIC NOVA",
+      "attacks": [
+        { "id": "prism_beam", "name": "Superior Spirit Beam", "ring": "dodge_cyan", "hits": [0.80], "damage": 32, "element": "void", "breakOnPerfectParry": 1, "telegraphCue": "cast", "statusApplied": "" }
+      ]
+    }
+  ]
+}

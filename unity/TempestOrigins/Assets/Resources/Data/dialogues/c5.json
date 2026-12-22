@@ -1,0 +1,28 @@
+{
+  "actId": "c5",
+  "conversations": [
+    {
+      "id": "c5_open",
+      "bgm": "cave",
+      "cg": "",
+      "nodes": [
+        { "speaker": "Benimaru", "portrait": "benimaru", "expression": "angry", "side": "right", "motion": "slide_in", "voice": "deep", "text": "You wear a white mask just like the majin who burned our home! Draw your blade!" },
+        { "speaker": "Shuna", "portrait": "shuna", "expression": "sad_worried", "side": "right", "motion": "none", "voice": "soft", "text": "Wait, brother—his magicules don't feel cruel at all..." },
+        { "speaker": "Rimuru", "portrait": "rimuru_human", "expression": "determined", "side": "left", "motion": "none", "voice": "slime", "text": "I'm not your enemy—but if you won't listen until we cross blades, let's keep it brief!" },
+        { "speaker": "Hakurou", "portrait": "hakurou", "expression": "neutral", "side": "right", "motion": "shake_subtle", "voice": "deep", "text": "Heh. Show us your stance, young slime. Let us see whether your steel speaks truth." }
+      ],
+      "choices": []
+    },
+    {
+      "id": "c5_close",
+      "bgm": "village",
+      "cg": "",
+      "nodes": [
+        { "speaker": "Benimaru", "portrait": "benimaru", "expression": "smile", "side": "right", "motion": "none", "voice": "deep", "text": "Forgive our haste. Those Orc invaders carried a majin's crest. Grant us the strength to avenge our village." },
+        { "speaker": "Rimuru", "portrait": "rimuru_human", "expression": "smile", "side": "left", "motion": "hop", "voice": "slime", "text": "Benimaru, Shuna, Shion, Souei, Hakurou, Kurobe—welcome to Tempest. Stronghold Tier 3 unlocked!" },
+        { "speaker": "Great Sage", "portrait": "great_sage", "expression": "neutral", "side": "center_holo", "motion": "pulse", "voice": "sage_chime", "text": "Party Assists unlocked: Benimaru, Shuna, Shion, Souei, Hakurou." }
+      ],
+      "choices": []
+    }
+  ]
+}

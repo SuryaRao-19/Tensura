@@ -1,0 +1,37 @@
+{
+  "id": "ogre_vanguard",
+  "name": "Benimaru & Hakurou — Ogre Vanguard",
+  "act": "c5",
+  "arenaBackdrop": "tempest_square",
+  "sprite": "benimaru",
+  "frameW": 64,
+  "frameH": 64,
+  "spriteScale": 2.75,
+  "bgmTrack": "boss",
+  "maxHp": 820,
+  "shields": 6,
+  "speed": 120,
+  "weaknesses": ["water", "lightning", "ice"],
+  "resistances": ["fire", "slash"],
+  "predatorThreshold": 0.0,
+  "rewardSkill": "tempest_cutter",
+  "rewardXp": 420,
+  "rewardCoins": 210,
+  "rewardDrops": ["ogre_crest"],
+  "specialWinRule": "honor_duel",
+  "parts": [{ "id": "core", "name": "Ogre Vanguard", "hpShare": 1.0, "shields": 6, "weaknesses": ["water", "lightning", "ice"] }],
+  "phases": [
+    {
+      "phase": 1, "hpThreshold": 1.0, "banner": "MISTAKEN HOSTILITY",
+      "attacks": [
+        { "id": "ogre_combo", "name": "Blade & Flare", "ring": "parry_gold", "hits": [0.62, 1.02, 1.44], "damage": 16, "element": "slash", "breakOnPerfectParry": 1, "telegraphCue": "slash", "statusApplied": "" }
+      ]
+    },
+    {
+      "phase": 2, "hpThreshold": 0.50, "banner": "PHASE II  ·  CRIMSON FLARE",
+      "attacks": [
+        { "id": "flare_arc", "name": "Hell Flare Arc", "ring": "dodge_cyan", "hits": [0.78], "damage": 28, "element": "fire", "breakOnPerfectParry": 1, "telegraphCue": "dodge", "statusApplied": "burn" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "actId": "c3",
+  "conversations": [
+    {
+      "id": "c3_open",
+      "bgm": "village",
+      "cg": "",
+      "nodes": [
+        { "speaker": "Gobta", "portrait": "gobta", "expression": "neutral", "side": "right", "motion": "hop", "voice": "young", "text": "So this is Dwargon! Stone gates, giant hammers, and—uh—definitely no trouble here." },
+        { "speaker": "Kaijin", "portrait": "kaijin", "expression": "neutral", "side": "right", "motion": "slide_in", "voice": "deep", "text": "A talking slime looking for master smiths? Ha! Minister Vesta gave me an impossible quota of Magisteel swords." },
+        { "speaker": "Vesta", "portrait": "vesta", "expression": "neutral", "side": "right", "motion": "shake_subtle", "voice": "deep", "text": "A monster inside the Armed Nation? Bring me ore from the sealed mine—or answer to King Gazel's court!" },
+        { "speaker": "Rimuru", "portrait": "rimuru_slime", "expression": "determined", "side": "left", "motion": "hop", "voice": "slime", "text": "Deal. One Armorsaurus hunt coming right up. Kaijin, warm up the forge." }
+      ],
+      "choices": []
+    },
+    {
+      "id": "c3_close",
+      "bgm": "village",
+      "cg": "",
+      "nodes": [
+        { "speaker": "King Gazel", "portrait": "gazel", "expression": "neutral", "side": "right", "motion": "slide_in", "voice": "deep", "text": "Interesting creature. Though I must banish Kaijin's crew to satisfy royal law, keep your eyes on the wider world." },
+        { "speaker": "Kaijin", "portrait": "kaijin", "expression": "neutral", "side": "right", "motion": "hop", "voice": "deep", "text": "Well, Rimuru—looks like your little village just gained four dwarven craftsmen and a brand-new Smithy!" },
+        { "speaker": "Rimuru", "portrait": "rimuru_slime", "expression": "smile", "side": "left", "motion": "hop", "voice": "slime", "text": "Welcome aboard, Kaijin. Let's build something extraordinary." }
+      ],
+      "choices": []
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "armorsaurus",
+  "name": "Armorsaurus — Dwarven Mine Wyrm",
+  "act": "c3",
+  "arenaBackdrop": "cave_entry",
+  "sprite": "crystal_stalker",
+  "frameW": 64,
+  "frameH": 64,
+  "spriteScale": 2.65,
+  "bgmTrack": "boss",
+  "maxHp": 640,
+  "shields": 6,
+  "speed": 80,
+  "weaknesses": ["water", "acid", "blunt"],
+  "resistances": ["slash", "fire"],
+  "predatorThreshold": 0.22,
+  "rewardSkill": "stone_guard",
+  "rewardXp": 300,
+  "rewardCoins": 160,
+  "rewardDrops": ["magisteel_ore"],
+  "specialWinRule": "",
+  "parts": [{ "id": "core", "name": "Armorsaurus", "hpShare": 1.0, "shields": 6, "weaknesses": ["water", "acid", "blunt"] }],
+  "phases": [
+    {
+      "phase": 1, "hpThreshold": 1.0, "banner": "CRYSTAL CARAPACE",
+      "attacks": [
+        { "id": "horn_ram", "name": "Ore Horn Ram", "ring": "parry_gold", "hits": [0.78], "damage": 22, "element": "blunt", "breakOnPerfectParry": 2, "telegraphCue": "heavy", "statusApplied": "" }
+      ]
+    },
+    {
+      "phase": 2, "hpThreshold": 0.45, "banner": "PHASE II  ·  MINE QUAKE",
+      "attacks": [
+        { "id": "quake_slam", "name": "Caverns Shatter", "ring": "unblockable_hex", "hits": [1.05], "damage": 34, "element": "blunt", "breakOnPerfectParry": 0, "telegraphCue": "heavy", "statusApplied": "" }
+      ]
+    }
+  ]
+}

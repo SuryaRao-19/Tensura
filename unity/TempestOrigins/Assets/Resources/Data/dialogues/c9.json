@@ -1,0 +1,27 @@
+{
+  "actId": "c9",
+  "conversations": [
+    {
+      "id": "c9_open",
+      "bgm": "boss",
+      "cg": "",
+      "nodes": [
+        { "speaker": "Milim", "portrait": "milim", "expression": "smug_laugh", "side": "right", "motion": "hop", "voice": "young", "text": "I am Milim Nava, the Tyrant of Destruction! The strongest Demon Lord! You look way too fun to ignore!" },
+        { "speaker": "Shion", "portrait": "shion", "expression": "angry", "side": "left", "motion": "shake_subtle", "voice": "soft", "text": "Step away from Lord Rimuru—!" },
+        { "speaker": "Rimuru", "portrait": "rimuru_human", "expression": "shocked", "side": "left", "motion": "recoil", "voice": "slime", "text": "Whoa, hold on! Great Sage says her magicules are off the charts! Wait... what's that sweet smell in my pouch?" },
+        { "speaker": "Great Sage", "portrait": "great_sage", "expression": "neutral", "side": "center_holo", "motion": "pulse", "voice": "sage_chime", "text": "Tactical proposal: Survive her strikes, then select [5] Items -> Sweet Honey." }
+      ],
+      "choices": []
+    },
+    {
+      "id": "c9_close",
+      "bgm": "village",
+      "cg": "",
+      "nodes": [
+        { "speaker": "Milim", "portrait": "milim", "expression": "smile", "side": "right", "motion": "hop", "voice": "young", "text": "WHOAAA! What IS this golden nectar?! Okay, Rimuru—you're officially my BESTIE! I'm moving in!" },
+        { "speaker": "Rimuru", "portrait": "rimuru_slime", "expression": "smug_laugh", "side": "left", "motion": "hop", "voice": "slime", "text": "Crisis averted by honey. Honestly, that might be my proudest boss victory yet." }
+      ],
+      "choices": []
+    }
+  ]
+}

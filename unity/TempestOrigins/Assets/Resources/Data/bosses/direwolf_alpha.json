@@ -1,0 +1,37 @@
+{
+  "id": "direwolf_alpha",
+  "name": "Direwolf Alpha — Fang of Jura",
+  "act": "c2",
+  "arenaBackdrop": "tempest_square",
+  "sprite": "direwolf",
+  "frameW": 80,
+  "frameH": 64,
+  "spriteScale": 2.45,
+  "bgmTrack": "boss",
+  "maxHp": 540,
+  "shields": 4,
+  "speed": 116,
+  "weaknesses": ["fire", "pierce", "slash"],
+  "resistances": ["wind"],
+  "predatorThreshold": 0.25,
+  "rewardSkill": "wolf_charge",
+  "rewardXp": 240,
+  "rewardCoins": 120,
+  "rewardDrops": ["direwolf_pelt"],
+  "specialWinRule": "",
+  "parts": [{ "id": "core", "name": "Direwolf Alpha", "hpShare": 1.0, "shields": 4, "weaknesses": ["fire", "pierce", "slash"] }],
+  "phases": [
+    {
+      "phase": 1, "hpThreshold": 1.0, "banner": "PACK LEADER CHARGE",
+      "attacks": [
+        { "id": "fang_rush", "name": "Tempest Fang Rush", "ring": "parry_gold", "hits": [0.64, 1.08], "damage": 16, "element": "slash", "breakOnPerfectParry": 1, "telegraphCue": "slash", "statusApplied": "" }
+      ]
+    },
+    {
+      "phase": 2, "hpThreshold": 0.50, "banner": "PHASE II  ·  HOWL OF THE PACK",
+      "attacks": [
+        { "id": "gale_leap", "name": "Gale Howl Sweep", "ring": "dodge_cyan", "hits": [0.76], "damage": 24, "element": "wind", "breakOnPerfectParry": 1, "telegraphCue": "dodge", "statusApplied": "" }
+      ]
+    }
+  ]
+}

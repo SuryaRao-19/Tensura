@@ -1,0 +1,28 @@
+{
+  "actId": "c10",
+  "conversations": [
+    {
+      "id": "c10_open",
+      "bgm": "boss",
+      "cg": "",
+      "nodes": [
+        { "speaker": "Phobio", "portrait": "phobio", "expression": "neutral", "side": "right", "motion": "shake", "voice": "deep", "text": "No—my pride gave Charybdis a vessel! Escape while you still can!" },
+        { "speaker": "Treyni", "portrait": "treyni", "expression": "neutral", "side": "left", "motion": "slide_in", "voice": "soft", "text": "The Calamity of the Sky has awakened from Veldora's leaked magicules! Its scales block ordinary magic!" },
+        { "speaker": "Milim", "portrait": "milim", "expression": "determined", "side": "left", "motion": "hop", "voice": "young", "text": "Hey Rimuru! Save Phobio if you can—I'll leave the opening round to you!" },
+        { "speaker": "Rimuru", "portrait": "rimuru_human", "expression": "determined", "side": "left", "motion": "none", "voice": "slime", "text": "Target the wings first, parry the scale storm, and pull Phobio free from the core!" }
+      ],
+      "choices": []
+    },
+    {
+      "id": "c10_close",
+      "bgm": "village",
+      "cg": "",
+      "nodes": [
+        { "speaker": "Youm", "portrait": "youm", "expression": "neutral", "side": "right", "motion": "hop", "voice": "deep", "text": "Hey, guess who's taking credit as the Champion who saved the forest? Leave the rumors to me, boss!" },
+        { "speaker": "Phobio", "portrait": "phobio", "expression": "neutral", "side": "right", "motion": "slump", "voice": "deep", "text": "I owe you my life, Rimuru. Demon Lord Carrion will honor this debt." },
+        { "speaker": "Great Sage", "portrait": "great_sage", "expression": "neutral", "side": "center_holo", "motion": "pulse", "voice": "sage_chime", "text": "Charybdis core analyzed. Ultraspeed Regeneration node unlocked." }
+      ],
+      "choices": []
+    }
+  ]
+}

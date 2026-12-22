@@ -27,8 +27,9 @@ namespace TempestOrigins.EditorTools
         private const string ScenePath = "Assets/Scenes/Sanctuary.unity";
         private const string Chapter1ScenePath = "Assets/Scenes/Chapter1.unity";
         private const string BossBattleScenePath = "Assets/Scenes/BossBattle.unity";
+        private const string ActStageScenePath = "Assets/Scenes/ActStage.unity";
         private const string BuildOutputPath = "../../builds/TempestOrigins.exe";
-        private static string[] Routes => new[] { "Assets/Scenes/Boot.unity", "Assets/Scenes/MainMenu.unity", "Assets/Scenes/WorldStage.unity", BossBattleScenePath, Chapter1ScenePath, ScenePath };
+        private static string[] Routes => new[] { "Assets/Scenes/Boot.unity", "Assets/Scenes/MainMenu.unity", "Assets/Scenes/WorldStage.unity", ActStageScenePath, BossBattleScenePath, Chapter1ScenePath, ScenePath };
         private static void RegisterScenes()
         {
             EditorBuildSettings.scenes = Routes.Where(File.Exists).Select(path => new EditorBuildSettingsScene(path, true)).ToArray();
@@ -248,7 +249,24 @@ namespace TempestOrigins.EditorTools
         public static void BuildBossAndWindows()
         {
             BuildBossBattleScene();
+            BuildActStageScene();
             BuildWindows();
+        }
+
+        [MenuItem("Tempest Origins/Build Act Stage Scene (Acts 02-11)")]
+        public static void BuildActStageScene()
+        {
+            ConfigureUrp2D();
+            if (!Directory.Exists("Assets/Scenes"))
+                Directory.CreateDirectory("Assets/Scenes");
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var go = new GameObject("ActCampaign");
+            go.AddComponent<ActCampaignController>();
+            EditorSceneManager.SaveScene(scene, ActStageScenePath);
+            RegisterScenes();
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("[Tempest Origins] ActStage.unity built & registered!");
         }
 
         [MenuItem("Tempest Origins/3. Build Windows x64 Standalone")]

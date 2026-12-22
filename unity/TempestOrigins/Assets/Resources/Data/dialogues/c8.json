@@ -1,0 +1,26 @@
+{
+  "actId": "c8",
+  "conversations": [
+    {
+      "id": "c8_open",
+      "bgm": "village",
+      "cg": "",
+      "nodes": [
+        { "speaker": "King Gazel", "portrait": "gazel", "expression": "neutral", "side": "right", "motion": "slide_in", "voice": "deep", "text": "So you felled an Orc Disaster and forged a forest alliance. Draw your blade, Rimuru Tempest—let us test whether your soul is noble or cruel!" },
+        { "speaker": "Vesta", "portrait": "vesta", "expression": "neutral", "side": "right", "motion": "none", "voice": "deep", "text": "Stand strong, Rimuru! I owe you my second chance in Dwargon!" },
+        { "speaker": "Rimuru", "portrait": "rimuru_human", "expression": "determined", "side": "left", "motion": "none", "voice": "slime", "text": "An honor duel with the Sword King? Time to trust my parry instincts against his Heron Strike." }
+      ],
+      "choices": []
+    },
+    {
+      "id": "c8_close",
+      "bgm": "village",
+      "cg": "",
+      "nodes": [
+        { "speaker": "King Gazel", "portrait": "gazel", "expression": "neutral", "side": "right", "motion": "none", "voice": "deep", "text": "Ha! You read my Heavenly Sword! Hear me, Jura—from this day, Dwargon recognizes the Jura Tempest Federation as an equal ally!" },
+        { "speaker": "Rimuru", "portrait": "rimuru_human", "expression": "smile", "side": "left", "motion": "hop", "voice": "slime", "text": "Tempest is officially on the map! Stronghold Tier 4 achieved!" }
+      ],
+      "choices": []
+    }
+  ]
+}
