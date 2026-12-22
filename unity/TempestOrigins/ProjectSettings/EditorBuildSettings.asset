@@ -18,6 +18,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Chapter2.unity
     guid: 24b50161bd1c10a45984deeb0e1aaad2
   - enabled: 1
+    path: Assets/Scenes/Chapter3.unity
+    guid: d5de40ffc517cb745ad75784affe24c8
+  - enabled: 1
     path: Assets/Scenes/ActStage.unity
     guid: 0525c7227c34dd240b819d8fcce2ade1
   - enabled: 1

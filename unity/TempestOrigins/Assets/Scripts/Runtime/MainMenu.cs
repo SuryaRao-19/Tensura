@@ -146,13 +146,15 @@ namespace TempestOrigins.Runtime
             for (int i = 0; i < SeasonMenu.Titles.Length; i++)
             {
                 int act = i;
-                string tag = act <= 2 ? "   /   Explore" : "   /   Story + Boss";
+                string tag = act <= 3 ? "   /   Explore" : "   /   Story + Boss";
                 Action invoke = act <= 1
                     ? () => status.text = kernel.Play(model.Replay(act, Difficulty), replay: true)
                     : act == 2
                         ? () => { if (GameKernel.Instance != null) GameKernel.Instance.Transition.Go("Chapter2"); else SceneManager.LoadScene("Chapter2"); }
-                        : () => ActLaunchContext.Launch(act);
-                ui.Button($"{act:00}    {SeasonMenu.Titles[i]}{tag}", 70 + 490*(i/6), 266 + 73*(i%6), 468, 62, invoke, primary: act == 0 || act == 2 || act == 11);
+                        : act == 3
+                            ? () => { if (GameKernel.Instance != null) GameKernel.Instance.Transition.Go("Chapter3"); else SceneManager.LoadScene("Chapter3"); }
+                            : () => ActLaunchContext.Launch(act);
+                ui.Button($"{act:00}    {SeasonMenu.Titles[i]}{tag}", 70 + 490*(i/6), 266 + 73*(i%6), 468, 62, invoke, primary: act == 0 || act == 3 || act == 11);
             }
             End();
         }

@@ -281,8 +281,9 @@ namespace TempestOrigins.Runtime
                     if (closingAfterBoss)
                     {
                         closingAfterBoss = false;
-                        ShowBanner("Chapter 2 Complete! Opening Act 03: Dwargon...", 2.8f);
-                        ActLaunchContext.Launch(3);
+                        ShowBanner("Chapter 2 Complete! Opening Chapter 3: Dwargon...", 2.8f);
+                        if (GameKernel.Instance != null) GameKernel.Instance.Transition.Go("Chapter3");
+                        else SceneManager.LoadScene("Chapter3");
                         return;
                     }
                 }
@@ -425,7 +426,8 @@ namespace TempestOrigins.Runtime
                 }
                 else
                 {
-                    ActLaunchContext.Launch(3);
+                    if (GameKernel.Instance != null) GameKernel.Instance.Transition.Go("Chapter3");
+                    else SceneManager.LoadScene("Chapter3");
                 }
                 return;
             }
