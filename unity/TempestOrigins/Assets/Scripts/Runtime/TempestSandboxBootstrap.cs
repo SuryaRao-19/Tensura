@@ -7,10 +7,10 @@ using UnityEngine.Rendering.Universal;
 namespace TempestOrigins.Runtime
 {
     /// <summary>
-    /// Self-contained first playable URP 2D/HD-2D Sanctuary arena for Unity 6.7.
-    /// Zero missing prefabs required: generates stone ground tiles, shrine lights,
-    /// playable Rimuru (slime/human toggle), sparring Cave Beetle, poison hazard,
-    /// Gluttony orb absorption, JRPG anime-portrait dialogue, and 12-page Shrine UI.
+    /// Playable URP 2D/HD-2D Sanctuary arena for Unity 6.7 LTS.
+    /// Uses real animated HD-2D sprite sheets, painted cavern backdrops, URP Light2D,
+    /// hitstop/screen-shake/slash arcs/afterimages/decals, procedural SFX,
+    /// QHD-safe 1280x720 scaled HUD, 13 anime portraits, and 12-page Shrine UI.
     /// </summary>
     public sealed class TempestSandboxBootstrap : MonoBehaviour
     {
@@ -31,6 +31,17 @@ namespace TempestOrigins.Runtime
             public float Duration;
         }
 
+        private sealed class VfxSprite
+        {
+            public GameObject Go;
+            public SpriteRenderer Sr;
+            public Color StartColor;
+            public Vector3 StartScale;
+            public Vector3 EndScale;
+            public float Life;
+            public float Duration;
+        }
+
         private sealed class FloatingNote
         {
             public Vector3 WorldPos;
@@ -40,24 +51,52 @@ namespace TempestOrigins.Runtime
             public float Duration;
         }
 
+        private static readonly string[] Environments =
+        {
+            "cave_pool", "veldora_chamber", "cave_entry", "cave_depths", "serpent_pit"
+        };
+
+        private static readonly (string Key, string Label, string Tier, int MaxHp, int FrameW, int FrameH, float Scale, string WalkClip, int WalkFrames)[] FoeWaves =
+        {
+            ("direwolf", "Star-Fang Wolf", "normal", 110, 80, 64, 1.05f, "run", 4),
+            ("goblin_scout", "Jura Raider", "elite", 145, 64, 64, 1.15f, "walk", 4),
+            ("ifrit", "Ifrit, Lord of Flame", "boss", 240, 96, 96, 1.35f, "cast", 4)
+        };
+
+        private const float VirtualW = 1280f;
+        private const float VirtualH = 720f;
+        private const int MaxDecals = 18;
+
         private ProgressionData _progression;
         private CombatState _combat;
-        private Dictionary<string, int> _bag = new Dictionary<string, int>();
+        private readonly Dictionary<string, int> _bag = new Dictionary<string, int>();
         private SkillCatalog _skills;
+        private ProceduralSfx _sfx;
         private string _form = "slime";
         private readonly List<string> _knownSkills = new List<string>
         {
             "water_blade", "acid_shot", "body_slam", "lightning_arc", "fire_bolt"
         };
 
+        private SpriteRenderer _bgRenderer;
+        private int _envIdx;
+
         private Transform _heroTf;
+        private Hd2dSpriteAnimator _heroAnim;
         private SpriteRenderer _heroSprite;
         private SpriteRenderer _heroAura;
         private Vector2 _heroAim = Vector2.right;
         private bool _lockedOn;
+        private float _afterimageTimer;
+        private float _attackAnimLeft;
+
+        private Transform _shunaTf;
+        private Hd2dSpriteAnimator _shunaAnim;
 
         private Transform _foeTf;
+        private Hd2dSpriteAnimator _foeAnim;
         private SpriteRenderer _foeSprite;
+        private int _waveIdx;
         private int _foeHp = 110;
         private int _foeMaxHp = 110;
         private float _foeTelegraph;
@@ -72,9 +111,12 @@ namespace TempestOrigins.Runtime
         private Light2D _shrineLight;
         private Light2D _heroLight;
         private Light2D _foeLight;
+        private readonly List<Transform> _wisps = new List<Transform>();
 
         private readonly List<Projectile> _projectiles = new List<Projectile>();
         private readonly List<AbsorbOrb> _orbs = new List<AbsorbOrb>();
+        private readonly List<VfxSprite> _vfx = new List<VfxSprite>();
+        private readonly List<GameObject> _decals = new List<GameObject>();
         private readonly List<FloatingNote> _notes = new List<FloatingNote>();
         private readonly float[] _skillCooldowns = new float[5];
 
@@ -84,19 +126,23 @@ namespace TempestOrigins.Runtime
         private ShrinePage _shrinePage = ShrinePage.CodexAndBonds;
         private int _shrineCursor;
         private string _shrineSlot = string.Empty;
-        private string _toast = "Great Sage   /   Move: WASD · Dodge: Space · Slash: J · Charge: K · Parry: Shift · Skills: 1-5";
+        private string _toast = "Great Sage   /   WASD Move · Space Dodge · J Slash · K Heavy · Shift Parry · 1-5 Skills · B Scene";
         private float _toastTimer = 6.5f;
-        private int _codexIdx;
 
         private Sprite _circleSprite;
+        private Sprite _ringSprite;
+        private Sprite _slashSprite;
         private Sprite _squareSprite;
         private Texture2D _solidTex;
         private float _animTime;
+        private float _hitstop;
+        private float _shake;
+        private Vector3 _camBasePos = new Vector3(0f, 0f, -10f);
         private int _lastProcessedStrikeSerial = -1;
         private float _poisonHazardTick;
 
         private static readonly Color BgObsidian = new Color(0.043f, 0.051f, 0.063f, 1f);
-        private static readonly Color CardObsidian = new Color(0.090f, 0.106f, 0.133f, 0.96f);
+        private static readonly Color CardObsidian = new Color(0.090f, 0.106f, 0.133f, 0.94f);
         private static readonly Color BorderSlate = new Color(0.188f, 0.212f, 0.239f, 1f);
         private static readonly Color Violet = new Color(0.545f, 0.361f, 0.965f, 1f);
         private static readonly Color VioletLight = new Color(0.655f, 0.545f, 0.980f, 1f);
@@ -104,8 +150,7 @@ namespace TempestOrigins.Runtime
         private static readonly Color Cyan = new Color(0.447f, 1.000f, 0.976f, 1f);
         private static readonly Color Danger = new Color(1.000f, 0.596f, 0.541f, 1f);
         private static readonly Color Ink = new Color(0.941f, 0.965f, 0.988f, 1f);
-        private static readonly Color SlimeBlue = new Color(0.26f, 0.72f, 0.98f, 1f);
-        private static readonly Color PoisonGreen = new Color(0.44f, 0.86f, 0.22f, 0.55f);
+        private static readonly Color PoisonGreen = new Color(0.44f, 0.86f, 0.22f, 0.52f);
 
         private void Awake()
         {
@@ -114,7 +159,11 @@ namespace TempestOrigins.Runtime
             _solidTex.Apply();
 
             _circleSprite = CreateCircleSprite(64);
+            _ringSprite = CreateRingSprite(128, 5);
+            _slashSprite = CreateSlashArcSprite(96);
             _squareSprite = CreateSquareSprite(32);
+
+            _sfx = gameObject.AddComponent<ProceduralSfx>();
 
             var skillAsset = Resources.Load<TextAsset>("Data/skills");
             _skills = SkillCatalog.FromJson(skillAsset != null ? skillAsset.text : "[]");
@@ -130,7 +179,7 @@ namespace TempestOrigins.Runtime
 
             BuildArena();
             BuildHero();
-            BuildShrine();
+            BuildShrineAndShuna();
             BuildPoisonHazard();
             BuildFoe();
 
@@ -140,6 +189,7 @@ namespace TempestOrigins.Runtime
                 cam.orthographic = true;
                 cam.orthographicSize = 5.2f;
                 cam.backgroundColor = BgObsidian;
+                _camBasePos = cam.transform.position;
             }
         }
 
@@ -148,157 +198,248 @@ namespace TempestOrigins.Runtime
             var root = new GameObject("SanctuaryArena").transform;
             root.SetParent(transform, false);
 
-            // Alternating obsidian stone tiles with subtle violet edge sheen
-            for (int x = -8; x <= 8; x++)
-            {
-                for (int y = -5; y <= 5; y++)
-                {
-                    var go = new GameObject($"Tile_{x}_{y}");
-                    go.transform.SetParent(root, false);
-                    go.transform.position = new Vector3(x, y, 1f);
-                    var sr = go.AddComponent<SpriteRenderer>();
-                    sr.sprite = _squareSprite;
-                    bool alt = ((x + y) & 1) == 0;
-                    bool border = Mathf.Abs(x) == 8 || Mathf.Abs(y) == 5;
-                    sr.color = border
-                        ? new Color(0.11f, 0.12f, 0.17f, 1f)
-                        : alt ? new Color(0.068f, 0.078f, 0.105f, 1f) : new Color(0.056f, 0.064f, 0.088f, 1f);
-                    sr.sortingOrder = -10;
-                    go.transform.localScale = Vector3.one * 0.96f;
-                }
-            }
+            // Real painted cavern backdrop
+            var bgGo = new GameObject("CavernBackdrop");
+            bgGo.transform.SetParent(root, false);
+            bgGo.transform.position = new Vector3(0f, 0f, 2f);
+            _bgRenderer = bgGo.AddComponent<SpriteRenderer>();
+            _bgRenderer.sortingOrder = -20;
+            ApplyEnvironment(_envIdx);
 
-            // Central rune ring
+            // Subtle rune ring around center arena
             var ring = new GameObject("SanctuaryRuneRing");
             ring.transform.SetParent(root, false);
-            ring.transform.position = new Vector3(0f, 0f, 0.5f);
+            ring.transform.position = new Vector3(0f, -0.35f, 0.5f);
             var rsr = ring.AddComponent<SpriteRenderer>();
-            rsr.sprite = CreateRingSprite(128, 5);
-            rsr.color = new Color(0.545f, 0.361f, 0.965f, 0.25f);
+            rsr.sprite = _ringSprite;
+            rsr.color = new Color(0.545f, 0.361f, 0.965f, 0.24f);
             rsr.sortingOrder = -8;
-            ring.transform.localScale = Vector3.one * 4.5f;
+            ring.transform.localScale = new Vector3(5.6f, 3.8f, 1f);
 
-            // Corner magicule lanterns with URP Light2D
+            // Floating ember wisps + URP Light2D lanterns
             Vector3[] lanternPositions =
             {
-                new Vector3(-6.2f, 3.4f, 0f),
-                new Vector3(6.2f, 3.4f, 0f),
-                new Vector3(-6.2f, -3.4f, 0f),
-                new Vector3(6.2f, -3.4f, 0f)
+                new Vector3(-6.2f, 3.1f, 0f),
+                new Vector3(6.2f, 3.1f, 0f),
+                new Vector3(-6.2f, -3.0f, 0f),
+                new Vector3(6.2f, -3.0f, 0f)
             };
             for (int i = 0; i < lanternPositions.Length; i++)
             {
-                var lgo = new GameObject($"MagiculeLantern_{i}");
-                lgo.transform.SetParent(root, false);
-                lgo.transform.position = lanternPositions[i];
-                var sr = lgo.AddComponent<SpriteRenderer>();
-                sr.sprite = _circleSprite;
-                sr.color = i % 2 == 0 ? Cyan : VioletLight;
-                sr.sortingOrder = 1;
-                lgo.transform.localScale = Vector3.one * 0.36f;
+                var wgo = new GameObject($"EmberWisp_{i}");
+                wgo.transform.SetParent(root, false);
+                wgo.transform.position = lanternPositions[i];
+                var anim = wgo.AddComponent<Hd2dSpriteAnimator>();
+                anim.Initialize("ember_wisp", 48, 48,
+                    new Dictionary<string, (int, int, float)> { ["float"] = (0, 4, 8f) }, 42f);
+                anim.SetColor(i % 2 == 0 ? Cyan : VioletLight);
+                anim.SetSortingOrder(6);
 
-                var light = lgo.AddComponent<Light2D>();
+                var light = wgo.AddComponent<Light2D>();
                 light.lightType = Light2D.LightType.Point;
                 light.color = i % 2 == 0 ? new Color(0.45f, 0.92f, 1.0f) : new Color(0.68f, 0.44f, 1.0f);
-                light.intensity = 1.05f;
-                light.pointLightOuterRadius = 4.6f;
+                light.intensity = 1.15f;
+                light.pointLightOuterRadius = 5.0f;
                 light.pointLightInnerRadius = 0.6f;
+                _wisps.Add(wgo.transform);
             }
+        }
+
+        private void ApplyEnvironment(int index)
+        {
+            string name = Environments[index];
+            var tex = Resources.Load<Texture2D>("Environments/" + name);
+            if (tex == null) return;
+            tex.filterMode = FilterMode.Bilinear;
+            float ppu = tex.width / 18.8f;
+            _bgRenderer.sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), ppu);
+            _bgRenderer.color = new Color(0.72f, 0.70f, 0.85f, 1f);
         }
 
         private void BuildHero()
         {
             var go = new GameObject("Rimuru");
-            go.transform.position = new Vector3(-1.4f, 0f, 0f);
+            go.transform.position = new Vector3(-1.6f, -0.2f, 0f);
             _heroTf = go.transform;
 
             _heroSprite = go.AddComponent<SpriteRenderer>();
-            _heroSprite.sprite = _circleSprite;
-            _heroSprite.color = SlimeBlue;
-            _heroSprite.sortingOrder = 5;
-            go.transform.localScale = new Vector3(0.86f, 0.68f, 1f);
+            _heroSprite.sortingOrder = 10;
+            _heroAnim = go.AddComponent<Hd2dSpriteAnimator>();
+            ApplyHeroFormSprite();
 
+            // Ground shadow
+            var sh = new GameObject("HeroShadow");
+            sh.transform.SetParent(go.transform, false);
+            sh.transform.localPosition = new Vector3(0f, -0.05f, 0.1f);
+            var ssr = sh.AddComponent<SpriteRenderer>();
+            ssr.sprite = _circleSprite;
+            ssr.color = new Color(0f, 0f, 0f, 0.42f);
+            ssr.sortingOrder = 2;
+            sh.transform.localScale = new Vector3(1.1f, 0.36f, 1f);
+
+            // Aura ring
             var auraGo = new GameObject("Aura");
             auraGo.transform.SetParent(go.transform, false);
+            auraGo.transform.localPosition = new Vector3(0f, 0.25f, 0f);
             _heroAura = auraGo.AddComponent<SpriteRenderer>();
-            _heroAura.sprite = CreateRingSprite(64, 4);
+            _heroAura.sprite = _ringSprite;
             _heroAura.color = new Color(0.45f, 1f, 0.98f, 0.35f);
             _heroAura.sortingOrder = 4;
-            auraGo.transform.localScale = Vector3.one * 1.45f;
+            auraGo.transform.localScale = Vector3.one * 1.15f;
 
             _heroLight = go.AddComponent<Light2D>();
             _heroLight.lightType = Light2D.LightType.Point;
-            _heroLight.color = new Color(0.45f, 0.85f, 1f);
-            _heroLight.intensity = 0.9f;
-            _heroLight.pointLightOuterRadius = 3.2f;
+            _heroLight.color = new Color(0.45f, 0.88f, 1f);
+            _heroLight.intensity = 1.0f;
+            _heroLight.pointLightOuterRadius = 3.6f;
         }
 
-        private void BuildShrine()
+        private void ApplyHeroFormSprite()
+        {
+            if (_form == "slime")
+            {
+                _heroAnim.Initialize("rimuru_slime", 48, 40, new Dictionary<string, (int, int, float)>
+                {
+                    ["idle"] = (0, 4, 8f),
+                    ["move"] = (1, 6, 9f),
+                    ["attack"] = (2, 4, 14f)
+                }, 38f);
+                _heroTf.localScale = Vector3.one * 1.2f;
+            }
+            else
+            {
+                _heroAnim.Initialize("rimuru_human", 64, 64, new Dictionary<string, (int, int, float)>
+                {
+                    ["idle"] = (0, 4, 7f),
+                    ["move"] = (1, 6, 10f),
+                    ["attack"] = (2, 4, 12f),
+                    ["cast"] = (3, 4, 10f)
+                }, 38f);
+                _heroTf.localScale = Vector3.one * 1.15f;
+            }
+            _heroAnim.SetSortingOrder(10);
+        }
+
+        private void BuildShrineAndShuna()
         {
             var go = new GameObject("RestShrine");
-            go.transform.position = new Vector3(-4.6f, 1.6f, 0f);
+            go.transform.position = new Vector3(-5.1f, 1.3f, 0f);
             _shrineTf = go.transform;
 
             var baseSr = go.AddComponent<SpriteRenderer>();
             baseSr.sprite = _squareSprite;
-            baseSr.color = new Color(0.22f, 0.24f, 0.32f, 1f);
+            baseSr.color = new Color(0.18f, 0.20f, 0.28f, 0.95f);
             baseSr.sortingOrder = 2;
-            go.transform.localScale = new Vector3(0.95f, 1.15f, 1f);
+            go.transform.localScale = new Vector3(0.85f, 1.05f, 1f);
 
             var gem = new GameObject("ShrineCrystal");
             gem.transform.SetParent(go.transform, false);
-            gem.transform.localPosition = new Vector3(0f, 0.35f, -0.1f);
+            gem.transform.localPosition = new Vector3(0f, 0.38f, -0.1f);
             var gsr = gem.AddComponent<SpriteRenderer>();
             gsr.sprite = _circleSprite;
             gsr.color = Gold;
             gsr.sortingOrder = 3;
-            gem.transform.localScale = Vector3.one * 0.42f;
+            gem.transform.localScale = Vector3.one * 0.44f;
 
             _shrineLight = go.AddComponent<Light2D>();
             _shrineLight.lightType = Light2D.LightType.Point;
             _shrineLight.color = Gold;
-            _shrineLight.intensity = 1.25f;
-            _shrineLight.pointLightOuterRadius = 4.2f;
+            _shrineLight.intensity = 1.35f;
+            _shrineLight.pointLightOuterRadius = 4.6f;
+
+            // Shuna standing beside the Shrine
+            var shunaGo = new GameObject("Shuna");
+            shunaGo.transform.position = new Vector3(-4.0f, 0.8f, 0f);
+            _shunaTf = shunaGo.transform;
+            _shunaAnim = shunaGo.AddComponent<Hd2dSpriteAnimator>();
+            _shunaAnim.Initialize("shuna", 64, 64, new Dictionary<string, (int, int, float)>
+            {
+                ["idle"] = (0, 4, 7f),
+                ["wave"] = (1, 4, 7f)
+            }, 38f);
+            _shunaAnim.SetSortingOrder(8);
+            shunaGo.transform.localScale = Vector3.one * 1.12f;
         }
 
         private void BuildPoisonHazard()
         {
             var go = new GameObject("PoisonPool");
-            go.transform.position = new Vector3(1.2f, -2.35f, 0.2f);
+            go.transform.position = new Vector3(1.1f, -2.5f, 0.2f);
             _poisonTf = go.transform;
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = _circleSprite;
             sr.color = PoisonGreen;
             sr.sortingOrder = -3;
-            go.transform.localScale = new Vector3(2.2f, 1.4f, 1f);
+            go.transform.localScale = new Vector3(2.3f, 1.35f, 1f);
         }
 
         private void BuildFoe()
         {
-            var go = new GameObject("TempestBeetle");
-            go.transform.position = new Vector3(3.4f, 0f, 0f);
+            var go = new GameObject("TempestFoe");
+            go.transform.position = new Vector3(3.4f, -0.2f, 0f);
             _foeTf = go.transform;
 
             _foeSprite = go.AddComponent<SpriteRenderer>();
-            _foeSprite.sprite = _circleSprite;
-            _foeSprite.color = new Color(0.88f, 0.32f, 0.26f, 1f);
-            _foeSprite.sortingOrder = 5;
-            go.transform.localScale = new Vector3(1.05f, 0.90f, 1f);
+            _foeSprite.sortingOrder = 9;
+            _foeAnim = go.AddComponent<Hd2dSpriteAnimator>();
+
+            var sh = new GameObject("FoeShadow");
+            sh.transform.SetParent(go.transform, false);
+            sh.transform.localPosition = new Vector3(0f, -0.05f, 0.1f);
+            var ssr = sh.AddComponent<SpriteRenderer>();
+            ssr.sprite = _circleSprite;
+            ssr.color = new Color(0f, 0f, 0f, 0.45f);
+            ssr.sortingOrder = 2;
+            sh.transform.localScale = new Vector3(1.25f, 0.40f, 1f);
 
             _foeLight = go.AddComponent<Light2D>();
             _foeLight.lightType = Light2D.LightType.Point;
-            _foeLight.color = new Color(1f, 0.38f, 0.24f);
-            _foeLight.intensity = 0.7f;
-            _foeLight.pointLightOuterRadius = 2.6f;
+            _foeLight.color = new Color(1f, 0.42f, 0.26f);
+            _foeLight.intensity = 0.85f;
+            _foeLight.pointLightOuterRadius = 3.0f;
+
+            ApplyFoeWave(_waveIdx);
+        }
+
+        private void ApplyFoeWave(int idx)
+        {
+            var w = FoeWaves[idx];
+            _foeMaxHp = w.MaxHp;
+            _foeHp = w.MaxHp;
+            _foeAlive = true;
+            _foeTelegraph = 0f;
+            _foeStagger = 0f;
+            _foeAttackCooldown = 1.6f;
+            _foeStatus = new EnemyStatusSnapshot();
+            _foeTf.position = new Vector3(3.4f, -0.2f, 0f);
+            _foeTf.localScale = Vector3.one * w.Scale;
+            _foeTf.gameObject.SetActive(true);
+
+            _foeAnim.Initialize(w.Key, w.FrameW, w.FrameH, new Dictionary<string, (int, int, float)>
+            {
+                ["idle"] = (0, 4, 7f),
+                ["move"] = (1, w.WalkFrames, 9f)
+            }, 38f);
+            _foeAnim.SetSortingOrder(9);
+            _foeLight.color = w.Tier == "boss" ? new Color(1f, 0.50f, 0.15f) : w.Tier == "elite" ? VioletLight : new Color(0.95f, 0.36f, 0.32f);
         }
 
         private void Update()
         {
-            _animTime += Time.deltaTime;
-            _toastTimer = Mathf.Max(0f, _toastTimer - Time.deltaTime);
+            float rawDt = Time.deltaTime;
+            _animTime += rawDt;
+            _toastTimer = Mathf.Max(0f, _toastTimer - rawDt);
 
             for (int i = 0; i < _skillCooldowns.Length; i++)
-                _skillCooldowns[i] = Mathf.Max(0f, _skillCooldowns[i] - Time.deltaTime);
+                _skillCooldowns[i] = Mathf.Max(0f, _skillCooldowns[i] - rawDt);
+
+            UpdateCameraShake(rawDt);
+
+            if (_hitstop > 0f)
+            {
+                _hitstop = Mathf.Max(0f, _hitstop - rawDt);
+                return;
+            }
 
             HandleGlobalHotkeys();
 
@@ -313,20 +454,35 @@ namespace TempestOrigins.Runtime
             {
                 var kb = Keyboard.current;
                 if (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame || kb.tKey.wasPressedThisFrame))
-                {
                     _dialogueIdx = (_dialogueIdx + 1) % AnimePortraitCatalog.Roster.Count;
-                }
                 if (kb != null && kb.escapeKey.wasPressedThisFrame)
                     _dialogueOpen = false;
                 UpdateAmbientVisuals();
                 return;
             }
 
-            StepGameplay(Time.deltaTime);
-            UpdateProjectiles(Time.deltaTime);
-            UpdateOrbs(Time.deltaTime);
-            UpdateNotes(Time.deltaTime);
+            StepGameplay(rawDt);
+            UpdateProjectiles(rawDt);
+            UpdateOrbs(rawDt);
+            UpdateVfx(rawDt);
+            UpdateNotes(rawDt);
             UpdateAmbientVisuals();
+        }
+
+        private void UpdateCameraShake(float dt)
+        {
+            var cam = Camera.main;
+            if (cam == null) return;
+            if (_shake > 0f)
+            {
+                _shake = Mathf.Max(0f, _shake - dt * 2.8f);
+                Vector2 offset = Random.insideUnitCircle * (_shake * 0.18f);
+                cam.transform.position = _camBasePos + new Vector3(offset.x, offset.y, 0f);
+            }
+            else
+            {
+                cam.transform.position = _camBasePos;
+            }
         }
 
         private void HandleGlobalHotkeys()
@@ -341,48 +497,56 @@ namespace TempestOrigins.Runtime
                     _shrineOpen = !_shrineOpen;
                     _dialogueOpen = false;
                     _shrineSlot = string.Empty;
+                    _sfx.Play("shrine");
                 }
-                else if (kb.eKey.wasPressedThisFrame && Vector2.Distance(_heroTf.position, _shrineTf.position) < 2.2f)
+                else if (kb.eKey.wasPressedThisFrame && Vector2.Distance(_heroTf.position, _shrineTf.position) < 2.4f)
                 {
                     _shrineOpen = !_shrineOpen;
                     _dialogueOpen = false;
                     _shrinePage = ShrinePage.Rest;
                     _shrineCursor = 0;
                     _shrineSlot = string.Empty;
+                    _sfx.Play("shrine");
                 }
                 else if (kb.escapeKey.wasPressedThisFrame && (_shrineOpen || _dialogueOpen))
                 {
-                    if (_shrineOpen && _shrineSlot.Length > 0)
-                        _shrineSlot = string.Empty;
-                    else
-                    {
-                        _shrineOpen = false;
-                        _dialogueOpen = false;
-                    }
+                    if (_shrineOpen && _shrineSlot.Length > 0) _shrineSlot = string.Empty;
+                    else { _shrineOpen = false; _dialogueOpen = false; }
                 }
                 else if (kb.tKey.wasPressedThisFrame && !_shrineOpen)
                 {
                     _dialogueOpen = !_dialogueOpen;
                 }
+                else if (kb.bKey.wasPressedThisFrame && !_shrineOpen)
+                {
+                    _envIdx = (_envIdx + 1) % Environments.Length;
+                    ApplyEnvironment(_envIdx);
+                    ShowToast($"Scene   /   {Environments[_envIdx].Replace('_', ' ')}");
+                }
                 else if (kb.qKey.wasPressedThisFrame && !_shrineOpen)
                 {
                     _form = _form == "slime" ? "human" : "slime";
+                    ApplyHeroFormSprite();
                     _combat.Stats = PlayerProgression.ComputeStats(_progression, _form);
                     _combat.Hp = Mathf.Min(_combat.Hp, _combat.MaxHp);
                     _combat.Mp = Mathf.Min(_combat.Mp, _combat.MaxMp);
                     _combat.Stamina = Mathf.Min(_combat.Stamina, _combat.Stats.MaxStamina);
+                    SpawnVfxRing(_heroTf.position + Vector3.up * 0.4f, _form == "slime" ? Cyan : VioletLight, 0.3f, 2.0f, 0.35f);
+                    _sfx.Play("synergy");
                     ShowToast(_form == "slime"
                         ? "Slime Form   /   +20% Magic Resist · +25% Gluttony"
                         : "Human Form   /   +10% Crit · +20% Parry · +15% Katana Speed");
                 }
                 else if (kb.rKey.wasPressedThisFrame && !_shrineOpen)
                 {
-                    RespawnFoe();
+                    _waveIdx = (_waveIdx + 1) % FoeWaves.Length;
+                    ApplyFoeWave(_waveIdx);
+                    ShowToast($"Wave {_waveIdx + 1}   /   {FoeWaves[_waveIdx].Label}");
                 }
                 else if (kb.fKey.wasPressedThisFrame && !_shrineOpen)
                 {
                     _lockedOn = !_lockedOn && _foeAlive;
-                    ShowToast(_lockedOn ? "Target Locked: Tempest Beetle" : "Lock-on cleared");
+                    ShowToast(_lockedOn ? $"Target Locked: {FoeWaves[_waveIdx].Label}" : "Lock-on cleared");
                 }
             }
 
@@ -391,10 +555,7 @@ namespace TempestOrigins.Runtime
                 if (pad.leftTrigger.ReadValue() > 0.5f)
                     _shrineOpen = !_shrineOpen;
                 else
-                {
                     _lockedOn = !_lockedOn && _foeAlive;
-                    ShowToast(_lockedOn ? "Target Locked: Tempest Beetle" : "Lock-on cleared");
-                }
             }
         }
 
@@ -405,15 +566,13 @@ namespace TempestOrigins.Runtime
 
             if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame)
             {
-                int next = ((int)_shrinePage - 1 + 12) % 12;
-                _shrinePage = (ShrinePage)next;
+                _shrinePage = (ShrinePage)(((int)_shrinePage - 1 + 12) % 12);
                 _shrineCursor = 0;
                 _shrineSlot = string.Empty;
             }
             if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame)
             {
-                int next = ((int)_shrinePage + 1) % 12;
-                _shrinePage = (ShrinePage)next;
+                _shrinePage = (ShrinePage)(((int)_shrinePage + 1) % 12);
                 _shrineCursor = 0;
                 _shrineSlot = string.Empty;
             }
@@ -425,7 +584,6 @@ namespace TempestOrigins.Runtime
                 _shrineCursor = (_shrineCursor - 1 + rows.Count) % rows.Count;
             if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame)
                 _shrineCursor = (_shrineCursor + 1) % rows.Count;
-
             if (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)
                 ConfirmShrineChoice(rows[_shrineCursor]);
         }
@@ -434,39 +592,29 @@ namespace TempestOrigins.Runtime
         {
             switch (_shrinePage)
             {
-                case ShrinePage.Rest:
-                    return new List<string> { "Rest and refill pools" };
-                case ShrinePage.Attributes:
-                    return new List<string> { "vitality", "strength", "agility", "magicule", "stamina" };
+                case ShrinePage.Rest: return new List<string> { "Rest and refill pools" };
+                case ShrinePage.Attributes: return new List<string> { "vitality", "strength", "agility", "magicule", "stamina" };
                 case ShrinePage.SkillRanks:
                     var sk = new List<string> { "predator" };
                     sk.AddRange(_knownSkills);
                     return sk;
-                case ShrinePage.Travel:
-                    return new List<string>(_progression.ShrinesDiscovered);
+                case ShrinePage.Travel: return new List<string>(_progression.ShrinesDiscovered);
                 case ShrinePage.Equipment:
                     if (string.IsNullOrEmpty(_shrineSlot))
                         return new List<string> { "weapon", "shield", "armor", "accessory" };
                     var opts = new List<string>();
-                    if (!string.IsNullOrEmpty(_progression.Equipped[_shrineSlot]))
-                        opts.Add(string.Empty);
-                    foreach (var kv in _bag)
-                        if (PlayerProgression.Fits(_shrineSlot, kv.Key))
-                            opts.Add(kv.Key);
+                    if (!string.IsNullOrEmpty(_progression.Equipped[_shrineSlot])) opts.Add(string.Empty);
+                    foreach (var kv in _bag) if (PlayerProgression.Fits(_shrineSlot, kv.Key)) opts.Add(kv.Key);
                     return opts;
                 case ShrinePage.Satchel:
                     var sat = new List<string> { "charge" };
                     foreach (var kv in _bag)
-                        if (GoodsCatalog.Items[kv.Key].Category == ItemCategory.Provision ||
-                            GoodsCatalog.Items[kv.Key].Category == ItemCategory.ManaBrew)
+                        if (GoodsCatalog.Items[kv.Key].Category == ItemCategory.Provision || GoodsCatalog.Items[kv.Key].Category == ItemCategory.ManaBrew)
                             sat.Add(kv.Key);
                     return sat;
-                case ShrinePage.Sell:
-                    return new List<string>(_bag.Keys);
-                case ShrinePage.CodexAndBonds:
-                    return new List<string>(AnimePortraitCatalog.Roster);
-                default:
-                    return new List<string>(RestShrineService.GetStock(_shrinePage, "sanctuary", _progression.Level, hasSmithy: true, hasResearch: false));
+                case ShrinePage.Sell: return new List<string>(_bag.Keys);
+                case ShrinePage.CodexAndBonds: return new List<string>(AnimePortraitCatalog.Roster);
+                default: return new List<string>(RestShrineService.GetStock(_shrinePage, "sanctuary", _progression.Level, hasSmithy: true));
             }
         }
 
@@ -476,23 +624,21 @@ namespace TempestOrigins.Runtime
             {
                 case ShrinePage.Rest:
                     ShowToast(RestShrineService.RestAndRefill(_progression, "sanctuary", _combat, () => true));
-                    RespawnFoe();
+                    _sfx.Play("shrine");
+                    ApplyFoeWave(_waveIdx);
                     break;
                 case ShrinePage.Attributes:
                 case ShrinePage.SkillRanks:
                     if (PlayerProgression.Spend(_progression, id, _knownSkills))
                     {
                         _combat.Stats = PlayerProgression.ComputeStats(_progression, _form);
+                        _sfx.Play("levelup");
                         ShowToast($"Upgraded {id}");
                     }
                     else ShowToast("No points available or rank capped");
                     break;
                 case ShrinePage.Equipment:
-                    if (string.IsNullOrEmpty(_shrineSlot))
-                    {
-                        _shrineSlot = id;
-                        _shrineCursor = 0;
-                    }
+                    if (string.IsNullOrEmpty(_shrineSlot)) { _shrineSlot = id; _shrineCursor = 0; }
                     else
                     {
                         string err = RestShrineService.EquipGear(_progression, _bag, _shrineSlot, id, () => true);
@@ -502,30 +648,19 @@ namespace TempestOrigins.Runtime
                     }
                     break;
                 case ShrinePage.Satchel:
-                    string drinkErr = RestShrineService.ConsumeProvision(_progression, _bag, _combat, id);
-                    ShowToast(string.IsNullOrEmpty(drinkErr) ? $"Used {id}" : drinkErr);
+                    string err2 = RestShrineService.ConsumeProvision(_progression, _bag, _combat, id);
+                    ShowToast(string.IsNullOrEmpty(err2) ? $"Used {id}" : err2);
+                    if (string.IsNullOrEmpty(err2)) _sfx.Play("absorb");
                     break;
                 case ShrinePage.CodexAndBonds:
-                    _codexIdx = AnimePortraitCatalog.Roster.Count > 0 ? Mathf.Max(0, IndexOfRoster(id)) : 0;
                     var info = AnimePortraitCatalog.ResolveInfo(id);
                     if (info != null) ShowToast(info.Quote);
                     break;
-                case ShrinePage.Apothecary:
-                case ShrinePage.Blacksmith:
-                case ShrinePage.ArcaneCharms:
-                case ShrinePage.RoadsideTrader:
-                case ShrinePage.Sell:
-                    var stock = RestShrineService.GetStock(_shrinePage, "sanctuary", _progression.Level, hasSmithy: true, hasResearch: false);
+                default:
+                    var stock = RestShrineService.GetStock(_shrinePage, "sanctuary", _progression.Level, hasSmithy: true);
                     ShowToast(RestShrineService.BuyOrSell(_progression, _bag, stock, id, _shrinePage == ShrinePage.Sell, () => true));
                     break;
             }
-        }
-
-        private int IndexOfRoster(string key)
-        {
-            for (int i = 0; i < AnimePortraitCatalog.Roster.Count; i++)
-                if (AnimePortraitCatalog.Roster[i] == key) return i;
-            return 0;
         }
 
         private void StepGameplay(float dt)
@@ -543,10 +678,10 @@ namespace TempestOrigins.Runtime
                 if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) move.x += 1f;
                 guardHeld = kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
 
-                if (kb.jKey.wasPressedThisFrame) _combat.Queue(new ActionCommand("light", GetAim(move)));
+                if (kb.jKey.wasPressedThisFrame) { _combat.Queue(new ActionCommand("light", GetAim(move))); _sfx.Play("slash"); }
                 if (kb.kKey.wasPressedThisFrame) _combat.Queue(new ActionCommand("heavy", GetAim(move)));
                 if (kb.kKey.wasReleasedThisFrame) _combat.Held = false;
-                if (kb.spaceKey.wasPressedThisFrame) _combat.Queue(new ActionCommand("dodge", GetAim(move)));
+                if (kb.spaceKey.wasPressedThisFrame) { _combat.Queue(new ActionCommand("dodge", GetAim(move))); _sfx.Play("dodge"); }
 
                 if (kb.digit1Key.wasPressedThisFrame) TryCastSkill(0);
                 if (kb.digit2Key.wasPressedThisFrame) TryCastSkill(1);
@@ -560,10 +695,10 @@ namespace TempestOrigins.Runtime
                 Vector2 stick = pad.leftStick.ReadValue();
                 if (stick.sqrMagnitude > 0.04f) move = stick;
                 guardHeld |= pad.leftShoulder.isPressed;
-                if (pad.buttonWest.wasPressedThisFrame) _combat.Queue(new ActionCommand("light", GetAim(move)));
+                if (pad.buttonWest.wasPressedThisFrame) { _combat.Queue(new ActionCommand("light", GetAim(move))); _sfx.Play("slash"); }
                 if (pad.buttonNorth.wasPressedThisFrame) _combat.Queue(new ActionCommand("heavy", GetAim(move)));
                 if (pad.buttonNorth.wasReleasedThisFrame) _combat.Held = false;
-                if (pad.buttonSouth.wasPressedThisFrame) _combat.Queue(new ActionCommand("dodge", GetAim(move)));
+                if (pad.buttonSouth.wasPressedThisFrame) { _combat.Queue(new ActionCommand("dodge", GetAim(move))); _sfx.Play("dodge"); }
             }
 
             if (move.sqrMagnitude > 0.04f)
@@ -573,42 +708,82 @@ namespace TempestOrigins.Runtime
             }
 
             _combat.Step(dt, guardHeld, _foeAlive);
-            var motion = _combat.Motion(new Vec2(move.x * 4.4f, move.y * 4.4f), dt);
+            var motion = _combat.Motion(new Vec2(move.x * 4.5f, move.y * 4.5f), dt);
             Vector3 nextPos = _heroTf.position + new Vector3(motion.X * dt, motion.Y * dt, 0f);
             nextPos.x = Mathf.Clamp(nextPos.x, -7.2f, 7.2f);
-            nextPos.y = Mathf.Clamp(nextPos.y, -4.1f, 4.1f);
+            nextPos.y = Mathf.Clamp(nextPos.y, -3.9f, 3.8f);
             _heroTf.position = nextPos;
 
-            // Check hero melee strike hit
-            var strike = _combat.CurrentStrike;
-            if (strike != null && strike.Phase == StrikePhase.Active && strike.Serial != _lastProcessedStrikeSerial && _foeAlive)
+            // Dash afterimage trail
+            if (_combat.DashLeft > 0f)
             {
-                Vector2 diff = _foeTf.position - _heroTf.position;
-                float worldReach = strike.Reach / 20f;
-                if (diff.magnitude <= worldReach + 0.65f)
+                _afterimageTimer -= dt;
+                if (_afterimageTimer <= 0f)
                 {
-                    _lastProcessedStrikeSerial = strike.Serial;
-                    int dmg = StrikeTimeline.ComputeDamage(
-                        strike.Power,
-                        Mathf.RoundToInt(_combat.Stats.Melee),
-                        strike.Heavy ? 1.4f : 1.0f,
-                        defense: 8,
-                        crit: strike.Predator ? 1.85f : strike.Critical ? 1.5f : 1.0f);
-                    var res = _combat.RegisterHitLanded(strike, _foeStatus);
-                    DamageFoe(dmg, strike.Predator ? "PREDATOR!" : strike.Critical ? "CRIT" : "", res.Reaction);
-                    if (res.MpRecovered > 0)
-                        SpawnNote(_heroTf.position + Vector3.up * 0.6f, $"+{res.MpRecovered} MP", Cyan);
+                    _afterimageTimer = 0.04f;
+                    SpawnAfterimage();
                 }
             }
 
-            // Poison puddle check — verifies poison never triggers Parry or Predator Counter
+            // Drive hero animation state
+            _heroAnim.SetFlipX(_heroAim.x < -0.05f);
+            if (_attackAnimLeft > 0f)
+            {
+                _attackAnimLeft -= dt;
+                _heroAnim.Play("attack", false);
+            }
+            else if (move.sqrMagnitude > 0.04f || _combat.DashLeft > 0f)
+                _heroAnim.Play("move", true);
+            else
+                _heroAnim.Play("idle", true);
+
+            // Check hero melee strike hit & spawn slash arc
+            var strike = _combat.CurrentStrike;
+            if (strike != null && strike.Phase == StrikePhase.Active && strike.Serial != _lastProcessedStrikeSerial)
+            {
+                _lastProcessedStrikeSerial = strike.Serial;
+                _attackAnimLeft = 0.25f;
+                SpawnSlashArc(new Vector2(strike.Direction.X, strike.Direction.Y), strike.Heavy ? 2.15f : 1.45f,
+                    strike.Predator ? Gold : strike.Heavy ? VioletLight : Cyan);
+                if (strike.Heavy) _sfx.Play("heavy");
+
+                if (_foeAlive)
+                {
+                    Vector2 diff = _foeTf.position - _heroTf.position;
+                    float worldReach = strike.Reach / 19f;
+                    if (diff.magnitude <= worldReach + 0.85f)
+                    {
+                        int dmg = StrikeTimeline.ComputeDamage(
+                            strike.Power,
+                            Mathf.RoundToInt(_combat.Stats.Melee),
+                            strike.Heavy ? 1.45f : 1.0f,
+                            defense: 8,
+                            crit: strike.Predator ? 1.85f : strike.Critical ? 1.5f : 1.0f);
+                        var res = _combat.RegisterHitLanded(strike, _foeStatus);
+                        _hitstop = strike.Predator || strike.Heavy ? 0.065f : 0.032f;
+                        _shake = strike.Predator ? 0.9f : strike.Heavy ? 0.65f : 0.30f;
+                        _sfx.Play("hit");
+                        if (strike.Heavy || strike.Predator)
+                            SpawnDecal(_foeTf.position, new Color(0.10f, 0.08f, 0.16f, 0.45f), 0.95f);
+
+                        DamageFoe(dmg, strike.Predator ? "PREDATOR!" : strike.Critical ? "CRIT" : "", res.Reaction);
+                        if (res.MpRecovered > 0)
+                            SpawnNote(_heroTf.position + Vector3.up * 0.9f, $"+{res.MpRecovered} MP", Cyan);
+                    }
+                }
+            }
+
+            // Poison puddle check — poison never triggers Parry or Predator Counter
             _poisonHazardTick -= dt;
-            if (_poisonHazardTick <= 0f && Vector2.Distance(_heroTf.position, _poisonTf.position) < 1.1f)
+            if (_poisonHazardTick <= 0f && Vector2.Distance(_heroTf.position, _poisonTf.position) < 1.15f)
             {
                 _poisonHazardTick = 0.75f;
                 string outcome = _combat.ReceiveHit(4, Vec2.Right, heavy: false, status: "poison");
                 if (!string.IsNullOrEmpty(outcome))
-                    SpawnNote(_heroTf.position + Vector3.up * 0.7f, outcome == "-4" ? "POISON -4" : outcome, PoisonGreen);
+                {
+                    _sfx.Play("hurt");
+                    SpawnNote(_heroTf.position + Vector3.up * 1.0f, outcome == "-4" ? "POISON -4" : outcome, PoisonGreen);
+                }
             }
 
             StepFoeAI(dt);
@@ -616,52 +791,70 @@ namespace TempestOrigins.Runtime
 
         private void StepFoeAI(float dt)
         {
-            if (!_foeAlive)
-                return;
-
+            if (!_foeAlive) return;
             _foeFlash = Mathf.Max(0f, _foeFlash - dt);
+
+            Vector2 toHero = _heroTf.position - _foeTf.position;
+            _foeAnim.SetFlipX(toHero.x < 0f);
+
             if (_foeStagger > 0f)
             {
                 _foeStagger = Mathf.Max(0f, _foeStagger - dt);
+                _foeAnim.Play("idle", true);
                 return;
             }
 
-            Vector2 toHero = _heroTf.position - _foeTf.position;
             float dist = toHero.magnitude;
-
             if (_foeTelegraph > 0f)
             {
                 _foeTelegraph -= dt;
+                _foeAnim.Play("move", true);
                 if (_foeTelegraph <= 0f)
                 {
-                    if (dist < 2.2f)
+                    if (dist < 2.4f)
                     {
-                        string res = _combat.ReceiveHit(14, new Vec2(toHero.x, toHero.y), heavy: false);
+                        string res = _combat.ReceiveHit(14 + _waveIdx * 4, new Vec2(toHero.x, toHero.y), heavy: false);
                         if (!string.IsNullOrEmpty(res))
                         {
                             Color c = res == "Parry" ? Gold : res == "Perfect dodge" ? Cyan : res == "Block" ? VioletLight : Danger;
-                            SpawnNote(_heroTf.position + Vector3.up * 0.8f, res, c);
+                            SpawnNote(_heroTf.position + Vector3.up * 1.1f, res, c);
                             if (res == "Parry")
                             {
-                                _foeStagger = 1.2f;
-                                ShowToast("Parry! Press J or K for Predator Counter");
+                                _foeStagger = 1.35f;
+                                _hitstop = 0.08f;
+                                _shake = 0.85f;
+                                _sfx.Play("parry");
+                                SpawnVfxRing(_heroTf.position + Vector3.up * 0.45f, Gold, 0.35f, 2.8f, 0.32f);
+                                ShowToast("Parry! Strike J or K for Predator Counter");
+                            }
+                            else if (res == "Perfect dodge")
+                                _sfx.Play("dodge");
+                            else
+                            {
+                                _shake = 0.45f;
+                                _sfx.Play("hurt");
                             }
                         }
                     }
-                    _foeAttackCooldown = 1.85f;
+                    _foeAttackCooldown = 1.9f;
                 }
                 return;
             }
 
             _foeAttackCooldown -= dt;
-            if (dist > 1.45f)
+            if (dist > 1.6f)
             {
-                Vector2 dir = toHero.normalized;
-                _foeTf.position += (Vector3)(dir * 1.4f * dt);
+                _foeTf.position += (Vector3)(toHero.normalized * (1.25f + _waveIdx * 0.15f) * dt);
+                _foeAnim.Play("move", true);
             }
-            else if (_foeAttackCooldown <= 0f)
+            else
             {
-                _foeTelegraph = 0.55f;
+                _foeAnim.Play("idle", true);
+                if (_foeAttackCooldown <= 0f)
+                {
+                    _foeTelegraph = 0.58f;
+                    SpawnVfxRing(_foeTf.position + Vector3.up * 0.45f, Gold, 0.5f, 2.3f, 0.55f);
+                }
             }
         }
 
@@ -684,10 +877,11 @@ namespace TempestOrigins.Runtime
             _skillCooldowns[slot] = def.CooldownSeconds;
             int rank = _progression.SkillRanks.TryGetValue(skillId, out var r) ? r : 1;
             int power = def.EffectivePower(rank);
+            _sfx.Play("cast");
 
             var aim = GetAim(Vector2.zero);
             var projGo = new GameObject($"Proj_{skillId}");
-            projGo.transform.position = _heroTf.position + new Vector3(aim.X * 0.6f, aim.Y * 0.6f, 0f);
+            projGo.transform.position = _heroTf.position + new Vector3(aim.X * 0.7f, 0.45f + aim.Y * 0.6f, 0f);
             var sr = projGo.AddComponent<SpriteRenderer>();
             sr.sprite = _circleSprite;
             sr.color = skillId switch
@@ -697,13 +891,13 @@ namespace TempestOrigins.Runtime
                 "fire_bolt" => new Color(1.0f, 0.45f, 0.18f),
                 _ => Cyan
             };
-            sr.sortingOrder = 7;
-            projGo.transform.localScale = Vector3.one * 0.45f;
+            sr.sortingOrder = 14;
+            projGo.transform.localScale = Vector3.one * 0.48f;
 
             _projectiles.Add(new Projectile
             {
                 Go = projGo,
-                Velocity = new Vector2(aim.X, aim.Y) * 8.5f,
+                Velocity = new Vector2(aim.X, aim.Y) * 8.8f,
                 SkillId = skillId,
                 Power = power,
                 Life = 1.4f
@@ -719,16 +913,16 @@ namespace TempestOrigins.Runtime
                 p.Go.transform.position += (Vector3)(p.Velocity * dt);
 
                 bool hit = false;
-                if (_foeAlive && Vector2.Distance(p.Go.transform.position, _foeTf.position) < 0.85f)
+                if (_foeAlive && Vector2.Distance(p.Go.transform.position, _foeTf.position + Vector3.up * 0.35f) < 0.95f)
                 {
                     hit = true;
-                    var strike = new StrikeTimeline(900 + i, "hero", new Vec2(p.Velocity.x, p.Velocity.y), 0f, 0.1f, 0f, p.Power, 1f)
-                    {
-                        SkillId = p.SkillId
-                    };
+                    var strike = new StrikeTimeline(900 + i, "hero", new Vec2(p.Velocity.x, p.Velocity.y), 0f, 0.1f, 0f, p.Power, 1f) { SkillId = p.SkillId };
                     var res = _combat.RegisterHitLanded(strike, _foeStatus);
                     if (p.SkillId == "water_blade") _foeStatus.SoakedTimer = 4.0f;
+                    if (p.SkillId == "acid_shot") SpawnDecal(_foeTf.position, new Color(0.45f, 0.88f, 0.22f, 0.38f), 1.1f);
+                    if (p.SkillId == "fire_bolt" || p.SkillId == "lightning_arc") SpawnDecal(_foeTf.position, new Color(0.10f, 0.05f, 0.06f, 0.48f), 1.1f);
                     int dmg = StrikeTimeline.ComputeDamage(p.Power, Mathf.RoundToInt(_combat.Stats.Magic), 1.1f, 6);
+                    _sfx.Play("hit");
                     DamageFoe(dmg, p.SkillId == "water_blade" ? "SOAKED" : "", res.Reaction);
                 }
 
@@ -742,44 +936,111 @@ namespace TempestOrigins.Runtime
 
         private void DamageFoe(int dmg, string tag, SynergyReaction reaction)
         {
-            _foeHp = Mathf.Max(0, _foeHp - dmg);
-            _foeFlash = 0.14f;
             if (reaction != SynergyReaction.None)
             {
                 dmg = Mathf.RoundToInt(dmg * 1.25f);
-                SpawnNote(_foeTf.position + Vector3.up * 1.15f, reaction.ToString(), Gold);
+                SpawnVfxRing(_foeTf.position + Vector3.up * 0.45f, Gold, 0.3f, 2.5f, 0.35f);
+                SpawnNote(_foeTf.position + Vector3.up * 1.35f, reaction.ToString(), Gold);
+                _sfx.Play("synergy");
+                _shake = 0.6f;
                 ShowToast($"Synergy: {reaction}");
             }
-            string label = string.IsNullOrEmpty(tag) ? $"-{dmg}" : $"-{dmg} {tag}";
-            SpawnNote(_foeTf.position + Vector3.up * 0.7f, label, Color.white);
+
+            _foeHp = Mathf.Max(0, _foeHp - dmg);
+            _foeFlash = 0.14f;
+            SpawnNote(_foeTf.position + Vector3.up * 0.9f, string.IsNullOrEmpty(tag) ? $"-{dmg}" : $"-{dmg} {tag}", Color.white);
 
             if (_foeHp <= 0 && _foeAlive)
             {
                 _foeAlive = false;
                 _lockedOn = false;
-                var commit = PlayerProgression.CommitKill(_progression, _bag, _combat.Stats, "normal");
+                var w = FoeWaves[_waveIdx];
+                var commit = PlayerProgression.CommitKill(_progression, _bag, _combat.Stats, w.Tier);
                 _combat.Hp = Mathf.Min(_combat.MaxHp, _combat.Hp + commit.Restore.Hp);
                 _combat.Mp = Mathf.Min(_combat.MaxMp, _combat.Mp + commit.Restore.Mp);
-                SpawnAbsorbOrbs(_foeTf.position);
-                SpawnNote(_heroTf.position + Vector3.up * 1.0f, $"+{commit.Restore.Hp} HP  +{commit.Restore.Mp} MP", new Color(0.57f, 1f, 0.85f));
+                SpawnAbsorbOrbs(_foeTf.position + Vector3.up * 0.4f);
+                SpawnDecal(_foeTf.position, new Color(0.55f, 0.36f, 0.96f, 0.35f), 1.3f);
+                _sfx.Play(commit.LevelsGained > 0 ? "levelup" : "absorb");
+                _shake = 0.7f;
+                SpawnNote(_heroTf.position + Vector3.up * 1.3f, $"+{commit.Restore.Hp} HP  +{commit.Restore.Mp} MP", new Color(0.57f, 1f, 0.85f));
                 ShowToast(commit.LevelsGained > 0
-                    ? $"LEVEL {_progression.Level}!   +25 XP   +{commit.CoinsAdded} S   {commit.LootLabel}"
-                    : $"Predator   +25 XP   +{commit.CoinsAdded} S   {commit.LootLabel}   (R: Respawn)");
+                    ? $"LEVEL {_progression.Level}!   +{commit.CoinsAdded} S   {commit.LootLabel}   (R: Next Wave)"
+                    : $"Predator   +{commit.CoinsAdded} S   {commit.LootLabel}   (R: Next Wave)");
                 _foeTf.gameObject.SetActive(false);
             }
         }
 
-        private void RespawnFoe()
+        private void SpawnSlashArc(Vector2 dir, float scale, Color color)
         {
-            _foeHp = _foeMaxHp;
-            _foeAlive = true;
-            _foeTelegraph = 0f;
-            _foeStagger = 0f;
-            _foeAttackCooldown = 1.6f;
-            _foeStatus = new EnemyStatusSnapshot();
-            _foeTf.position = new Vector3(3.4f, 0f, 0f);
-            _foeTf.gameObject.SetActive(true);
-            ShowToast("Tempest Beetle spawned");
+            var go = new GameObject("SlashArc");
+            go.transform.position = _heroTf.position + new Vector3(dir.x * 0.85f, 0.45f + dir.y * 0.65f, 0f);
+            float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+            go.transform.rotation = Quaternion.Euler(0f, 0f, angle);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = _slashSprite;
+            sr.color = color;
+            sr.sortingOrder = 15;
+            _vfx.Add(new VfxSprite
+            {
+                Go = go, Sr = sr, StartColor = color,
+                StartScale = Vector3.one * (scale * 0.65f),
+                EndScale = Vector3.one * (scale * 1.15f),
+                Life = 0.16f, Duration = 0.16f
+            });
+        }
+
+        private void SpawnVfxRing(Vector3 pos, Color color, float startScale, float endScale, float duration)
+        {
+            var go = new GameObject("RingVfx");
+            go.transform.position = pos;
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = _ringSprite;
+            sr.color = color;
+            sr.sortingOrder = 13;
+            _vfx.Add(new VfxSprite
+            {
+                Go = go, Sr = sr, StartColor = color,
+                StartScale = Vector3.one * startScale,
+                EndScale = Vector3.one * endScale,
+                Life = duration, Duration = duration
+            });
+        }
+
+        private void SpawnAfterimage()
+        {
+            if (_heroSprite == null || _heroSprite.sprite == null) return;
+            var go = new GameObject("Afterimage");
+            go.transform.position = _heroTf.position;
+            go.transform.localScale = _heroTf.localScale;
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = _heroSprite.sprite;
+            sr.flipX = _heroSprite.flipX;
+            var col = _form == "slime" ? new Color(0.45f, 1f, 0.98f, 0.55f) : new Color(0.65f, 0.45f, 1f, 0.55f);
+            sr.color = col;
+            sr.sortingOrder = 7;
+            _vfx.Add(new VfxSprite
+            {
+                Go = go, Sr = sr, StartColor = col,
+                StartScale = go.transform.localScale, EndScale = go.transform.localScale,
+                Life = 0.22f, Duration = 0.22f
+            });
+        }
+
+        private void SpawnDecal(Vector3 pos, Color color, float scale)
+        {
+            var go = new GameObject("Decal");
+            go.transform.position = new Vector3(pos.x, pos.y - 0.1f, 0.3f);
+            go.transform.localScale = new Vector3(scale, scale * 0.55f, 1f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = _circleSprite;
+            sr.color = color;
+            sr.sortingOrder = -4;
+            _decals.Add(go);
+            if (_decals.Count > MaxDecals)
+            {
+                Destroy(_decals[0]);
+                _decals.RemoveAt(0);
+            }
         }
 
         private void SpawnAbsorbOrbs(Vector3 origin)
@@ -791,8 +1052,8 @@ namespace TempestOrigins.Runtime
                 var sr = go.AddComponent<SpriteRenderer>();
                 sr.sprite = _circleSprite;
                 sr.color = i < 4 ? Cyan : VioletLight;
-                sr.sortingOrder = 8;
-                go.transform.localScale = Vector3.one * (0.24f - i * 0.016f);
+                sr.sortingOrder = 16;
+                go.transform.localScale = Vector3.one * (0.26f - i * 0.016f);
                 _orbs.Add(new AbsorbOrb { Go = go, Start = origin, T = -i * 0.04f, Duration = 0.45f });
             }
         }
@@ -804,13 +1065,23 @@ namespace TempestOrigins.Runtime
                 var o = _orbs[i];
                 o.T += dt;
                 float u = Mathf.Clamp01(o.T / o.Duration);
-                Vector3 arc = Vector3.up * Mathf.Sin(u * Mathf.PI) * 1.3f;
-                o.Go.transform.position = Vector3.Lerp(o.Start, _heroTf.position, u) + arc;
-                if (u >= 1f)
-                {
-                    Destroy(o.Go);
-                    _orbs.RemoveAt(i);
-                }
+                o.Go.transform.position = Vector3.Lerp(o.Start, _heroTf.position + Vector3.up * 0.3f, u) + Vector3.up * Mathf.Sin(u * Mathf.PI) * 1.4f;
+                if (u >= 1f) { Destroy(o.Go); _orbs.RemoveAt(i); }
+            }
+        }
+
+        private void UpdateVfx(float dt)
+        {
+            for (int i = _vfx.Count - 1; i >= 0; i--)
+            {
+                var v = _vfx[i];
+                v.Life -= dt;
+                float t = 1f - Mathf.Clamp01(v.Life / v.Duration);
+                v.Go.transform.localScale = Vector3.Lerp(v.StartScale, v.EndScale, t);
+                Color c = v.StartColor;
+                c.a *= (1f - t);
+                v.Sr.color = c;
+                if (v.Life <= 0f) { Destroy(v.Go); _vfx.RemoveAt(i); }
             }
         }
 
@@ -832,35 +1103,28 @@ namespace TempestOrigins.Runtime
 
         private void UpdateAmbientVisuals()
         {
-            float bob = Mathf.Sin(_animTime * 4.5f) * 0.05f;
-            if (_form == "slime")
-            {
-                _heroSprite.color = _combat.FlashTimer > 0f ? Color.white : _combat.Guarding ? Gold : SlimeBlue;
-                _heroTf.localScale = new Vector3(0.86f - bob, 0.68f + bob, 1f);
-            }
-            else
-            {
-                _heroSprite.color = _combat.FlashTimer > 0f ? Color.white : _combat.Guarding ? Gold : VioletLight;
-                _heroTf.localScale = new Vector3(0.62f, 1.08f + bob * 0.6f, 1f);
-            }
-
+            if (_heroAnim != null)
+                _heroAnim.SetColor(_combat.FlashTimer > 0f ? Color.white : _combat.Guarding ? Gold : Color.white);
             if (_heroAura != null)
             {
-                float pulse = _combat.Charging ? 1.75f + Mathf.Sin(_animTime * 22f) * 0.15f : 1.4f + Mathf.Sin(_animTime * 3.5f) * 0.1f;
+                float pulse = _combat.Charging ? 1.65f + Mathf.Sin(_animTime * 22f) * 0.14f : 1.05f + Mathf.Sin(_animTime * 3.5f) * 0.08f;
                 _heroAura.transform.localScale = Vector3.one * pulse;
-                _heroAura.color = _combat.Charging ? Gold : _combat.Guarding ? VioletLight : new Color(0.45f, 1f, 0.98f, 0.35f);
+                _heroAura.color = _combat.Charging ? Gold : _combat.Guarding ? VioletLight : new Color(0.45f, 1f, 0.98f, 0.28f);
             }
+            if (_foeAlive && _foeAnim != null)
+                _foeAnim.SetColor(_foeFlash > 0f ? Color.white : _foeTelegraph > 0f ? Gold : _foeStagger > 0f ? VioletLight : Color.white);
 
-            if (_foeAlive)
-            {
-                _foeSprite.color = _foeFlash > 0f ? Color.white
-                    : _foeTelegraph > 0f ? Gold
-                    : _foeStagger > 0f ? VioletLight
-                    : new Color(0.88f, 0.32f, 0.26f, 1f);
-            }
+            if (_shunaAnim != null)
+                _shunaAnim.Play(Vector2.Distance(_heroTf.position, _shunaTf.position) < 2.6f ? "wave" : "idle", true);
 
             if (_shrineLight != null)
-                _shrineLight.intensity = 1.15f + Mathf.Sin(_animTime * 2.8f) * 0.15f;
+                _shrineLight.intensity = 1.25f + Mathf.Sin(_animTime * 2.8f) * 0.16f;
+
+            for (int i = 0; i < _wisps.Count; i++)
+            {
+                var p = _wisps[i].position;
+                _wisps[i].position = new Vector3(p.x, p.y + Mathf.Sin(_animTime * 2.0f + i) * 0.0018f, p.z);
+            }
         }
 
         private Vec2 GetAim(Vector2 fallbackMove)
@@ -868,8 +1132,7 @@ namespace TempestOrigins.Runtime
             if (_lockedOn && _foeAlive)
             {
                 Vector2 diff = _foeTf.position - _heroTf.position;
-                if (diff.sqrMagnitude > 0.001f)
-                    return new Vec2(diff.x, diff.y).Normalized();
+                if (diff.sqrMagnitude > 0.001f) return new Vec2(diff.x, diff.y).Normalized();
             }
             Vector2 d = fallbackMove.sqrMagnitude > 0.04f ? fallbackMove.normalized : _heroAim;
             return new Vec2(d.x, d.y).Normalized();
@@ -883,43 +1146,45 @@ namespace TempestOrigins.Runtime
 
         private void OnGUI()
         {
-            float w = Screen.width;
-            float h = Screen.height;
+            // HiDPI-safe virtual 1280x720 scaling so HUD looks identical on 1080p, QHD 1440p, and 4K.
+            float scaleX = Screen.width / VirtualW;
+            float scaleY = Screen.height / VirtualH;
+            float s = Mathf.Min(scaleX, scaleY);
+            float vw = Screen.width / s;
+            float vh = Screen.height / s;
+            GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(s, s, 1f));
 
-            DrawHud(w, h);
-            DrawWorldBars();
-            if (_toastTimer > 0f)
-                DrawToast(w, h);
-            if (_dialogueOpen)
-                DrawDialogueBar(w, h);
-            if (_shrineOpen)
-                DrawShrineOverlay(w, h);
+            DrawHud(vw, vh);
+            DrawWorldBars(s, vh);
+            if (_toastTimer > 0f) DrawToast(vw);
+            if (_dialogueOpen) DrawDialogueBar(vw, vh);
+            if (_shrineOpen) DrawShrineOverlay(vw, vh);
+
+            GUI.matrix = Matrix4x4.identity;
         }
 
         private void DrawHud(float w, float h)
         {
-            // Top-left obsidian status card
-            DrawPanel(new Rect(18, 16, 300, 114), CardObsidian, Violet);
-            DrawLabel(new Rect(32, 24, 180, 22), $"RIMURU  ·  {_form.ToUpper()}", Gold, 13, FontStyle.Bold);
-            DrawLabel(new Rect(200, 24, 108, 22), $"Lv {_progression.Level}  {_progression.Coins} S", VioletLight, 12, FontStyle.Bold, TextAnchor.MiddleRight);
+            DrawPanel(new Rect(18, 16, 308, 114), CardObsidian, Violet);
+            DrawLabel(new Rect(32, 24, 185, 22), $"RIMURU  ·  {_form.ToUpper()}", Gold, 13, FontStyle.Bold);
+            DrawLabel(new Rect(200, 24, 112, 22), $"Lv {_progression.Level}  {_progression.Coins} S", VioletLight, 12, FontStyle.Bold, TextAnchor.MiddleRight);
 
             float hpFrac = _combat.MaxHp > 0 ? (float)_combat.Hp / _combat.MaxHp : 0f;
             float mpFrac = _combat.MaxMp > 0 ? _combat.Mp / _combat.MaxMp : 0f;
             float stFrac = _combat.Stats.MaxStamina > 0 ? _combat.Stamina / _combat.Stats.MaxStamina : 0f;
 
-            DrawBar(new Rect(32, 52, 272, 16), hpFrac, new Color(0.92f, 0.28f, 0.36f), $"HP  {_combat.Hp}/{_combat.MaxHp}");
-            DrawBar(new Rect(32, 74, 272, 16), mpFrac, new Color(0.24f, 0.68f, 0.98f), $"MP  {Mathf.FloorToInt(_combat.Mp)}/{Mathf.RoundToInt(_combat.MaxMp)}");
+            DrawBar(new Rect(32, 52, 280, 16), hpFrac, new Color(0.92f, 0.28f, 0.36f), $"HP  {_combat.Hp}/{_combat.MaxHp}");
+            DrawBar(new Rect(32, 74, 280, 16), mpFrac, new Color(0.24f, 0.68f, 0.98f), $"MP  {Mathf.FloorToInt(_combat.Mp)}/{Mathf.RoundToInt(_combat.MaxMp)}");
             Color stColor = stFrac < 0.25f ? Color.Lerp(Gold, Danger, 0.5f + 0.5f * Mathf.Sin(_animTime * 10f)) : new Color(0.32f, 0.90f, 0.62f);
-            DrawBar(new Rect(32, 96, 272, 16), stFrac, stColor, $"STA  {Mathf.FloorToInt(_combat.Stamina)}/{Mathf.RoundToInt(_combat.Stats.MaxStamina)}");
+            DrawBar(new Rect(32, 96, 280, 16), stFrac, stColor, $"STA  {Mathf.FloorToInt(_combat.Stamina)}/{Mathf.RoundToInt(_combat.Stats.MaxStamina)}");
 
             if (_combat.ComboHits > 1)
             {
-                DrawPanel(new Rect(332, 16, 118, 42), CardObsidian, Gold);
-                DrawLabel(new Rect(332, 20, 118, 34), $"{_combat.ComboHits} HIT", Gold, 16, FontStyle.Bold, TextAnchor.MiddleCenter);
+                DrawPanel(new Rect(340, 16, 122, 42), CardObsidian, Gold);
+                DrawLabel(new Rect(340, 20, 122, 34), $"{_combat.ComboHits} HIT", Gold, 16, FontStyle.Bold, TextAnchor.MiddleCenter);
             }
 
-            // Bottom-center 5-slot skill hotbar
-            float barW = 5 * 74 + 4 * 8;
+            float barW = 5 * 82 - 8;
             float bx = (w - barW) * 0.5f;
             float by = h - 78;
             for (int i = 0; i < 5; i++)
@@ -936,39 +1201,40 @@ namespace TempestOrigins.Runtime
                 DrawLabel(new Rect(slot.x + 4, slot.y + 36, slot.width - 8, 14), costText, cd ? Danger : VioletLight, 10, FontStyle.Normal, TextAnchor.MiddleCenter);
             }
 
-            // Compact bottom-right key legend
-            DrawLabel(new Rect(w - 370, h - 24, 356, 20), "Tab: Shrine/Codex  ·  T: Story  ·  Q: Form  ·  E: Rest  ·  F: Lock  ·  R: Respawn", VioletLight, 10, FontStyle.Normal, TextAnchor.MiddleRight);
+            DrawLabel(new Rect(w - 470, h - 24, 456, 20), "Tab: Shrine/Codex · T: Story · Q: Form · E: Rest · F: Lock · B: Scene · R: Next Wave", VioletLight, 10, FontStyle.Normal, TextAnchor.MiddleRight);
         }
 
-        private void DrawWorldBars()
+        private void DrawWorldBars(float guiScale, float vh)
         {
             var cam = Camera.main;
             if (cam == null) return;
 
             if (_foeAlive)
             {
-                Vector3 sp = cam.WorldToScreenPoint(_foeTf.position + Vector3.up * 0.85f);
-                Rect r = new Rect(sp.x - 42, Screen.height - sp.y - 10, 84, 10);
-                DrawBar(r, (float)_foeHp / _foeMaxHp, _foeTelegraph > 0f ? Gold : Danger, "");
+                Vector3 sp = cam.WorldToScreenPoint(_foeTf.position + Vector3.up * 1.4f);
+                float gx = sp.x / guiScale;
+                float gy = vh - sp.y / guiScale;
+                DrawLabel(new Rect(gx - 90, gy - 26, 180, 16), FoeWaves[_waveIdx].Label, Gold, 11, FontStyle.Bold, TextAnchor.MiddleCenter);
+                DrawBar(new Rect(gx - 52, gy - 10, 104, 10), (float)_foeHp / _foeMaxHp, _foeTelegraph > 0f ? Gold : Danger, "");
                 if (_lockedOn)
-                    DrawLabel(new Rect(sp.x - 42, Screen.height - sp.y - 26, 84, 16), "▼ LOCK", Gold, 10, FontStyle.Bold, TextAnchor.MiddleCenter);
+                    DrawLabel(new Rect(gx - 42, gy - 42, 84, 16), "▼ LOCK", Cyan, 10, FontStyle.Bold, TextAnchor.MiddleCenter);
             }
 
-            Vector3 shrineSp = cam.WorldToScreenPoint(_shrineTf.position + Vector3.up * 1.15f);
-            DrawLabel(new Rect(shrineSp.x - 70, Screen.height - shrineSp.y - 10, 140, 20), "REST SHRINE [E]", Gold, 11, FontStyle.Bold, TextAnchor.MiddleCenter);
+            Vector3 shrineSp = cam.WorldToScreenPoint(_shrineTf.position + Vector3.up * 1.25f);
+            DrawLabel(new Rect(shrineSp.x / guiScale - 70, vh - shrineSp.y / guiScale - 10, 140, 20), "REST SHRINE [E]", Gold, 11, FontStyle.Bold, TextAnchor.MiddleCenter);
 
             foreach (var n in _notes)
             {
                 Vector3 sp = cam.WorldToScreenPoint(n.WorldPos);
                 Color c = n.Color;
                 c.a = Mathf.Clamp01(n.Life / n.Duration);
-                DrawLabel(new Rect(sp.x - 65, Screen.height - sp.y - 12, 130, 24), n.Text, c, 13, FontStyle.Bold, TextAnchor.MiddleCenter);
+                DrawLabel(new Rect(sp.x / guiScale - 75, vh - sp.y / guiScale - 12, 150, 24), n.Text, c, 13, FontStyle.Bold, TextAnchor.MiddleCenter);
             }
         }
 
-        private void DrawToast(float w, float h)
+        private void DrawToast(float w)
         {
-            Rect r = new Rect(w * 0.5f - 290, 18, 580, 32);
+            Rect r = new Rect(w * 0.5f - 310, 18, 620, 32);
             DrawPanel(r, CardObsidian, Violet);
             DrawLabel(r, _toast, Gold, 12, FontStyle.Bold, TextAnchor.MiddleCenter);
         }
@@ -991,12 +1257,12 @@ namespace TempestOrigins.Runtime
             }
 
             DrawLabel(new Rect(box.x + 138, box.y + 18, 320, 24), info.Name, Gold, 16, FontStyle.Bold);
-            DrawLabel(new Rect(box.x + 138, box.y + 42, 320, 18), info.Role, VioletLight, 12, FontStyle.Normal);
+            DrawLabel(new Rect(box.x + 138, box.y + 42, 320, 18), info.Role, VioletLight, 12);
             DrawLabel(new Rect(box.x + 138, box.y + 68, box.width - 170, 50), info.Quote, Ink, 14, FontStyle.Normal, TextAnchor.UpperLeft, true);
 
             if (Mathf.Sin(_animTime * 6f) > 0f)
                 DrawLabel(new Rect(box.xMax - 36, box.yMax - 32, 24, 24), "▸", Gold, 18, FontStyle.Bold, TextAnchor.MiddleCenter);
-            DrawLabel(new Rect(box.xMax - 180, box.y + 16, 164, 18), $"[T/Space] Next · [Esc] Close", VioletLight, 10, FontStyle.Normal, TextAnchor.MiddleRight);
+            DrawLabel(new Rect(box.xMax - 180, box.y + 16, 164, 18), "[T/Space] Next · [Esc] Close", VioletLight, 10, FontStyle.Normal, TextAnchor.MiddleRight);
         }
 
         private void DrawShrineOverlay(float w, float h)
@@ -1027,7 +1293,6 @@ namespace TempestOrigins.Runtime
                 DrawLabel(new Rect(rr.x + 12, rr.y, rr.width - 16, rr.height), FormatRowLabel(rows[i]), sel ? Gold : Ink, 13);
             }
 
-            // Right detail + painted anime bust portrait
             string portraitKey = _shrinePage == ShrinePage.CodexAndBonds && rows.Count > 0
                 ? rows[_shrineCursor]
                 : _shrinePage == ShrinePage.Apothecary ? "shuna"
@@ -1108,13 +1373,7 @@ namespace TempestOrigins.Runtime
 
         private void DrawLabel(Rect r, string text, Color color, int size, FontStyle style = FontStyle.Normal, TextAnchor align = TextAnchor.MiddleLeft, bool wrap = false)
         {
-            var gs = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = size,
-                fontStyle = style,
-                alignment = align,
-                wordWrap = wrap
-            };
+            var gs = new GUIStyle(GUI.skin.label) { fontSize = size, fontStyle = style, alignment = align, wordWrap = wrap };
             gs.normal.textColor = color;
             GUI.Label(r, text, gs);
         }
@@ -1134,16 +1393,11 @@ namespace TempestOrigins.Runtime
             var tex = new Texture2D(size, size);
             float half = (size - 1) * 0.5f;
             for (int y = 0; y < size; y++)
-            {
                 for (int x = 0; x < size; x++)
                 {
-                    float dx = (x - half) / half;
-                    float dy = (y - half) / half;
-                    float d = Mathf.Sqrt(dx * dx + dy * dy);
-                    float a = Mathf.Clamp01((1f - d) * 8f);
-                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+                    float d = Mathf.Sqrt(((x - half) / half) * ((x - half) / half) + ((y - half) / half) * ((y - half) / half));
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01((1f - d) * 8f)));
                 }
-            }
             tex.Apply();
             return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
         }
@@ -1154,14 +1408,29 @@ namespace TempestOrigins.Runtime
             float half = (size - 1) * 0.5f;
             float inner = 1f - (thickness / half);
             for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float d = Mathf.Sqrt(((x - half) / half) * ((x - half) / half) + ((y - half) / half) * ((y - half) / half));
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, (d <= 1f && d >= inner) ? 1f : 0f));
+                }
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
+        }
+
+        private static Sprite CreateSlashArcSprite(int size)
+        {
+            var tex = new Texture2D(size, size);
+            float half = (size - 1) * 0.5f;
+            for (int y = 0; y < size; y++)
             {
                 for (int x = 0; x < size; x++)
                 {
-                    float dx = (x - half) / half;
-                    float dy = (y - half) / half;
-                    float d = Mathf.Sqrt(dx * dx + dy * dy);
-                    float a = (d <= 1f && d >= inner) ? 1f : 0f;
-                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+                    float nx = (x - half) / half;
+                    float ny = (y - half) / half;
+                    float d = Mathf.Sqrt(nx * nx + ny * ny);
+                    bool rightArc = nx > 0.05f && d <= 0.98f && d >= 0.62f;
+                    float taper = rightArc ? Mathf.Clamp01((nx - 0.05f) * 1.6f) * (1f - Mathf.Abs(d - 0.80f) / 0.19f) : 0f;
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(taper * 1.4f)));
                 }
             }
             tex.Apply();

@@ -305,13 +305,14 @@ namespace TempestOrigins.Core.Tests
         }
 
         [Fact]
-        public void AnimePortraitCatalog_MatchesAll13PortraitsOnDisk()
+        public void AnimePortraitCatalog_MatchesAll21PortraitsOnDisk()
         {
             string portraitDir = Path.GetFullPath(
                 Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..",
                     "TempestOrigins", "Assets", "Resources", "AnimePortraits"));
 
-            Assert.Equal(13, AnimePortraitCatalog.Roster.Count);
+            Assert.Equal(21, AnimePortraitCatalog.Roster.Count);
+            Assert.Empty(AnimePortraitCatalog.PendingRoster);
             Assert.True(Directory.Exists(portraitDir), "Missing AnimePortraits folder: " + portraitDir);
 
             foreach (var key in AnimePortraitCatalog.Roster)
@@ -328,6 +329,10 @@ namespace TempestOrigins.Core.Tests
             Assert.Equal("shion", AnimePortraitCatalog.KeyFor("Shion"));
             Assert.Equal("rigurd", AnimePortraitCatalog.KeyFor("Elder", studyId: 6));
             Assert.Equal("souei", AnimePortraitCatalog.KeyFor("Scout", studyId: 14));
+            Assert.Equal("hakurou", AnimePortraitCatalog.KeyFor("Instructor", studyId: 16));
+            Assert.Equal("kaijin", AnimePortraitCatalog.KeyFor("Kaijin"));
+            Assert.Equal("treyni", AnimePortraitCatalog.KeyFor("Treyni"));
+            Assert.Equal("geld_orc", AnimePortraitCatalog.KeyFor("Orc Lord"));
             Assert.Equal("ifrit", AnimePortraitCatalog.KeyFor("Spirit", studyId: 28));
             Assert.Equal("rimuru_slime", AnimePortraitCatalog.KeyFor("Rimuru Slime"));
             Assert.Equal("rimuru_human", AnimePortraitCatalog.KeyFor("Rimuru"));

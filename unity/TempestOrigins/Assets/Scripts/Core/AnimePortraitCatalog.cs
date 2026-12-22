@@ -33,7 +33,9 @@ namespace TempestOrigins.Core
         public static readonly IReadOnlyList<string> Roster = new[]
         {
             "rimuru_human", "rimuru_slime", "great_sage", "veldora", "shizu",
-            "ranga", "gobta", "rigurd", "shuna", "benimaru", "shion", "souei", "ifrit"
+            "ranga", "gobta", "rigurd", "shuna", "benimaru", "shion", "souei",
+            "hakurou", "kurobe", "kaijin", "gazel", "gabiru", "treyni",
+            "ifrit", "gelmud", "geld_orc"
         };
 
         public static readonly IReadOnlyDictionary<int, string> StudyMap = new Dictionary<int, string>
@@ -54,6 +56,16 @@ namespace TempestOrigins.Core
             [13] = "shion",
             [14] = "souei",
             [15] = "souei",
+            [16] = "hakurou",
+            [17] = "hakurou",
+            [18] = "kurobe",
+            [19] = "kurobe",
+            [20] = "kaijin",
+            [21] = "gazel",
+            [22] = "gabiru",
+            [23] = "treyni",
+            [24] = "gelmud",
+            [25] = "geld_orc",
             [28] = "ifrit"
         };
 
@@ -123,16 +135,53 @@ namespace TempestOrigins.Core
                 "ifrit", "Ifrit", "Lord of Flame",
                 "Blazing high spirit bound to Shizu. Weak to Water Blade; telegraphs sweeping eruption rings.",
                 "\"Water cuts deepest through flame. Meet me inside the ring without hesitation.\"",
-                ResourcePrefix + "ifrit")
+                ResourcePrefix + "ifrit"),
+            ["hakurou"] = new PortraitInfo(
+                "hakurou", "Hakurou", "Kijin Sword Instructor",
+                "Veteran blade master who trains Tempest's vanguard in crisp timing, footwork, and parries.",
+                "\"A wasted step invites steel. Breathe out, watch the shoulder, then counter.\"",
+                ResourcePrefix + "hakurou"),
+            ["kurobe"] = new PortraitInfo(
+                "kurobe", "Kurobe", "Master Swordsmith",
+                "Quiet oni artisan whose magic-steel blades and shields carry the weight of every expedition.",
+                "\"Good steel answers patience. Bring me clean ore and I'll forge a blade worthy of you.\"",
+                ResourcePrefix + "kurobe"),
+            ["kaijin"] = new PortraitInfo(
+                "kaijin", "Kaijin", "Royal Dwarven Smith",
+                "Master craftsman who left Dwargon to build Tempest's first workshop, kilns, and smithy.",
+                "\"Every town needs a steady anvil and warm ale. Point me to the forge, boss!\"",
+                ResourcePrefix + "kaijin"),
+            ["gazel"] = new PortraitInfo(
+                "gazel", "Gazel Dwargo", "King of Dwargon",
+                "Sovereign warrior-king of the Armed Nation who judges leaders by the oath behind their blade.",
+                "\"Measure your strength before speaking of peace, slime. Show me your resolve.\"",
+                ResourcePrefix + "gazel"),
+            ["gabiru"] = new PortraitInfo(
+                "gabiru", "Gabiru", "Lizardman Vanguard",
+                "Dramatic but fiercely loyal marsh warrior who leads scouting flights and trident charges.",
+                "\"Fear not! The great Gabiru has already scouted the eastern causeway!\"",
+                ResourcePrefix + "gabiru"),
+            ["treyni"] = new PortraitInfo(
+                "treyni", "Treyni", "Dryad Guardian",
+                "Keeper of the Great Jura Forest who watches over the balance between monsters, travelers, and shrines.",
+                "\"The forest remembers kindness. Protect these glades, and the roots will shelter you.\"",
+                ResourcePrefix + "treyni"),
+            ["gelmud"] = new PortraitInfo(
+                "gelmud", "Gelmud", "Majin Envoy",
+                "Calculating schemer pulling strings behind the orc march to manufacture a demon lord.",
+                "\"Every pawn thinks itself the player until the board burns away.\"",
+                ResourcePrefix + "gelmud"),
+            ["geld_orc"] = new PortraitInfo(
+                "geld_orc", "Geld", "Orc Lord of Burden",
+                "Weary commander carrying his starving people's hunger into a ruinous war across the marsh.",
+                "\"If my shoulders must bear their sin and hunger, then let me carry it to the end.\"",
+                ResourcePrefix + "geld_orc")
         };
 
         /// <summary>
-        /// Pending portraits once image-gen quota resets. Used for graceful fallback UI.
+        /// All 21 core cast portraits are generated and live.
         /// </summary>
-        public static readonly IReadOnlyList<string> PendingRoster = new[]
-        {
-            "hakurou", "kurobe", "kaijin", "gazel", "gabiru", "treyni", "gelmud", "geld_orc"
-        };
+        public static readonly IReadOnlyList<string> PendingRoster = new string[0];
 
         public static string KeyFor(string speaker, int studyId = -1)
         {
@@ -150,6 +199,14 @@ namespace TempestOrigins.Core
             if (low.Contains("benimaru")) return "benimaru";
             if (low.Contains("shion")) return "shion";
             if (low.Contains("souei")) return "souei";
+            if (low.Contains("hakurou")) return "hakurou";
+            if (low.Contains("kurobe")) return "kurobe";
+            if (low.Contains("kaijin")) return "kaijin";
+            if (low.Contains("gazel")) return "gazel";
+            if (low.Contains("gabiru")) return "gabiru";
+            if (low.Contains("treyni")) return "treyni";
+            if (low.Contains("gelmud")) return "gelmud";
+            if (low.Contains("geld") || low.Contains("orc")) return "geld_orc";
             if (low.Contains("ifrit")) return "ifrit";
             if (low.Contains("rimuru") || low == "slime")
                 return (studyId == 0 || low.Contains("slime")) ? "rimuru_slime" : "rimuru_human";

@@ -1,0 +1,145 @@
+{
+  "rimuru_slime": {
+    "file": "rimuru_slime.png",
+    "frame": [
+      48,
+      40
+    ],
+    "clips": {
+      "idle": [
+        0,
+        4,
+        8
+      ],
+      "hop": [
+        1,
+        6,
+        8
+      ],
+      "attack": [
+        2,
+        4,
+        12
+      ]
+    }
+  },
+  "rimuru_human": {
+    "file": "rimuru_human.png",
+    "frame": [
+      64,
+      64
+    ],
+    "clips": {
+      "idle": [
+        0,
+        4,
+        7
+      ],
+      "walk": [
+        1,
+        6,
+        10
+      ],
+      "attack": [
+        2,
+        4,
+        10
+      ],
+      "cast": [
+        3,
+        4,
+        10
+      ]
+    }
+  },
+  "shuna": {
+    "file": "shuna.png",
+    "frame": [
+      64,
+      64
+    ],
+    "clips": {
+      "idle": [
+        0,
+        4,
+        7
+      ],
+      "wave": [
+        1,
+        4,
+        7
+      ]
+    }
+  },
+  "goblin_scout": {
+    "file": "goblin_scout.png",
+    "frame": [
+      64,
+      64
+    ],
+    "clips": {
+      "idle": [
+        0,
+        4,
+        7
+      ],
+      "walk": [
+        1,
+        4,
+        10
+      ]
+    }
+  },
+  "ifrit": {
+    "file": "ifrit.png",
+    "frame": [
+      96,
+      96
+    ],
+    "clips": {
+      "idle": [
+        0,
+        4,
+        8
+      ],
+      "cast": [
+        1,
+        4,
+        10
+      ]
+    }
+  },
+  "direwolf": {
+    "file": "direwolf.png",
+    "frame": [
+      80,
+      64
+    ],
+    "clips": {
+      "idle": [
+        0,
+        4,
+        6
+      ],
+      "run": [
+        1,
+        4,
+        10
+      ]
+    }
+  },
+  "ember_wisp": {
+    "file": "ember_wisp.png",
+    "frame": [
+      48,
+      48
+    ],
+    "clips": {
+      "float": [
+        0,
+        4,
+        8
+      ]
+    }
+  }
+}
