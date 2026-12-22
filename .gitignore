@@ -1,6 +1,8 @@
 /.cache/
 /builds/
 /unity/builds/
+/unity/TempestOrigins/Assets/TextMesh Pro/
+/unity/TempestOrigins/Assets/TextMesh Pro.meta
 /game/.godot/
 /game/addons/
 /game/data/catalog.json

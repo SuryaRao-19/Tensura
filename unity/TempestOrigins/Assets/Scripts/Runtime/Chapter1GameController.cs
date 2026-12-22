@@ -162,6 +162,7 @@ namespace TempestOrigins.Runtime
         private GUIStyle _headerStyle;
         private GUIStyle _bodyStyle;
         private GUIStyle _smallStyle;
+        private ConstellationOverlayUI _constellation;
         private GUIStyle _buttonStyle;
         private GUIStyle _labelStyle;
         private Texture2D _solidTex;
@@ -213,6 +214,20 @@ namespace TempestOrigins.Runtime
             _readLines = new HashSet<string>(kernel?.Active?.ReadDialogue ?? new HashSet<string>());
             _dialogue = new DialogueSession(_readLines);
             _stage = new DialogueStageUI(transform, _dialogue, _settings, _sfx);
+            var tree = kernel?.Tree;
+            if (tree != null)
+            {
+                _constellation = new ConstellationOverlayUI(transform, tree, _sfx, (applied, msg) =>
+                {
+                    if (applied && GameKernel.Instance?.Active != null)
+                    {
+                        var prog = GameKernel.Instance.Active.Progression;
+                        _save.Progression = prog.Clone();
+                        ShowBanner(msg, 2.5f);
+                    }
+                    _phase = GamePhase.Shrine;
+                });
+            }
             BuildProceduralSprites();
             _save = kernel?.Active != null ? SeasonSaves.ToChapter(kernel.Active) : Chapter1SaveStore.LoadWithFallback(_savePath);
             ContinueGame();
@@ -759,6 +774,11 @@ namespace TempestOrigins.Runtime
 
             HandleGlobalHotkeys();
 
+            if (_constellation != null && _constellation.IsOpen)
+            {
+                _constellation.Tick();
+                return;
+            }
             switch (_phase)
             {
                 case GamePhase.PrologueDialogue:
@@ -1270,6 +1290,7 @@ namespace TempestOrigins.Runtime
             _skillCooldowns[skillId] = skillId == "body_slam" ? 1.15f : 0.85f;
             _sfx.Play("cast");
 
+            float skillPowerMult = GameKernel.Instance?.Active != null ? SkillTraining.Power(GameKernel.Instance.Active, skillId) : 1f;
             var su = _room.ToUnity(_playerPx.x, _playerPx.y);
             if (skillId == "water_blade")
             {
@@ -1280,7 +1301,7 @@ namespace TempestOrigins.Runtime
                     Go = projGo,
                     PosWorld = new Vector2(su.Ux, su.Uy),
                     Vel = dirUnity * 7.8f,
-                    Damage = (22f + stats.Magic) * stats.ManaBoost,
+                    Damage = (22f + stats.Magic) * stats.ManaBoost * skillPowerMult,
                     Life = 0.85f,
                     SkillId = skillId,
                     Friendly = true,
@@ -1342,10 +1363,11 @@ namespace TempestOrigins.Runtime
         {
             FoeActor prey = null;
             float best = 68f;
+            float devourPct = GameKernel.Instance?.Active != null ? SkillTraining.DevourThreshold(GameKernel.Instance.Active) : 0.35f;
             foreach (var f in _foes)
             {
                 if (f.Absorbed) continue;
-                bool vulnerable = f.Defeated || f.Hp <= f.MaxHp * 0.35f;
+                bool vulnerable = f.Defeated || f.Hp <= f.MaxHp * devourPct;
                 if (!vulnerable) continue;
                 float d = Vector2.Distance(_playerPx, f.PosPx);
                 if (d <= best) { best = d; prey = f; }
@@ -1846,6 +1868,7 @@ namespace TempestOrigins.Runtime
         {
             if (GameKernel.Instance != null && GameKernel.Instance.Transition.Busy) return;
             if (_phase == GamePhase.Dialogue || _phase == GamePhase.PrologueDialogue) return;
+            if (_constellation != null && _constellation.IsOpen) return;
             EnsureStyles();
             float scale = Mathf.Min(Screen.width / VirtualW, Screen.height / VirtualH);
             float ox = (Screen.width - VirtualW * scale) * 0.5f;
@@ -2105,9 +2128,23 @@ namespace TempestOrigins.Runtime
             GUI.Label(new Rect(336, 138, 420, 26), $"AQUA SHRINE   •   {_room.DisplayName}", _headerStyle);
             if (GUI.Button(new Rect(860, 134, 88, 30), "Close", _buttonStyle)) { _phase = GamePhase.Playing; _sfx.Play("ui_click"); return; }
 
-            if (GUI.Button(new Rect(336, 176, 140, 32), "Stats / Level", _buttonStyle)) _shrineTab = 0;
-            if (GUI.Button(new Rect(484, 176, 140, 32), "Item Shop", _buttonStyle)) _shrineTab = 1;
-            if (GUI.Button(new Rect(632, 176, 140, 32), "Fast Travel", _buttonStyle)) _shrineTab = 2;
+            if (GUI.Button(new Rect(336, 176, 128, 32), "Stats / Level", _buttonStyle)) _shrineTab = 0;
+            if (GUI.Button(new Rect(472, 176, 118, 32), "Item Shop", _buttonStyle)) _shrineTab = 1;
+            if (GUI.Button(new Rect(598, 176, 118, 32), "Fast Travel", _buttonStyle)) _shrineTab = 2;
+            if (GUI.Button(new Rect(724, 176, 210, 32), "Skill Tree (Constellation)", _buttonStyle))
+            {
+                _sfx.Play("ui_click");
+                if (_constellation != null && GameKernel.Instance?.Active != null)
+                {
+                    PersistSave(false);
+                    _constellation.Open(GameKernel.Instance.Active);
+                }
+                else
+                {
+                    ShowBanner("Launch via Boot / MainMenu to open the Constellation Skill Tree.", 2.6f);
+                }
+                return;
+            }
 
             var p = _save.Progression;
             if (_shrineTab == 0)
