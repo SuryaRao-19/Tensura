@@ -47,10 +47,10 @@ namespace TempestOrigins.Runtime
             Events = UnityEngine.Object.FindAnyObjectByType<EventSystem>();
             if (Events == null)
             {
+                // Create a scene root. Overlays can be hidden independently, and
+                // the single-scene loader disposes navigation with the scene.
+                // Do not move it between scenes while controllers are in Awake.
                 var es = new GameObject("UI navigation", typeof(EventSystem));
-                // Shared by the HUD, shrine and tree. Disabling any one overlay
-                // must never disable navigation or the Input System module.
-                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(es, parent.gameObject.scene);
                 Events = es.GetComponent<EventSystem>();
             }
             Module = Events.GetComponent<InputSystemUIInputModule>() ?? Events.gameObject.AddComponent<InputSystemUIInputModule>();

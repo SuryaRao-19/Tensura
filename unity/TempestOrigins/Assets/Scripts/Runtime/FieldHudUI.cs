@@ -246,6 +246,7 @@ namespace TempestOrigins.Runtime
         private string roomName;
         private Action onClose;
         private Func<bool> onOpenConstellation;
+        private TextMeshProUGUI treeError;
         private Action<string> onTravel;
         private Action<string> onChanged;
 
@@ -296,7 +297,7 @@ namespace TempestOrigins.Runtime
             if (!IsOpen) return;
             if (onOpenConstellation?.Invoke() != true)
             {
-                Text(canvas.Page, "Tree unavailable. Check the active save and launch through Boot.", 344, 726, 910, 30, 17, Gold);
+                treeError.text = "Tree unavailable. Check the active save and launch through Boot.";
                 return;
             }
             IsOpen = false;
@@ -320,6 +321,7 @@ namespace TempestOrigins.Runtime
             canvas.Button("Fast Travel", 738, 196, 180, 44, () => { tab = 2; Rebuild(); }, primary: tab == 2);
             var treeButton = canvas.Button("Skill Tree  [T]", 930, 196, 330, 44, OpenTree, primary: true);
             Button focus = treeButton;
+            treeError = Text(page, "", 344, 726, 910, 30, 17, Gold);
 
             if (tab == 0)
             {
