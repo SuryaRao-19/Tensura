@@ -252,7 +252,7 @@ namespace TempestOrigins.Runtime
                 {
                     stageUi.Close();
                     inDialogue = false;
-                    if (closingAfterBoss) { closingAfterBoss = false; ActLaunchContext.Launch(7); }
+                    if (closingAfterBoss) { closingAfterBoss = false; if (GameKernel.Instance != null) GameKernel.Instance.Transition.Go("Chapter7"); else SceneManager.LoadScene("Chapter7"); }
                 }
                 return;
             }
@@ -313,7 +313,7 @@ namespace TempestOrigins.Runtime
                     ReturningFromBoss = true;
                     BossLaunchContext.Launch("gabiru", "Chapter6", showcase: false);
                 }
-                else ActLaunchContext.Launch(7);
+                else { if (GameKernel.Instance != null) GameKernel.Instance.Transition.Go("Chapter7"); else SceneManager.LoadScene("Chapter7"); }
                 return;
             }
             if (room.EastExitPx.X > 0f && Vector2.Distance(playerPx, new Vector2(room.EastExitPx.X, room.EastExitPx.Y)) <= 46f)

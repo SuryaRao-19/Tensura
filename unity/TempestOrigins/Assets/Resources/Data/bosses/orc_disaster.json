@@ -2,7 +2,7 @@
   "id": "orc_disaster",
   "name": "Orc Disaster — Geld the Starved",
   "act": "c7",
-  "arenaBackdrop": "cave_depths",
+  "arenaBackdrop": "orc_battlefield",
   "sprite": "orc_disaster",
   "frameW": 96,
   "frameH": 96,
