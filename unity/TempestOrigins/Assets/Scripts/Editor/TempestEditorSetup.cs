@@ -28,10 +28,11 @@ namespace TempestOrigins.EditorTools
         private const string Chapter1ScenePath = "Assets/Scenes/Chapter1.unity";
         private const string Chapter2ScenePath = "Assets/Scenes/Chapter2.unity";
         private const string Chapter3ScenePath = "Assets/Scenes/Chapter3.unity";
+        private const string Chapter4ScenePath = "Assets/Scenes/Chapter4.unity";
         private const string BossBattleScenePath = "Assets/Scenes/BossBattle.unity";
         private const string ActStageScenePath = "Assets/Scenes/ActStage.unity";
         private const string BuildOutputPath = "../../builds/TempestOrigins.exe";
-        private static string[] Routes => new[] { "Assets/Scenes/Boot.unity", "Assets/Scenes/MainMenu.unity", "Assets/Scenes/WorldStage.unity", Chapter2ScenePath, Chapter3ScenePath, ActStageScenePath, BossBattleScenePath, Chapter1ScenePath, ScenePath };
+        private static string[] Routes => new[] { "Assets/Scenes/Boot.unity", "Assets/Scenes/MainMenu.unity", "Assets/Scenes/WorldStage.unity", Chapter2ScenePath, Chapter3ScenePath, Chapter4ScenePath, ActStageScenePath, BossBattleScenePath, Chapter1ScenePath, ScenePath };
         private static void RegisterScenes()
         {
             EditorBuildSettings.scenes = Routes.Where(File.Exists).Select(path => new EditorBuildSettingsScene(path, true)).ToArray();
@@ -254,7 +255,24 @@ namespace TempestOrigins.EditorTools
             BuildActStageScene();
             BuildChapter2Scene();
             BuildChapter3Scene();
+            BuildChapter4Scene();
             BuildWindows();
+        }
+
+        [MenuItem("Tempest Origins/Build Chapter 4 Scene (Flame and Mask)")]
+        public static void BuildChapter4Scene()
+        {
+            ConfigureUrp2D();
+            if (!Directory.Exists("Assets/Scenes"))
+                Directory.CreateDirectory("Assets/Scenes");
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var go = new GameObject("Chapter4Game");
+            go.AddComponent<Chapter4GameController>();
+            EditorSceneManager.SaveScene(scene, Chapter4ScenePath);
+            RegisterScenes();
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("[Tempest Origins] Chapter4.unity built & registered!");
         }
 
         [MenuItem("Tempest Origins/Build Chapter 3 Scene (Dwargon)")]

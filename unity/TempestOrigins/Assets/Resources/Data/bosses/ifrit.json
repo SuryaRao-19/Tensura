@@ -2,7 +2,7 @@
   "id": "ifrit",
   "name": "Ifrit — Superior Spirit of Flame",
   "act": "c4",
-  "arenaBackdrop": "veldora_chamber",
+  "arenaBackdrop": "ifrit_arena",
   "sprite": "ifrit",
   "frameW": 96,
   "frameH": 96,

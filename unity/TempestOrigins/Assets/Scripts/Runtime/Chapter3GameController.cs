@@ -251,7 +251,7 @@ namespace TempestOrigins.Runtime
                 {
                     stageUi.Close();
                     inDialogue = false;
-                    if (closingAfterBoss) { closingAfterBoss = false; ActLaunchContext.Launch(4); }
+                    if (closingAfterBoss) { closingAfterBoss = false; if (GameKernel.Instance != null) GameKernel.Instance.Transition.Go("Chapter4"); else SceneManager.LoadScene("Chapter4"); }
                 }
                 return;
             }
@@ -324,7 +324,7 @@ namespace TempestOrigins.Runtime
                         ReturningFromBoss = true;
                         BossLaunchContext.Launch("armorsaurus", "Chapter3", showcase: false);
                     }
-                    else ActLaunchContext.Launch(4);
+                    else { if (GameKernel.Instance != null) GameKernel.Instance.Transition.Go("Chapter4"); else SceneManager.LoadScene("Chapter4"); }
                     return;
                 }
             }
