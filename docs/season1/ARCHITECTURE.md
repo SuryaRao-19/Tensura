@@ -74,8 +74,8 @@
 
 ## 5. Hybrid Combat Architecture
 
-- **Field ARPG (`WorldStage.unity`):** Fast real-time exploration combat (8-dir move, dodge i-frames, 3-hit combo, hold-heavy, fresh-press parry, weaken `<=35%` + Predator devour, elemental decals).
-- **JRPG Boss Battle (`BossBattle.unity`):** Side-view HD-2D choice-based arena for **all 14+ bosses**:
+- **Field ARPG (`WorldStage.unity`):** Fast seamless in-world real-time exploration combat for regular patrols (zero screen transition, 8-dir move, dodge i-frames, 3-hit combo, hold-heavy, fresh-press parry, weaken `<=35%` + Predator devour, elemental decals).
+- **JRPG Boss Battle (`BossBattle.unity`):** Dramatic **`0.5s` golden hex-seal / slash wipe transition** (*Expedition 33* / *Octopath* style) into a dedicated side-view HD-2D choice-based arena with a **thematically matching arena backdrop** (so it feels like the exact room framed cinematically) for **all 14+ bosses**:
   - **Turn/ATB Timeline (Top):** Next 8 turns; `BREAK` pushes boss turn back.
   - **Command Deck (Bottom-Left):** `Attack` (Timed Hit ring `+25%` dmg), `Skills` (6-slot loadout w/ `WEAK!` + synergy preview), `Predator / Analyze` (Great Sage free scan or Devour weakened/ultimate), `Items` (incl. `Honey` for Milim), `Guard / Focus` (`+12% MP`, wider parry window), `Party Assist` (`0–3` pips), `Form / Stance` (Slime vs Human quick-shift after Act 04).
   - **Active Parry / Dodge Timing Rings (Centerpiece):**
