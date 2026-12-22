@@ -20,6 +20,7 @@ namespace TempestOrigins.Core
             ["kurobe"] = 5, ["gabiru"] = 6, ["treyni"] = 6, ["gelmud"] = 6, ["geld_orc"] = 7
         };
 
+        private readonly SaveV3Envelope[] replaySources;
         public SeasonStore.Slot[] Slots { get; }
         public SeasonStore.Slot Latest { get; }
         public int Highest { get; }
@@ -36,6 +37,8 @@ namespace TempestOrigins.Core
             var valid = index.Where(s => s.Data != null).ToArray();
             Latest = valid.Where(s => Playable(s.Data))
                 .OrderByDescending(s => s.Data.SavedAtUtc, StringComparer.Ordinal).ThenBy(s => s.Id == 0 ? 4 : s.Id).FirstOrDefault();
+            replaySources = valid.OrderByDescending(s => s.Data.SavedAtUtc, StringComparer.Ordinal)
+                .Select(s => s.Data).ToArray();
             Highest = valid.Select(s => SeasonSaves.Act(s.Data.ActId)).DefaultIfEmpty(0).Max();
             bool human = valid.Any(s => s.Data.HumanFormUnlocked && SeasonSaves.Act(s.Data.ActId) >= 4);
             Portrait = human ? "rimuru_human" : "rimuru_slime";
@@ -56,7 +59,17 @@ namespace TempestOrigins.Core
         public SaveV3Envelope Replay(int act, string difficulty)
         {
             if (!CanReplay(act)) throw new InvalidOperationException("Act unavailable");
+            // Replays may skip lines read in the newest qualifying slot, without
+            // sharing any mutable state or carrying over the story's decisions.
+            var source = replaySources.FirstOrDefault(s => SeasonSaves.Act(s.ActId) >= act);
+            return ReplayCopy(act, difficulty, source?.ReadDialogue);
+        }
+
+        public static SaveV3Envelope ReplayCopy(int act, string difficulty, IEnumerable<string> read)
+        {
+            if (act < 0 || act > 1) throw new ArgumentOutOfRangeException(nameof(act));
             var run = SeasonSaves.New(0, difficulty);
+            if (read != null) run.ReadDialogue.UnionWith(read);
             if (act == 1)
             {
                 run.ActId = "c1";

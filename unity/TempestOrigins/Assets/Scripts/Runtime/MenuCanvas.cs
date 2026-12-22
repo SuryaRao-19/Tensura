@@ -25,7 +25,7 @@ namespace TempestOrigins.Runtime
         private readonly List<Selectable> focus = new List<Selectable>();
         private readonly Action click;
 
-        public MenuCanvas(Transform parent, Action onClick)
+        public MenuCanvas(Transform parent, Action onClick, bool overlay = false)
         {
             click = onClick;
             var root = new GameObject("Season 1", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
@@ -35,16 +35,23 @@ namespace TempestOrigins.Runtime
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1600, 900);
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
-            var bg = Box(root.transform, 0, 0, 0, 0, Ink);
-            bg.anchorMax = Vector2.one;
-            bg.anchorMin = bg.offsetMin = bg.offsetMax = Vector2.zero;
+            if (!overlay)
+            {
+                var bg = Box(root.transform, 0, 0, 0, 0, Ink);
+                bg.anchorMax = Vector2.one;
+                bg.anchorMin = bg.offsetMin = bg.offsetMax = Vector2.zero;
+            }
             Stage = Rect(root.transform, "Stage", 0, 0, 1600, 900);
             Stage.pivot = Stage.anchorMin = Stage.anchorMax = new Vector2(0.5f, 0.5f);
             Stage.anchoredPosition = Vector2.zero;
-            var es = new GameObject("Menu navigation", typeof(EventSystem), typeof(InputSystemUIInputModule));
-            es.transform.SetParent(parent, false);
-            Events = es.GetComponent<EventSystem>();
-            Module = es.GetComponent<InputSystemUIInputModule>();
+            Events = UnityEngine.Object.FindAnyObjectByType<EventSystem>();
+            if (Events == null)
+            {
+                var es = new GameObject("UI navigation", typeof(EventSystem));
+                es.transform.SetParent(parent, false);
+                Events = es.GetComponent<EventSystem>();
+            }
+            Module = Events.GetComponent<InputSystemUIInputModule>() ?? Events.gameObject.AddComponent<InputSystemUIInputModule>();
             if (Module.move == null) Module.AssignDefaultActions();
             if (font == null) font = TMP_Settings.defaultFontAsset;
             if (font == null) font = TMP_FontAsset.CreateFontAsset(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));

@@ -175,13 +175,15 @@ namespace TempestOrigins.Runtime
             var info = category == "Portraits" ? AnimePortraitCatalog.ResolveInfo(key) : null;
             Texture art = info != null ? AnimePortraitLoader.Load(key) : null;
             if (category == "Event art" && key.All(c => char.IsLetterOrDigit(c) || c == '_'))
-                art = Resources.Load<Texture2D>("EventCG/" + key);
+                art = DialogueStageUI.EventArt(key);
             string title = info?.Name ?? key.Replace('_', ' ');
             string detail = info == null ? "" : info.Role + "\n\n" + info.Description;
             if (category == "Lore" && Chapter1Data.PrologueMemories.TryGetValue(key, out var memory))
                 detail = string.Join("\n", memory.Select(line => line.Text));
             if (category == "Event art" && art == null) detail = "Artwork pending";
-            if (art != null) Art(ui.Page, art, 640, 200, 458, 458, Color.white);
+            if (art != null && category == "Event art")
+                Art(ui.Page, art, 606, 275, 544, 306, Color.white).GetComponent<UnityEngine.UI.RawImage>().uvRect = DialogueStageUI.Crop(art);
+            else if (art != null) Art(ui.Page, art, 640, 200, 458, 458, Color.white);
             Text(ui.Page, $"{index+1:00}    /    {entries.Length:00}", 73, 225, 510, 42, 21, Gold);
             if (key == "rimuru_slime" && model.Highest < 7)
                 detail = "Slime\n\nBorn in the Storm Dragon's cave. Water Blade cuts a path through the dark. Predator can absorb weakened foes.";

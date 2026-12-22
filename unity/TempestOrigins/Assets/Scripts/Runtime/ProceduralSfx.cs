@@ -42,6 +42,9 @@ namespace TempestOrigins.Runtime
             _clips["hurt"] = MakeSweep("hurt", 0.15f, 160f, 58f, 0.34f, noiseMix: 0.25f);
             _clips["shrine"] = MakeChord("shrine", 0.35f, new[] { 392f, 587.33f, 783.99f }, 0.20f);
             _clips["voice"] = MakeSweep("voice", 0.07f, 380f, 565f, 0.14f, noiseMix: 0.015f);
+            _clips["veldora_low"] = MakeSweep("veldora_low", 0.065f, 176f, 124f, 0.15f, 0.03f);
+            _clips["sage_chime"] = MakeSweep("sage_chime", 0.048f, 832f, 1220f, 0.075f, 0.005f);
+            _clips["slime"] = MakeSweep("slime", 0.055f, 470f, 585f, 0.11f, 0.01f);
             _clips["ui_click"] = MakeSweep("ui_click", 0.045f, 820f, 1120f, 0.14f, noiseMix: 0.02f);
             _clips["coin"] = MakeArpeggio("coin", new[] { 987.77f, 1318.51f }, 0.055f, 0.18f);
             _clips["shatter"] = MakeSweep("shatter", 0.18f, 1480f, 420f, 0.26f, noiseMix: 0.65f);
@@ -122,6 +125,14 @@ namespace TempestOrigins.Runtime
                 _music.volume = 0.10f * _masterVolume * musicGain;
                 _music.mute = Muted;
             }
+        }
+
+        public void Blip(string voice, char letter)
+        {
+            if (Muted || voiceGain <= 0 || !char.IsLetterOrDigit(letter)) return;
+            if (voice != "veldora_low" && voice != "sage_chime" && voice != "slime") voice = "voice";
+            _voice.pitch = 0.94f + (letter % 9) * 0.016f;
+            _voice.PlayOneShot(_clips[voice], 0.7f);
         }
 
         public void Play(string id, float pitchJitter = 0.06f)

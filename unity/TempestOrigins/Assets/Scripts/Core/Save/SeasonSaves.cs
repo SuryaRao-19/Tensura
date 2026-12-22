@@ -116,6 +116,8 @@ namespace TempestOrigins.Core
             foreach (var set in new[] { d.StoryFlags, d.CrossingMemories, d.CompletedQuests, d.CollectedEchoes,
                 d.UnlockedCGs, d.DiscoveredWeaknesses, d.VisitedRooms, d.ClaimedEnemies, d.ClaimedNpcGifts, d.BuiltBuildings })
                 if (!ListOk(set)) return false;
+            if (!ListOk(d.ReadDialogue, DialogueSession.LinesPerSave)
+                || d.ReadDialogue.Any(k => k.Length != 16 || !k.All(Uri.IsHexDigit))) return false;
             if (!ListOk(d.PartyUnlocked) || d.PartyAffinity == null || (Act(d.ActId) < 2 && d.PartyUnlocked.Count > 0)
                 || d.PartyAffinity.Any(k => !d.PartyUnlocked.Contains(k.Key) || k.Value < 0)
                 || d.SkillTreeRanks == null || d.SkillTreeRanks.Any(k => !tree.Allows(k.Key, k.Value))

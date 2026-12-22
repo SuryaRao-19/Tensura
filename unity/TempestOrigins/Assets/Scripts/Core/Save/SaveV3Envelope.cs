@@ -24,6 +24,7 @@ namespace TempestOrigins.Core
         public bool HumanFormUnlocked { get; set; }
         public int StrongholdTier { get; set; } = 1;
 
+        public HashSet<string> ReadDialogue { get; set; } = new HashSet<string>();
         public HashSet<string> StoryFlags { get; set; } = new HashSet<string>();
         public HashSet<string> CrossingMemories { get; set; } = new HashSet<string>();
         public HashSet<string> CompletedQuests { get; set; } = new HashSet<string>();

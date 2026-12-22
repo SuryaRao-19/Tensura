@@ -401,14 +401,7 @@ namespace TempestOrigins.Core
             };
         }
 
-        // Exact verbatim Prologue lines from game/chapter/second_life.gd
-        public static readonly Chapter1Line[] PrologueOpening =
-        {
-            new Chapter1Line("Friday   •   18:42", "I bought two hot coffees at the station. Habit. There's always someone at work who stays later than they should."),
-            new Chapter1Line("Friday   •   18:44", "Tonight somebody actually made plans for me. A junior from the office wants me to meet the woman he's going to marry."),
-            new Chapter1Line("Messages", "My phone lights up again. I've got a minute before they get here.")
-        };
-
+        // Memories are shared by the prologue and the gallery.
         public static readonly Dictionary<string, Chapter1Line[]> PrologueMemories =
             new Dictionary<string, Chapter1Line[]>
             {
@@ -430,29 +423,6 @@ namespace TempestOrigins.Core
                     new Chapter1Line("A worn return ticket", "Funny how a place can feel like home long after you've stopped going back.")
                 }
             };
-
-        public static readonly Chapter1Line[] PrologueCrossing =
-        {
-            new Chapter1Line("Under the tracks", "They find me by the crossing. He takes her hand to introduce us. I've never seen him look so terrified. Or so happy."),
-            new Chapter1Line("Under the tracks", "I start to tease him. Then a shout cuts across the traffic. A stranger is running straight at them. There's a blade in his hand."),
-            new Chapter1Line("One step", "I have time to push my friend out of the way. The coffees hit the pavement. For some reason, I notice that before the pain."),
-            new Chapter1Line("A voice close by", "“Stay with me. The ambulance is coming.” His jacket is under my head. He's getting soaked."),
-            new Chapter1Line("One last thought", "He's alive. Good. I want to tell him to take her home. I can't seem to get enough air."),
-            new Chapter1Line("Somewhere quiet", "First the pain goes. Then the cold. The last sound I hear is rain ticking against the lid of a cup."),
-            new Chapter1Line("Somewhere quiet", "I thought that would be the end. So why am I still counting the drops?")
-        };
-
-        public static readonly Chapter1Line[] PrologueAwaken =
-        {
-            new Chapter1Line("A little later", "No light. No breathing. I try to count my fingers. That's when I discover a fairly serious shortage of fingers."),
-            new Chapter1Line("A little later", "Something brushes against me. Stone, I think. My whole body folds around it, then springs back into shape."),
-            new Chapter1Line("Great Sage", "Analysis complete. Your new body is a slime.", "great_sage"),
-            new Chapter1Line("Slime", "A slime. Right. And the voice explaining this so calmly?", "rimuru_slime", 2),
-            new Chapter1Line("Great Sage", "Great Sage. I can answer questions and analyze what you take in. Predator lets you store it inside you.", "great_sage"),
-            new Chapter1Line("Slime", "I try a drop of water. Then a mouthful. Then considerably more than a mouthful. I'm going to need a new unit of measurement.", "rimuru_slime", 1),
-            new Chapter1Line("Great Sage", "Stored water can be expelled under pressure. Water Blade is available.", "great_sage"),
-            new Chapter1Line("Slime", "There's another sound under the dripping. A heartbeat, slow enough to miss. For now, I'll follow it.", "rimuru_slime", 0)
-        };
 
         // Exact verbatim Chapter 1 dialogue from game/chapter/cave_story.gd
         public static readonly Dictionary<string, Chapter1Line[]> Arrival =
@@ -498,62 +468,6 @@ namespace TempestOrigins.Core
                 ["cave_depths"] = ("Even the web strings sing. Just under their rattle I hear the same low note I heard at the entrance.", "Someone's been keeping time with me."),
                 ["veldora_chamber"] = ("A chord, low and warm. I know that sound. It's the voice from the other side of the seal.", "All that time, we were listening to each other.")
             };
-
-        public static readonly Chapter1Line[] VeldoraGreeting =
-        {
-            new Chapter1Line("Veldora", "I am Veldora, the Storm Dragon. I have put considerable effort into sounding approachable. Was it effective?", "veldora", 0),
-            new Chapter1Line("Slime", "You shook a rock loose. But you're the first person who's said hello, so I'm giving you full marks.", "rimuru_slime", 1),
-            new Chapter1Line("Veldora", "Person! It has been a very long time since anyone called me that.", "veldora", 1),
-            new Chapter1Line("Slime", "He shows me how to read the magicules around us. The world opens up all at once. Water. Stone. Wings. And a wall that isn't there.", "rimuru_slime", 2),
-            new Chapter1Line("Veldora", "Unlimited Imprisonment. A hero sealed me here three centuries ago. You may come closer. I cannot.", "veldora", 2)
-        };
-
-        public static readonly Chapter1Line[] VeldoraPrison =
-        {
-            new Chapter1Line("Slime", "If the hero could put that wall up, can't you take it apart?", "rimuru_slime", 2),
-            new Chapter1Line("Veldora", "The spell encloses me in a space of its own. I can strike at it forever and still have only the inside to study.", "veldora", 3),
-            new Chapter1Line("Great Sage", "A second observer outside the barrier could analyze its structure in parallel.", "great_sage"),
-            new Chapter1Line("Slime", "Two sides of the same problem. Now that gives me an idea.", "rimuru_slime", 0)
-        };
-
-        public static readonly Chapter1Line[] VeldoraLonely =
-        {
-            new Chapter1Line("Slime", "When the water started tapping in time with me, was that you?", "rimuru_slime", 0),
-            new Chapter1Line("Veldora", "I was conducting an experiment in acoustics. A dragon needs pursuits worthy of his intellect.", "veldora", 1),
-            new Chapter1Line("Slime", "And before that?", "rimuru_slime", 2),
-            new Chapter1Line("Veldora", "I used to count the hours between visitors. After the first hundred years, I found the dripping more reliable.", "veldora", 4),
-            new Chapter1Line("Slime", "Then I'm glad you answered.", "rimuru_slime", 0)
-        };
-
-        public static readonly Chapter1Line[] VeldoraFriend =
-        {
-            new Chapter1Line("Slime", "I came from a world with trains and convenience stores. I had a job. Friends. Then I died. I haven't said that out loud until now.", "rimuru_slime", 4),
-            new Chapter1Line("Veldora", "You describe a very long journey for someone who has barely moved.", "veldora", 2),
-            new Chapter1Line("Slime", "It'd be easier if I had a friend here. What about you?", "rimuru_slime", 0),
-            new Chapter1Line("Veldora", "I accept! I mean, if you insist. You shall have the friendship of the great Storm Dragon.", "veldora", 1),
-            new Chapter1Line("Slime", "I'd shake his hand, but we've both got a problem with that right now.", "rimuru_slime", 1)
-        };
-
-        public static Chapter1Line[] BuildNamingAndPlan(bool familyBond)
-        {
-            var firstLine = familyBond
-                ? new Chapter1Line("Veldora", "Give us a name to share. Something that will tell the world we belong to the same family.", "veldora", 0)
-                : new Chapter1Line("Veldora", "Then we need a name for our travelling party. One we can both carry.", "veldora", 1);
-
-            return new[]
-            {
-                firstLine,
-                new Chapter1Line("Slime", "The air stirs when he laughs. Even the still water rises. A storm in a place without a sky.", "rimuru_slime", 0),
-                new Chapter1Line("Slime", "Tempest. How does Veldora Tempest sound?", "rimuru_slime", 1),
-                new Chapter1Line("Veldora", "Splendid! And for you, my friend, I choose Rimuru. Rimuru Tempest.", "veldora", 1),
-                new Chapter1Line("Rimuru", "I try the name once. Then again. It feels like finding a key in my pocket and knowing there's a door somewhere that fits.", "rimuru_slime", 1),
-                new Chapter1Line("Rimuru", "What if I take you with me? Predator could hold the prison with you inside it. Sage could study it from the outside.", "rimuru_slime", 2),
-                new Chapter1Line("Great Sage", "Analysis can begin upon absorption. A time of release cannot be predicted.", "great_sage"),
-                new Chapter1Line("Veldora", "Then I shall work from within. When we meet again, you must show me what the sky looks like from your height.", "veldora", 1),
-                new Chapter1Line("Rimuru", "Deal. And if you hear two taps, that's me checking in.", "rimuru_slime", 1),
-                new Chapter1Line("Veldora", "I shall be listening, Rimuru.", "veldora", 0)
-            };
-        }
 
         public static Chapter1Line[] BuildQuietAfterSeal(bool hasEchoPearl)
         {

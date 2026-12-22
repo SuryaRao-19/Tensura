@@ -1,0 +1,359 @@
+{
+  "actId": "c1",
+  "conversations": [
+    {
+      "id": "dragon",
+      "bgm": "cave",
+      "cg": "",
+      "nodes": [
+        {
+          "speaker": "Veldora",
+          "portrait": "veldora",
+          "expression": "neutral",
+          "side": "right",
+          "motion": "slide_in",
+          "voice": "veldora_low",
+          "text": "I am Veldora, the Storm Dragon. I have put considerable effort into sounding approachable. Was it effective?"
+        },
+        {
+          "speaker": "Slime",
+          "portrait": "rimuru_slime",
+          "expression": "smile",
+          "side": "left",
+          "motion": "hop",
+          "voice": "slime",
+          "text": "You shook a rock loose. But you're the first person who's said hello, so I'm giving you full marks."
+        },
+        {
+          "speaker": "Veldora",
+          "portrait": "veldora",
+          "expression": "smile",
+          "side": "right",
+          "motion": "shake_subtle",
+          "voice": "veldora_low",
+          "text": "Person! It has been a very long time since anyone called me that."
+        },
+        {
+          "speaker": "Slime",
+          "portrait": "rimuru_slime",
+          "expression": "thinking",
+          "side": "left",
+          "motion": "none",
+          "voice": "slime",
+          "text": "He shows me how to read the magicules around us. The world opens up all at once. Water. Stone. Wings. And a wall that isn't there."
+        },
+        {
+          "speaker": "Veldora",
+          "portrait": "veldora",
+          "expression": "thinking",
+          "side": "right",
+          "motion": "slump",
+          "voice": "veldora_low",
+          "text": "Unlimited Imprisonment. A hero sealed me here three centuries ago. You may come closer. I cannot."
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "prison",
+      "bgm": "cave",
+      "cg": "",
+      "nodes": [
+        {
+          "speaker": "Slime",
+          "portrait": "rimuru_slime",
+          "expression": "thinking",
+          "side": "left",
+          "motion": "slide_in",
+          "voice": "slime",
+          "text": "If the hero could put that wall up, can't you take it apart?"
+        },
+        {
+          "speaker": "Veldora",
+          "portrait": "veldora",
+          "expression": "determined",
+          "side": "right",
+          "motion": "shake_subtle",
+          "voice": "veldora_low",
+          "text": "The spell encloses me in a space of its own. I can strike at it forever and still have only the inside to study."
+        },
+        {
+          "speaker": "Great Sage",
+          "portrait": "great_sage",
+          "expression": "neutral",
+          "side": "center_holo",
+          "motion": "pulse",
+          "voice": "sage_chime",
+          "text": "A second observer outside the barrier could analyze its structure in parallel."
+        },
+        {
+          "speaker": "Slime",
+          "portrait": "rimuru_slime",
+          "expression": "neutral",
+          "side": "left",
+          "motion": "none",
+          "voice": "slime",
+          "text": "Two sides of the same problem. Now that gives me an idea."
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "lonely",
+      "bgm": "cave",
+      "cg": "",
+      "nodes": [
+        {
+          "speaker": "Slime",
+          "portrait": "rimuru_slime",
+          "expression": "neutral",
+          "side": "left",
+          "motion": "none",
+          "voice": "slime",
+          "text": "When the water started tapping in time with me, was that you?"
+        },
+        {
+          "speaker": "Veldora",
+          "portrait": "veldora",
+          "expression": "smug_laugh",
+          "side": "right",
+          "motion": "hop",
+          "voice": "veldora_low",
+          "text": "I was conducting an experiment in acoustics. A dragon needs pursuits worthy of his intellect."
+        },
+        {
+          "speaker": "Slime",
+          "portrait": "rimuru_slime",
+          "expression": "thinking",
+          "side": "left",
+          "motion": "none",
+          "voice": "slime",
+          "text": "And before that?"
+        },
+        {
+          "speaker": "Veldora",
+          "portrait": "veldora",
+          "expression": "sad_worried",
+          "side": "right",
+          "motion": "slump",
+          "voice": "veldora_low",
+          "text": "I used to count the hours between visitors. After the first hundred years, I found the dripping more reliable."
+        },
+        {
+          "speaker": "Slime",
+          "portrait": "rimuru_slime",
+          "expression": "neutral",
+          "side": "left",
+          "motion": "none",
+          "voice": "slime",
+          "text": "Then I'm glad you answered."
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "friend",
+      "bgm": "cave",
+      "cg": "",
+      "nodes": [
+        {
+          "speaker": "Slime",
+          "portrait": "rimuru_slime",
+          "expression": "sad_worried",
+          "side": "left",
+          "motion": "slump",
+          "voice": "slime",
+          "text": "I came from a world with trains and convenience stores. I had a job. Friends. Then I died. I haven't said that out loud until now."
+        },
+        {
+          "speaker": "Veldora",
+          "portrait": "veldora",
+          "expression": "thinking",
+          "side": "right",
+          "motion": "slide_in",
+          "voice": "veldora_low",
+          "text": "You describe a very long journey for someone who has barely moved."
+        },
+        {
+          "speaker": "Slime",
+          "portrait": "rimuru_slime",
+          "expression": "neutral",
+          "side": "left",
+          "motion": "none",
+          "voice": "slime",
+          "text": "It'd be easier if I had a friend here. What about you?"
+        },
+        {
+          "speaker": "Veldora",
+          "portrait": "veldora",
+          "expression": "smug_laugh",
+          "side": "right",
+          "motion": "shake",
+          "voice": "veldora_low",
+          "text": "I accept! I mean, if you insist. You shall have the friendship of the great Storm Dragon."
+        },
+        {
+          "speaker": "Slime",
+          "portrait": "rimuru_slime",
+          "expression": "smile",
+          "side": "left",
+          "motion": "recoil",
+          "voice": "slime",
+          "text": "I'd shake his hand, but we've both got a problem with that right now."
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "name_choice",
+      "bgm": "cave",
+      "cg": "",
+      "nodes": [
+        {
+          "speaker": "Veldora",
+          "portrait": "veldora",
+          "expression": "thinking",
+          "side": "right",
+          "motion": "none",
+          "voice": "veldora_low",
+          "text": "And what shall we call this bond?"
+        }
+      ],
+      "choices": [
+        {
+          "label": "A family",
+          "setFlag": "family",
+          "nextId": "family_response"
+        },
+        {
+          "label": "Two travelling companions",
+          "setFlag": "",
+          "nextId": "party_response"
+        }
+      ]
+    },
+    {
+      "id": "family_response",
+      "bgm": "cave",
+      "cg": "",
+      "nodes": [
+        {
+          "speaker": "Veldora",
+          "portrait": "veldora",
+          "expression": "neutral",
+          "side": "right",
+          "motion": "none",
+          "voice": "veldora_low",
+          "text": "Give us a name to share. Something that will tell the world we belong to the same family."
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "party_response",
+      "bgm": "cave",
+      "cg": "",
+      "nodes": [
+        {
+          "speaker": "Veldora",
+          "portrait": "veldora",
+          "expression": "smile",
+          "side": "right",
+          "motion": "hop",
+          "voice": "veldora_low",
+          "text": "Then we need a name for our travelling party. One we can both carry."
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "plan",
+      "bgm": "cave",
+      "cg": "veldora_chamber",
+      "nodes": [
+        {
+          "speaker": "Slime",
+          "portrait": "rimuru_slime",
+          "expression": "neutral",
+          "side": "left",
+          "motion": "none",
+          "voice": "slime",
+          "text": "The air stirs when he laughs. Even the still water rises. A storm in a place without a sky."
+        },
+        {
+          "speaker": "Slime",
+          "portrait": "rimuru_slime",
+          "expression": "smile",
+          "side": "left",
+          "motion": "hop",
+          "voice": "slime",
+          "text": "Tempest. How does Veldora Tempest sound?"
+        },
+        {
+          "speaker": "Veldora",
+          "portrait": "veldora",
+          "expression": "smile",
+          "side": "right",
+          "motion": "shake_subtle",
+          "voice": "veldora_low",
+          "text": "Splendid! And for you, my friend, I choose Rimuru. Rimuru Tempest."
+        },
+        {
+          "speaker": "Rimuru",
+          "portrait": "rimuru_slime",
+          "expression": "smile",
+          "side": "left",
+          "motion": "none",
+          "voice": "slime",
+          "text": "I try the name once. Then again. It feels like finding a key in my pocket and knowing there's a door somewhere that fits."
+        },
+        {
+          "speaker": "Rimuru",
+          "portrait": "rimuru_slime",
+          "expression": "thinking",
+          "side": "left",
+          "motion": "none",
+          "voice": "slime",
+          "text": "What if I take you with me? Predator could hold the prison with you inside it. Sage could study it from the outside."
+        },
+        {
+          "speaker": "Great Sage",
+          "portrait": "great_sage",
+          "expression": "neutral",
+          "side": "center_holo",
+          "motion": "pulse",
+          "voice": "sage_chime",
+          "text": "Analysis can begin upon absorption. A time of release cannot be predicted."
+        },
+        {
+          "speaker": "Veldora",
+          "portrait": "veldora",
+          "expression": "smile",
+          "side": "right",
+          "motion": "none",
+          "voice": "veldora_low",
+          "text": "Then I shall work from within. When we meet again, you must show me what the sky looks like from your height."
+        },
+        {
+          "speaker": "Rimuru",
+          "portrait": "rimuru_slime",
+          "expression": "smile",
+          "side": "left",
+          "motion": "hop",
+          "voice": "slime",
+          "text": "Deal. And if you hear two taps, that's me checking in."
+        },
+        {
+          "speaker": "Veldora",
+          "portrait": "veldora",
+          "expression": "neutral",
+          "side": "right",
+          "motion": "fade_out",
+          "voice": "veldora_low",
+          "text": "I shall be listening, Rimuru."
+        }
+      ],
+      "choices": []
+    }
+  ]
+}

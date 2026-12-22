@@ -144,12 +144,11 @@ namespace TempestOrigins.Runtime
         private Sprite _hexSealSprite;
 
         // Dialogue & modal state
-        private string _dialogueTag = string.Empty;
-        private string _dialogueHeader = string.Empty;
-        private Chapter1Line[] _dialogueLines = Array.Empty<Chapter1Line>();
-        private int _dialogueIndex;
-        private string[] _dialogueChoices = Array.Empty<string>();
-        private int _choiceIndex;
+        private Chapter1Line[] _recapLines = Array.Empty<Chapter1Line>();
+        private DialogueGraph _prologue, _cave;
+        private DialogueSession _dialogue;
+        private DialogueStageUI _stage;
+        private HashSet<string> _readLines;
         private string[] _talkTopics = Array.Empty<string>();
         private int _shrineTab;
         private float _duetBeat;
@@ -209,6 +208,11 @@ namespace TempestOrigins.Runtime
             _vfxPool = gameObject.AddComponent<CombatVfxPool>();
             _particles = gameObject.AddComponent<ParticleBurstSystem>();
 
+            _prologue = DialogueGraph.Load(Resources.Load<TextAsset>("Data/dialogues/prologue").text, "prologue");
+            _cave = DialogueGraph.Load(Resources.Load<TextAsset>("Data/dialogues/c1").text, "c1");
+            _readLines = new HashSet<string>(kernel?.Active?.ReadDialogue ?? new HashSet<string>());
+            _dialogue = new DialogueSession(_readLines);
+            _stage = new DialogueStageUI(transform, _dialogue, _settings, _sfx);
             BuildProceduralSprites();
             _save = kernel?.Active != null ? SeasonSaves.ToChapter(kernel.Active) : Chapter1SaveStore.LoadWithFallback(_savePath);
             ContinueGame();
@@ -332,7 +336,7 @@ namespace TempestOrigins.Runtime
             _save = new Chapter1SaveData();
             SyncFromSave(_save);
             _sfx.SetZoneMusic("cave");
-            ShowDialogue("prologue_intro", Chapter1Data.PrologueHeader, Chapter1Data.PrologueOpening, Array.Empty<string>(), GamePhase.PrologueDialogue);
+            ShowAuthored("prologue_intro");
         }
 
         private void ContinueGame()
@@ -345,13 +349,13 @@ namespace TempestOrigins.Runtime
             SyncFromSave(_save);
             if (!_save.PrologueComplete)
             {
-                ShowDialogue("prologue_intro", Chapter1Data.PrologueHeader, Chapter1Data.PrologueOpening, Array.Empty<string>(), GamePhase.PrologueDialogue);
+                ShowAuthored("prologue_intro");
                 return;
             }
             EnterRoom(_save.RoomId, "E");
             if (_flags.Contains("exit"))
                 OpenRecap();
-            else if (_room.Id == "cave_entry" && !_flags.Contains("herb"))
+            else if (_phase == GamePhase.Playing && _room.Id == "cave_entry" && !_flags.Contains("herb"))
                 ShowDialogue("arrival", Chapter1Data.ChapterTitle, Chapter1Data.Arrival["cave_entry"], Array.Empty<string>(), GamePhase.Dialogue);
         }
 
@@ -392,6 +396,7 @@ namespace TempestOrigins.Runtime
             _save.ClaimedEnemies = new List<string>(_claimed);
             _save.VisitedRooms = new List<string>(_visited);
             var kernel = GameKernel.Instance;
+            if (kernel?.Active != null) kernel.Active.ReadDialogue = new HashSet<string>(_readLines);
             bool saved = kernel?.Active != null ? kernel.Checkpoint(_save) : Chapter1SaveStore.SaveAtomic(_savePath, _save);
             if (!saved) ShowBanner("Checkpoint failed. Previous save retained.", 4f);
             return saved;
@@ -758,7 +763,7 @@ namespace TempestOrigins.Runtime
             {
                 case GamePhase.PrologueDialogue:
                 case GamePhase.Dialogue:
-                    UpdateDialogueInput();
+                    StepDialogue(dt);
                     break;
                 case GamePhase.ProloguePlatform:
                     UpdateProloguePlatformInput();
@@ -826,7 +831,7 @@ namespace TempestOrigins.Runtime
             _sfx.Play("ui_click");
             if (topic == "crossing")
             {
-                ShowDialogue("prologue_crossing", Chapter1Data.PrologueHeader, Chapter1Data.PrologueCrossing, Array.Empty<string>(), GamePhase.PrologueDialogue);
+                ShowAuthored("prologue_crossing");
                 return;
             }
             if (Chapter1Data.PrologueMemories.TryGetValue(topic, out var lines))
@@ -838,60 +843,53 @@ namespace TempestOrigins.Runtime
 
         private void ShowDialogue(string tag, string header, Chapter1Line[] lines, string[] choices, GamePhase phase)
         {
-            _dialogueTag = tag;
-            _dialogueHeader = header;
-            _dialogueLines = lines ?? Array.Empty<Chapter1Line>();
-            _dialogueIndex = 0;
-            _dialogueChoices = choices ?? Array.Empty<string>();
-            _choiceIndex = 0;
+            string act = phase == GamePhase.PrologueDialogue ? "prologue" : "c1";
+            var scene = DialogueGraph.Conversation.Adapt(act, tag, lines, choices);
+            Present(scene, header, phase);
+        }
+
+        private void ShowAuthored(string id)
+        {
+            bool intro = id.StartsWith("prologue_", StringComparison.Ordinal);
+            var scene = (intro ? _prologue : _cave).Get(id);
+            Present(scene, intro ? (id == "prologue_awaken" ? Chapter1Data.AwakenHeader : Chapter1Data.PrologueHeader)
+                : Chapter1Data.ChapterTitle, intro ? GamePhase.PrologueDialogue : GamePhase.Dialogue);
+        }
+
+        private void Present(DialogueGraph.Conversation scene, string header, GamePhase phase)
+        {
+            bool keepCast = _phase == GamePhase.Dialogue && phase == GamePhase.Dialogue && scene.id != "quiet";
             _guarding = false;
             _chargingHeavy = false;
             _phase = phase;
+            _dialogue.Begin(scene);
+            _stage.Open(header, phase == GamePhase.PrologueDialogue, _room?.Id, keepCast);
+            var active = GameKernel.Instance?.Active;
+            if (active != null && scene.cg != "" && DialogueStageUI.EventArt(scene.cg) != null)
+                active.UnlockedCGs.Add(scene.cg);
         }
 
-        private void UpdateDialogueInput()
+        private void StepDialogue(float dt)
         {
-            bool atEnd = _dialogueIndex >= _dialogueLines.Length - 1;
-            if (atEnd && _dialogueChoices.Length > 0)
+            _stage.Step(dt);
+            if (!_dialogue.Finished) return;
+            _stage.Close();
+            var scene = _dialogue.Current;
+            int choice = _dialogue.Selection;
+            if (scene.choices.Length > 0)
             {
-                if (Pressed(Key.W) || Pressed(Key.UpArrow))
-                {
-                    _choiceIndex = (_choiceIndex - 1 + _dialogueChoices.Length) % _dialogueChoices.Length;
-                    _sfx.Play("voice");
-                }
-                else if (Pressed(Key.S) || Pressed(Key.DownArrow))
-                {
-                    _choiceIndex = (_choiceIndex + 1) % _dialogueChoices.Length;
-                    _sfx.Play("voice");
-                }
-                else if (Pressed(Key.Enter) || Pressed(Key.Space) || Pressed(Key.E))
-                {
-                    _sfx.Play("voice");
-                    ResolveDialogue(_choiceIndex);
-                }
-                return;
+                var branch = scene.choices[choice];
+                if (branch.setFlag != "") _flags.Add(branch.setFlag);
+                if (branch.nextId != "") { ShowAuthored(branch.nextId); return; }
             }
-
-            if (Pressed(Key.Enter) || Pressed(Key.Space) || Pressed(Key.E) || MouseClickLeft())
-            {
-                _sfx.Play("voice");
-                if (_dialogueIndex < _dialogueLines.Length - 1)
-                    _dialogueIndex++;
-                else
-                    ResolveDialogue(0);
-            }
-        }
-
-        private void ResolveDialogue(int choice)
-        {
-            switch (_dialogueTag)
+            switch (scene.id)
             {
                 case "prologue_intro":
                 case "prologue_memory":
                     _phase = GamePhase.ProloguePlatform;
                     return;
                 case "prologue_crossing":
-                    ShowDialogue("prologue_awaken", Chapter1Data.AwakenHeader, Chapter1Data.PrologueAwaken, Array.Empty<string>(), GamePhase.PrologueDialogue);
+                    ShowAuthored("prologue_awaken");
                     return;
                 case "prologue_awaken":
                     _flags.Add("awake");
@@ -936,16 +934,16 @@ namespace TempestOrigins.Runtime
                         if (t == "prison")
                         {
                             _flags.Add("prison");
-                            ShowDialogue("prison", Chapter1Data.ChapterTitle, Chapter1Data.VeldoraPrison, Array.Empty<string>(), GamePhase.Dialogue);
+                            ShowAuthored("prison");
                         }
                         else if (t == "lonely")
                         {
                             _flags.Add("lonely");
-                            ShowDialogue("lonely", Chapter1Data.ChapterTitle, Chapter1Data.VeldoraLonely, Array.Empty<string>(), GamePhase.Dialogue);
+                            ShowAuthored("lonely");
                         }
                         else if (t == "friend")
                         {
-                            ShowDialogue("friend", Chapter1Data.ChapterTitle, Chapter1Data.VeldoraFriend, Array.Empty<string>(), GamePhase.Dialogue);
+                            ShowAuthored("friend");
                         }
                         else
                         {
@@ -954,16 +952,11 @@ namespace TempestOrigins.Runtime
                     }
                     return;
                 case "friend":
-                    ShowDialogue(
-                        "name_choice",
-                        Chapter1Data.ChapterTitle,
-                        new[] { new Chapter1Line("Veldora", "And what shall we call this bond?", "veldora", 0) },
-                        new[] { "A family", "Two travelling companions" },
-                        GamePhase.Dialogue);
+                    ShowAuthored("name_choice");
                     return;
-                case "name_choice":
-                    if (choice == 0) _flags.Add("family");
-                    ShowDialogue("plan", Chapter1Data.ChapterTitle, Chapter1Data.BuildNamingAndPlan(choice == 0), Array.Empty<string>(), GamePhase.Dialogue);
+                case "family_response":
+                case "party_response":
+                    ShowAuthored("plan");
                     return;
                 case "plan":
                     _flags.Add("pact");
@@ -1013,9 +1006,9 @@ namespace TempestOrigins.Runtime
 
         private void OpenRecap()
         {
+            _stage.Close();
             PersistSave(false);
-            _dialogueLines = Chapter1Data.BuildRecapLines(_save);
-            _dialogueIndex = 0;
+            _recapLines = Chapter1Data.BuildRecapLines(_save);
             _phase = GamePhase.Recap;
             _sfx.Play("levelup");
         }
@@ -1178,6 +1171,7 @@ namespace TempestOrigins.Runtime
                 _staDelay = 0.45f;
                 _attackCooldown = 0.26f;
                 PerformMeleeAttack(14f + stats.Melee, 50f, false);
+                if (_phase != GamePhase.Playing) return;
             }
 
             // Heavy hold-to-charge attack (K) — keeps 18 STA committed until release
@@ -1200,19 +1194,25 @@ namespace TempestOrigins.Runtime
                     _attackCooldown = 0.36f;
                     float dmg = (14f + stats.Melee) * Mathf.Lerp(1.5f, 2.8f, _heavyCharge);
                     PerformMeleeAttack(dmg, 62f, _heavyCharge > 0.65f);
+                    if (_phase != GamePhase.Playing) return;
                 }
             }
 
             // Skills 1..3
             if (Pressed(Key.Digit1)) CastSkill("water_blade", stats);
+            if (_phase != GamePhase.Playing) return;
             if (Pressed(Key.Digit2)) CastSkill("body_slam", stats);
+            if (_phase != GamePhase.Playing) return;
             if (Pressed(Key.Digit3)) CastSkill("sticky_thread", stats);
+            if (_phase != GamePhase.Playing) return;
 
             // Predator Devour (P)
             if (Pressed(Key.P)) TryPredator();
+            if (_phase != GamePhase.Playing) return;
 
             // Interact (E / Enter)
             if (Pressed(Key.E) || Pressed(Key.Enter)) Interact();
+            if (_phase != GamePhase.Playing) return;
 
             // Auto room exit when walking right up to unlocked east/west door
             UpdateFoes(dt, stats);
@@ -1639,7 +1639,7 @@ namespace TempestOrigins.Runtime
                             GamePhase.Dialogue);
                     return;
                 case "dragon":
-                    ShowDialogue("dragon", Chapter1Data.ChapterTitle, Chapter1Data.VeldoraGreeting, Array.Empty<string>(), GamePhase.Dialogue);
+                    ShowAuthored("dragon");
                     return;
             }
 
@@ -1775,7 +1775,6 @@ namespace TempestOrigins.Runtime
             ?? (Keyboard.current != null && Keyboard.current[k].wasPressedThisFrame);
         private static bool Held(Key k) => GameKernel.Instance?.Input.Read(k, true)
             ?? (Keyboard.current != null && Keyboard.current[k].isPressed);
-        private static bool MouseClickLeft() => Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
 
         // ==================== GUI ====================
 
@@ -1846,6 +1845,7 @@ namespace TempestOrigins.Runtime
         private void OnGUI()
         {
             if (GameKernel.Instance != null && GameKernel.Instance.Transition.Busy) return;
+            if (_phase == GamePhase.Dialogue || _phase == GamePhase.PrologueDialogue) return;
             EnsureStyles();
             float scale = Mathf.Min(Screen.width / VirtualW, Screen.height / VirtualH);
             float ox = (Screen.width - VirtualW * scale) * 0.5f;
@@ -1854,19 +1854,10 @@ namespace TempestOrigins.Runtime
 
             switch (_phase)
             {
-                case GamePhase.ProloguePlatform: DrawPrologueBackdrop(dark: false); DrawProloguePlatform(); break;
-                case GamePhase.PrologueDialogue:
-                    bool dark = _dialogueTag == "prologue_awaken" || (_dialogueTag == "prologue_crossing" && _dialogueIndex >= 4);
-                    DrawPrologueBackdrop(dark);
-                    DrawDialogueBox();
-                    break;
+                case GamePhase.ProloguePlatform: DrawPrologueBackdrop(); DrawProloguePlatform(); break;
                 case GamePhase.Playing:
                     DrawHud();
                     DrawWorldPopups();
-                    break;
-                case GamePhase.Dialogue:
-                    DrawHud();
-                    DrawDialogueBox();
                     break;
                 case GamePhase.EchoDuet:
                     DrawHud();
@@ -1891,25 +1882,8 @@ namespace TempestOrigins.Runtime
             }
         }
 
-        private void DrawPrologueBackdrop(bool dark)
+        private void DrawPrologueBackdrop()
         {
-            if (dark)
-            {
-                FillRect(new Rect(0, 0, VirtualW, VirtualH), new Color(0.03f, 0.06f, 0.14f, 1f));
-                for (int i = 0; i < 4; i++)
-                {
-                    float r = 70f + ((_animClock * 46f + i * 75f) % 300f);
-                    FillRect(new Rect(640f - r, 240f - r * 0.2f, r * 2f, 4f), new Color(0.32f, 0.65f, 0.78f, 0.28f));
-                }
-                if (_dialogueTag == "prologue_awaken" && _dialogueIndex >= 2)
-                {
-                    var slimeTex = Resources.Load<Texture2D>("Sprites/rimuru_slime");
-                    if (slimeTex != null)
-                        GUI.DrawTextureWithTexCoords(new Rect(580, 145 + Mathf.Sin(_animClock * 2.5f) * 8f, 120, 100), slimeTex, new Rect(0f, 2f / 3f, 1f / 6f, 1f / 3f));
-                }
-                return;
-            }
-
             // Dusk Tokyo skyline from second_life.gd (smooth warm twilight bands)
             int bands = 16;
             for (int i = 0; i < bands; i++)
@@ -1982,61 +1956,6 @@ namespace TempestOrigins.Runtime
             if (GUI.Button(new Rect(650, 514, 370, 44), dTag, _buttonStyle)) InspectMemory("dinner");
             if (GUI.Button(new Rect(260, 570, 370, 44), tTag, _buttonStyle)) InspectMemory("ticket");
             if (GUI.Button(new Rect(650, 570, 370, 44), "[4 / Enter]  Walk to the Crossing  →", _buttonStyle)) InspectMemory("crossing");
-        }
-
-        private void DrawDialogueBox()
-        {
-            if (_dialogueLines.Length == 0) return;
-            var line = _dialogueLines[Mathf.Clamp(_dialogueIndex, 0, _dialogueLines.Length - 1)];
-
-            Rect box = new Rect(140, 468, 1000, 212);
-            DrawCard(box, _settings.HighContrast ? Color.black : new Color(0.043f, 0.051f, 0.075f, 0.95f), new Color(0.545f, 0.36f, 0.96f, 0.88f));
-
-            float textX = 168f;
-            if (!string.IsNullOrEmpty(line.PortraitKey))
-            {
-                var p = AnimePortraitLoader.Load(line.PortraitKey);
-                if (p != null)
-                {
-                    DrawCard(new Rect(162, 488, 168, 168), new Color(0.09f, 0.106f, 0.133f), new Color(1f, 0.85f, 0.56f, 0.7f));
-                    GUI.DrawTexture(new Rect(164, 490, 164, 164), p, ScaleMode.ScaleToFit);
-                    textX = 352f;
-                }
-            }
-
-            GUI.Label(new Rect(textX, 486, 760, 24), _dialogueHeader, _smallStyle);
-            GUI.Label(new Rect(textX, 510, 760, 28), line.Speaker, _headerStyle);
-            int original = _bodyStyle.fontSize;
-            _bodyStyle.fontSize = Mathf.RoundToInt(original * _settings.SubtitlePercent / 100f);
-            var body = new Rect(textX, 542, 1115 - textX, 74);
-            while (_bodyStyle.fontSize > original && _bodyStyle.CalcHeight(new GUIContent(line.Text), body.width) > body.height)
-                _bodyStyle.fontSize--;
-            GUI.Label(body, line.Text, _bodyStyle);
-            _bodyStyle.fontSize = original;
-
-            bool atEnd = _dialogueIndex >= _dialogueLines.Length - 1;
-            if (atEnd && _dialogueChoices.Length > 0)
-            {
-                float cw = Mathf.Min(230f, (1115 - textX) / _dialogueChoices.Length - 8f);
-                for (int i = 0; i < _dialogueChoices.Length; i++)
-                {
-                    string prefix = i == _choiceIndex ? "▶ " : "";
-                    if (GUI.Button(new Rect(textX + i * (cw + 8f), 618, cw, 40), prefix + _dialogueChoices[i], _buttonStyle))
-                    {
-                        _sfx.Play("ui_click");
-                        ResolveDialogue(i);
-                    }
-                }
-            }
-            else
-            {
-                if (GUI.Button(new Rect(960, 622, 155, 36), atEnd ? "Continue  [Enter]" : "Next  [Enter]", _buttonStyle))
-                {
-                    _sfx.Play("ui_click");
-                    if (!atEnd) _dialogueIndex++;
-                    else ResolveDialogue(0);
-                }
-            }
         }
 
         private void DrawHud()
@@ -2303,13 +2222,22 @@ namespace TempestOrigins.Runtime
             if (rimuru != null) GUI.DrawTexture(new Rect(270, 224, 108, 108), rimuru, ScaleMode.ScaleToFit);
             if (veldora != null) GUI.DrawTexture(new Rect(902, 224, 108, 108), veldora, ScaleMode.ScaleToFit);
 
-            for (int i = 0; i < _dialogueLines.Length; i++)
+            for (int i = 0; i < _recapLines.Length; i++)
             {
-                GUI.Label(new Rect(400, 226 + i * 76, 480, 22), _dialogueLines[i].Speaker, _headerStyle);
-                GUI.Label(new Rect(400, 248 + i * 76, 480, 48), _dialogueLines[i].Text, _smallStyle);
+                GUI.Label(new Rect(400, 226 + i * 76, 480, 22), _recapLines[i].Speaker, _headerStyle);
+                GUI.Label(new Rect(400, 248 + i * 76, 480, 48), _recapLines[i].Text, _smallStyle);
             }
 
-            if (GUI.Button(new Rect(290, 502, 220, 42), "Play Again (New Game)", _buttonStyle)) StartNewGame();
+            if (GameKernel.Instance == null)
+            {
+                if (GUI.Button(new Rect(290, 502, 220, 42), "Play Again", _buttonStyle)) StartNewGame();
+            }
+            else if (GUI.Button(new Rect(290, 502, 220, 42), "Replay Chapter 1", _buttonStyle))
+            {
+                var kernel = GameKernel.Instance;
+                var replay = SeasonMenu.ReplayCopy(1, kernel.Active.Difficulty, _readLines);
+                kernel.Play(replay, replay: true);
+            }
             if (GUI.Button(new Rect(530, 502, 220, 42), "Return to Title", _buttonStyle)) Home();
 
         }
