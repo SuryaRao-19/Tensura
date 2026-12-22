@@ -231,6 +231,17 @@ namespace TempestOrigins.Runtime
             BuildProceduralSprites();
             _save = kernel?.Active != null ? SeasonSaves.ToChapter(kernel.Active) : Chapter1SaveStore.LoadWithFallback(_savePath);
             ContinueGame();
+            if (BossLaunchContext.VictoryAchieved && BossLaunchContext.CompletedBossId == "black_serpent")
+            {
+                BossLaunchContext.VictoryAchieved = false;
+                BossLaunchContext.CompletedBossId = "";
+                _flags.Add("serpent");
+                _save.Progression.Coins += 95;
+                PlayerProgression.GainXp(_save.Progression, 180);
+                EnterRoom("cave_pool", "+");
+                PersistSave(false);
+                ShowBanner("Black Serpent defeated!  Serpent Scale + 180 XP + 95 S", 3.8f);
+            }
         }
 
         private void BuildProceduralSprites()
@@ -927,7 +938,10 @@ namespace TempestOrigins.Runtime
                     if (choice == 1)
                     {
                         PersistSave(false);
-                        EnterRoom("serpent_pit", "E");
+                        if (Application.CanStreamedLevelBeLoaded("BossBattle"))
+                            BossLaunchContext.Launch("black_serpent", "WorldStage", false);
+                        else
+                            EnterRoom("serpent_pit", "E");
                     }
                     else
                     {

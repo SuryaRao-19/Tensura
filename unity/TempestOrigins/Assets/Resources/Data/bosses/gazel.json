@@ -1,0 +1,63 @@
+{
+  "id": "gazel",
+  "name": "King Gazel Dwargo — The Sword King",
+  "act": "c8",
+  "arenaBackdrop": "tempest_square",
+  "sprite": "benimaru",
+  "frameW": 64,
+  "frameH": 64,
+  "spriteScale": 2.9,
+  "bgmTrack": "boss",
+  "maxHp": 680,
+  "shields": 5,
+  "speed": 124,
+  "weaknesses": ["lightning", "ice", "slash"],
+  "resistances": ["blunt"],
+  "predatorThreshold": 0.0,
+  "rewardSkill": "heron_counter",
+  "rewardXp": 520,
+  "rewardCoins": 250,
+  "rewardDrops": ["royal_crest"],
+  "specialWinRule": "honor_duel",
+  "parts": [
+    { "id": "core", "name": "King Gazel", "hpShare": 1.0, "shields": 5, "weaknesses": ["lightning", "ice", "slash"] }
+  ],
+  "phases": [
+    {
+      "phase": 1,
+      "hpThreshold": 1.0,
+      "banner": "HONOR DUEL  ·  HOLD YOUR STANCE",
+      "attacks": [
+        {
+          "id": "heron_opening",
+          "name": "Heron Flash",
+          "ring": "parry_gold",
+          "hits": [0.64, 1.02],
+          "damage": 16,
+          "element": "slash",
+          "breakOnPerfectParry": 1,
+          "telegraphCue": "slash",
+          "statusApplied": ""
+        }
+      ]
+    },
+    {
+      "phase": 2,
+      "hpThreshold": 0.55,
+      "banner": "PHASE II  ·  FOUR-BEAT HEAVENLY SWORD",
+      "attacks": [
+        {
+          "id": "heron_four_beat",
+          "name": "Four-Beat Heron Strike",
+          "ring": "parry_gold",
+          "hits": [0.58, 0.94, 1.30, 1.72],
+          "damage": 15,
+          "element": "slash",
+          "breakOnPerfectParry": 1,
+          "telegraphCue": "parry",
+          "statusApplied": ""
+        }
+      ]
+    }
+  ]
+}

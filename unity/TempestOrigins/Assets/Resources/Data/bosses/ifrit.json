@@ -1,0 +1,106 @@
+{
+  "id": "ifrit",
+  "name": "Ifrit — Superior Spirit of Flame",
+  "act": "c4",
+  "arenaBackdrop": "veldora_chamber",
+  "sprite": "ifrit",
+  "frameW": 96,
+  "frameH": 96,
+  "spriteScale": 2.45,
+  "bgmTrack": "boss",
+  "maxHp": 780,
+  "shields": 6,
+  "speed": 108,
+  "weaknesses": ["water", "ice", "pierce"],
+  "resistances": ["fire"],
+  "predatorThreshold": 0.20,
+  "rewardSkill": "flame_tornado",
+  "rewardXp": 360,
+  "rewardCoins": 180,
+  "rewardDrops": ["ifrit_ember"],
+  "specialWinRule": "",
+  "parts": [
+    { "id": "core", "name": "Ifrit", "hpShare": 1.0, "shields": 6, "weaknesses": ["water", "ice", "pierce"] }
+  ],
+  "phases": [
+    {
+      "phase": 1,
+      "hpThreshold": 1.0,
+      "banner": "",
+      "attacks": [
+        {
+          "id": "flame_whip",
+          "name": "Flame Whip",
+          "ring": "parry_gold",
+          "hits": [0.70, 1.18],
+          "damage": 18,
+          "element": "fire",
+          "breakOnPerfectParry": 1,
+          "telegraphCue": "slash",
+          "statusApplied": "burn"
+        },
+        {
+          "id": "cinder_wave",
+          "name": "Cinder Wave",
+          "ring": "dodge_cyan",
+          "hits": [0.78],
+          "damage": 24,
+          "element": "fire",
+          "breakOnPerfectParry": 1,
+          "telegraphCue": "dodge",
+          "statusApplied": ""
+        }
+      ]
+    },
+    {
+      "phase": 2,
+      "hpThreshold": 0.62,
+      "banner": "PHASE II  ·  MIRAGE OF FLAMES",
+      "summons": ["Flame Clone", "Flame Clone"],
+      "attacks": [
+        {
+          "id": "triple_sear",
+          "name": "Triple Sear Barrage",
+          "ring": "parry_gold",
+          "hits": [0.62, 1.02, 1.44],
+          "damage": 14,
+          "element": "fire",
+          "breakOnPerfectParry": 1,
+          "telegraphCue": "cast",
+          "statusApplied": "burn"
+        }
+      ]
+    },
+    {
+      "phase": 3,
+      "hpThreshold": 0.32,
+      "banner": "PHASE III  ·  FLARE CIRCLE",
+      "chargeAttack": "flare_circle",
+      "chargeTurns": 2,
+      "attacks": [
+        {
+          "id": "flare_circle",
+          "name": "Flare Circle",
+          "ring": "unblockable_hex",
+          "hits": [1.15],
+          "damage": 46,
+          "element": "fire",
+          "breakOnPerfectParry": 0,
+          "telegraphCue": "heavy",
+          "statusApplied": "burn"
+        },
+        {
+          "id": "ember_lance",
+          "name": "Crimson Lance",
+          "ring": "parry_gold",
+          "hits": [0.68, 1.12],
+          "damage": 20,
+          "element": "fire",
+          "breakOnPerfectParry": 2,
+          "telegraphCue": "slash",
+          "statusApplied": ""
+        }
+      ]
+    }
+  ]
+}

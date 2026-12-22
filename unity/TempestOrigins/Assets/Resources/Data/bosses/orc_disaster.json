@@ -1,0 +1,95 @@
+{
+  "id": "orc_disaster",
+  "name": "Orc Disaster — Geld the Starved",
+  "act": "c7",
+  "arenaBackdrop": "cave_depths",
+  "sprite": "orc_disaster",
+  "frameW": 96,
+  "frameH": 96,
+  "spriteScale": 2.65,
+  "bgmTrack": "boss",
+  "maxHp": 1100,
+  "shields": 8,
+  "speed": 84,
+  "weaknesses": ["fire", "lightning", "slash"],
+  "resistances": ["blunt", "poison"],
+  "predatorThreshold": 0.24,
+  "rewardSkill": "gluttony_evolve",
+  "rewardXp": 640,
+  "rewardCoins": 320,
+  "rewardDrops": ["orc_steel"],
+  "specialWinRule": "gluttony_clash",
+  "parts": [
+    { "id": "core", "name": "Orc Disaster", "hpShare": 1.0, "shields": 8, "weaknesses": ["fire", "lightning", "slash"] }
+  ],
+  "phases": [
+    {
+      "phase": 1,
+      "hpThreshold": 1.0,
+      "banner": "",
+      "attacks": [
+        {
+          "id": "cleaver_chain",
+          "name": "Ruin Cleaver",
+          "ring": "parry_gold",
+          "hits": [0.75, 1.28, 1.82],
+          "damage": 17,
+          "element": "slash",
+          "breakOnPerfectParry": 1,
+          "telegraphCue": "heavy",
+          "statusApplied": ""
+        }
+      ]
+    },
+    {
+      "phase": 2,
+      "hpThreshold": 0.58,
+      "banner": "PHASE II  ·  STARVED AURA",
+      "appliesAura": "starved",
+      "attacks": [
+        {
+          "id": "shockwave_stomp",
+          "name": "Famine Stomp",
+          "ring": "dodge_cyan",
+          "hits": [0.82],
+          "damage": 28,
+          "element": "blunt",
+          "breakOnPerfectParry": 1,
+          "telegraphCue": "heavy",
+          "statusApplied": ""
+        },
+        {
+          "id": "hungry_chop",
+          "name": "Devouring Cleave",
+          "ring": "parry_gold",
+          "hits": [0.68, 1.16],
+          "damage": 22,
+          "element": "void",
+          "breakOnPerfectParry": 2,
+          "telegraphCue": "slash",
+          "statusApplied": ""
+        }
+      ]
+    },
+    {
+      "phase": 3,
+      "hpThreshold": 0.25,
+      "banner": "PHASE III  ·  CHAOS ERUPTION",
+      "chargeAttack": "chaos_eruption",
+      "chargeTurns": 2,
+      "attacks": [
+        {
+          "id": "chaos_eruption",
+          "name": "Chaos Eruption",
+          "ring": "unblockable_hex",
+          "hits": [1.10],
+          "damage": 52,
+          "element": "void",
+          "breakOnPerfectParry": 0,
+          "telegraphCue": "heavy",
+          "statusApplied": "poison"
+        }
+      ]
+    }
+  ]
+}

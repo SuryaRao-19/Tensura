@@ -1,0 +1,85 @@
+{
+  "id": "black_serpent",
+  "name": "Black Serpent — Abyssal Fang",
+  "act": "c1",
+  "arenaBackdrop": "serpent_pit",
+  "sprite": "black_serpent",
+  "frameW": 96,
+  "frameH": 96,
+  "spriteScale": 2.35,
+  "bgmTrack": "boss",
+  "maxHp": 420,
+  "shields": 4,
+  "speed": 92,
+  "weaknesses": ["fire", "lightning", "pierce"],
+  "resistances": ["poison", "water"],
+  "predatorThreshold": 0.28,
+  "rewardSkill": "poison_breath",
+  "rewardXp": 180,
+  "rewardCoins": 95,
+  "rewardDrops": ["serpent_scale"],
+  "specialWinRule": "",
+  "parts": [
+    { "id": "core", "name": "Black Serpent", "hpShare": 1.0, "shields": 4, "weaknesses": ["fire", "lightning", "pierce"] }
+  ],
+  "phases": [
+    {
+      "phase": 1,
+      "hpThreshold": 1.0,
+      "banner": "",
+      "attacks": [
+        {
+          "id": "fang_lunge",
+          "name": "Venom Fang Lunge",
+          "ring": "parry_gold",
+          "hits": [0.75],
+          "damage": 18,
+          "element": "poison",
+          "breakOnPerfectParry": 1,
+          "telegraphCue": "slash",
+          "statusApplied": "poison"
+        },
+        {
+          "id": "coil_sweep",
+          "name": "Abyssal Coil Sweep",
+          "ring": "dodge_cyan",
+          "hits": [0.80],
+          "damage": 22,
+          "element": "blunt",
+          "breakOnPerfectParry": 1,
+          "telegraphCue": "dodge",
+          "statusApplied": ""
+        }
+      ]
+    },
+    {
+      "phase": 2,
+      "hpThreshold": 0.50,
+      "banner": "PHASE II  ·  COILED FURY",
+      "attacks": [
+        {
+          "id": "double_fang",
+          "name": "Twin Fang Flurry",
+          "ring": "parry_gold",
+          "hits": [0.65, 1.15],
+          "damage": 15,
+          "element": "poison",
+          "breakOnPerfectParry": 1,
+          "telegraphCue": "slash",
+          "statusApplied": "poison"
+        },
+        {
+          "id": "toxic_mist",
+          "name": "Submerged Venom Surge",
+          "ring": "unblockable_hex",
+          "hits": [1.05],
+          "damage": 30,
+          "element": "poison",
+          "breakOnPerfectParry": 0,
+          "telegraphCue": "heavy",
+          "statusApplied": "poison"
+        }
+      ]
+    }
+  ]
+}
