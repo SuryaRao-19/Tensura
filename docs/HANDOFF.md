@@ -1,5 +1,9 @@
 # Tensura · Surya Rao / LucidForge Studios
 
+> **ACTIVE UNITY 6.7 SEASON 1 HANDOFF (`origin/unity-6`):**  
+> Start here for Codex: [docs/season1/CODEX_PROMPT.md](season1/CODEX_PROMPT.md) · [docs/season1/ARCHITECTURE.md](season1/ARCHITECTURE.md) · [docs/season1/DATA_SCHEMAS.md](season1/DATA_SCHEMAS.md) · Starter 47-node Skill Tree: `unity/TempestOrigins/Assets/Resources/Data/skill_tree.json`.  
+> *(Branch `work` remains the frozen Godot 4.7.2 rollback baseline below.)*
+
 Repository SuryaRao-19/Tensura, branch **work**. All **M00–M14** milestones are complete at the automated-verification & export level (`0.13.0`):
 - **M10** (`af307e4`): Side quests & exploration + optional noncanon rare challengers (`135/135` tests).
 - **M11** (`2f9d02b`): Presentation, procedural offline audio, independent Music/SFX/UI sliders, accessibility settings (`141/141` tests).
