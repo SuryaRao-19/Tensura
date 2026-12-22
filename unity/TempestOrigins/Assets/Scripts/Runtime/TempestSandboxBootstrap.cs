@@ -118,6 +118,7 @@ namespace TempestOrigins.Runtime
         private Hd2dSpriteAnimator _heroAnim;
         private SpriteRenderer _heroSprite;
         private SpriteRenderer _heroAura;
+        private Light2D _heroLight;
         private Vector2 _heroAim = Vector2.right;
         private float _afterimageTimer;
         private float _dustTimer;
