@@ -9,6 +9,12 @@ EditorBuildSettings:
     path: Assets/Scenes/Boot.unity
     guid: 9d528245813554178d84bc9d1e87c9bd
   - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: 57670bd2d8f3548d9ecfe7260725d387
+  - enabled: 1
+    path: Assets/Scenes/WorldStage.unity
+    guid: 909f4133818f50e09a063a12b2d38fef
+  - enabled: 1
     path: Assets/Scenes/Chapter1.unity
     guid: 18f057af150063743b2a6f3db76b0a6b
   - enabled: 1

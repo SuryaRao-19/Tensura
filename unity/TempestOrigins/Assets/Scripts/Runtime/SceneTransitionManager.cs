@@ -66,7 +66,7 @@ namespace TempestOrigins.Runtime
             {
                 float t = Mathf.SmoothStep(0, 1, elapsed * 4);
                 curtain.alpha = reveal ? 1 - t : t;
-                seal.localRotation = Quaternion.Euler(0, 0, (reveal ? 1 + t : t) * 60);
+                if (!GameKernel.Instance.Settings.ReducedMotion) seal.localRotation = Quaternion.Euler(0, 0, (reveal ? 1 + t : t) * 60);
                 yield return null;
             }
             curtain.alpha = reveal ? 0 : 1;

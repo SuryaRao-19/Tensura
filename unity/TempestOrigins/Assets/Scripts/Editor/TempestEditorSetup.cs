@@ -27,10 +27,25 @@ namespace TempestOrigins.EditorTools
         private const string ScenePath = "Assets/Scenes/Sanctuary.unity";
         private const string Chapter1ScenePath = "Assets/Scenes/Chapter1.unity";
         private const string BuildOutputPath = "../../builds/TempestOrigins.exe";
-        private static string[] Routes => new[] { "Assets/Scenes/Boot.unity", Chapter1ScenePath, ScenePath };
+        private static string[] Routes => new[] { "Assets/Scenes/Boot.unity", "Assets/Scenes/MainMenu.unity", "Assets/Scenes/WorldStage.unity", Chapter1ScenePath, ScenePath };
         private static void RegisterScenes()
         {
             EditorBuildSettings.scenes = Routes.Where(File.Exists).Select(path => new EditorBuildSettingsScene(path, true)).ToArray();
+        }
+
+        // The repository does not redistribute the font and shaders from the
+        // editor package. Import its essentials locally on a fresh checkout.
+        [MenuItem("Tempest Origins/Prepare local TextMeshPro resources")]
+        public static void EnsureTextResources()
+        {
+            if (Resources.Load<TMPro.TMP_Settings>("TMP Settings") != null) return;
+            var package = UnityEditor.PackageManager.PackageInfo.FindForAssembly(typeof(TMPro.TMP_Text).Assembly);
+            if (package == null) throw new InvalidOperationException("The installed uGUI package is required");
+            string archive = Directory.EnumerateFiles(package.resolvedPath, "TMP Essential Resources.unitypackage",
+                SearchOption.AllDirectories).FirstOrDefault();
+            if (archive == null) throw new FileNotFoundException("Missing TMP Essential Resources in " + package.name);
+            AssetDatabase.ImportPackage(archive, false);
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
         }
 
         [InitializeOnLoadMethod]
@@ -38,6 +53,8 @@ namespace TempestOrigins.EditorTools
         {
             EditorApplication.delayCall += () =>
             {
+                if (!Application.isBatchMode && !EditorApplication.isPlayingOrWillChangePlaymode)
+                    EnsureTextResources();
                 if (GraphicsSettings.defaultRenderPipeline == null)
                     Debug.Log("[Tempest Origins] Run menu: Tempest Origins -> Setup URP 2D & Build Sanctuary Scene");
             };
@@ -51,7 +68,7 @@ namespace TempestOrigins.EditorTools
             BuildChapter1Scene();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[Tempest Origins] URP 2D + Bloom configured. Chapter1.unity (default) & Sanctuary.unity ready. Press Play!");
+            Debug.Log("[Tempest Origins] URP 2D + Bloom configured. Open Boot.unity to play.");
         }
 
         [MenuItem("Tempest Origins/Build Chapter 1 Scene (Full Game)", priority = 0)]
@@ -213,6 +230,9 @@ namespace TempestOrigins.EditorTools
         [MenuItem("Tempest Origins/3. Build Windows x64 Standalone")]
         public static void BuildWindows()
         {
+            EnsureTextResources();
+            if (Resources.Load<TMPro.TMP_Settings>("TMP Settings") == null)
+                throw new InvalidOperationException("TextMeshPro resources unavailable. Finish the essentials import before building.");
             string fullExe = Path.GetFullPath(Path.Combine(Application.dataPath, BuildOutputPath));
             string outDir = Path.GetDirectoryName(fullExe);
             if (!Directory.Exists(outDir))

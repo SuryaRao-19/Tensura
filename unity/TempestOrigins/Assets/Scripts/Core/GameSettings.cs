@@ -1,11 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-#if UNITY_5_3_OR_NEWER
-using Newtonsoft.Json;
-#else
-using System.Text.Json;
-#endif
 
 namespace TempestOrigins.Core
 {
@@ -13,12 +8,28 @@ namespace TempestOrigins.Core
     {
         Story = 0,
         Normal = 1,
-        Hard = 2
+        Hard = 2,
+        DemonLord = 3
     }
+
+    public enum ParryAssist { Off, Generous, AutoBlock }
 
     public sealed class GameSettingsData
     {
         public float MasterVolume { get; set; } = 0.8f;
+        public float MusicVolume { get; set; } = 1f;
+        public float EffectsVolume { get; set; } = 1f;
+        public float VoiceVolume { get; set; } = 1f;
+        public bool ReducedMotion { get; set; }
+        public bool HighContrast { get; set; }
+        public bool TelegraphShapes { get; set; }
+        public int SubtitlePercent { get; set; } = 100;
+        public int WindowMode { get; set; }
+        public int ResolutionIndex { get; set; }
+        public bool VerticalSync { get; set; } = true;
+        public int FrameCap { get; set; } = 60;
+        public bool Bloom { get; set; } = true;
+        public ParryAssist Assist { get; set; }
         public bool Muted { get; set; }
         public bool ScreenShake { get; set; } = true;
         public bool DamageNumbers { get; set; } = true;
@@ -30,6 +41,7 @@ namespace TempestOrigins.Core
             {
                 case GameDifficulty.Story: return 0.70f;
                 case GameDifficulty.Hard: return 1.35f;
+                case GameDifficulty.DemonLord: return 1.65f;
                 default: return 1.0f;
             }
         }
@@ -40,14 +52,24 @@ namespace TempestOrigins.Core
             {
                 case GameDifficulty.Story: return 0.75f;
                 case GameDifficulty.Hard: return 1.30f;
+                case GameDifficulty.DemonLord: return 1.55f;
                 default: return 1.0f;
             }
         }
 
         public void Clamp()
         {
-            MasterVolume = Math.Max(0f, Math.Min(1f, MasterVolume));
-            if (Difficulty < GameDifficulty.Story || Difficulty > GameDifficulty.Hard)
+            float Gain(float n) => float.IsNaN(n) || float.IsInfinity(n) ? 0f : Math.Max(0f, Math.Min(1f, n));
+            MasterVolume = Gain(MasterVolume);
+            MusicVolume = Gain(MusicVolume);
+            EffectsVolume = Gain(EffectsVolume);
+            VoiceVolume = Gain(VoiceVolume);
+            if (Assist < ParryAssist.Off || Assist > ParryAssist.AutoBlock) Assist = ParryAssist.Off;
+            if (WindowMode < 0 || WindowMode > 2) WindowMode = 0;
+            if (ResolutionIndex < 0 || ResolutionIndex > 4) ResolutionIndex = 0;
+            if (FrameCap != 30 && FrameCap != 60 && FrameCap != 120 && FrameCap != -1) FrameCap = 60;
+            if (SubtitlePercent < 80 || SubtitlePercent > 130) SubtitlePercent = 100;
+            if (Difficulty < GameDifficulty.Story || Difficulty > GameDifficulty.DemonLord)
                 Difficulty = GameDifficulty.Normal;
         }
     }
@@ -81,24 +103,20 @@ namespace TempestOrigins.Core
     {
         public static GameSettingsData Load(string path)
         {
-            if (string.IsNullOrEmpty(path) || !File.Exists(path))
-                return new GameSettingsData();
+            if (string.IsNullOrEmpty(path)) return new GameSettingsData();
+            return ReadSettings(path) ?? ReadSettings(path + ".bak") ?? new GameSettingsData();
+        }
+
+        private static GameSettingsData ReadSettings(string path)
+        {
+            if (!File.Exists(path)) return null;
             try
             {
-                string json = File.ReadAllText(path);
-#if UNITY_5_3_OR_NEWER
-                var data = JsonConvert.DeserializeObject<GameSettingsData>(json);
-#else
-                var data = JsonSerializer.Deserialize<GameSettingsData>(json);
-#endif
-                if (data == null) return new GameSettingsData();
-                data.Clamp();
+                var data = SeasonJson.Read<GameSettingsData>(File.ReadAllText(path));
+                data?.Clamp();
                 return data;
             }
-            catch
-            {
-                return new GameSettingsData();
-            }
+            catch (Exception ex) when (!(ex is OutOfMemoryException)) { return null; }
         }
 
         public static bool Save(string path, GameSettingsData data)
@@ -110,15 +128,8 @@ namespace TempestOrigins.Core
                 string dir = Path.GetDirectoryName(path);
                 if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
                     Directory.CreateDirectory(dir);
-#if UNITY_5_3_OR_NEWER
-                string json = JsonConvert.SerializeObject(data, Formatting.Indented);
-#else
-                string json = JsonSerializer.Serialize(data, new JsonSerializerOptions { WriteIndented = true });
-#endif
-                string tmp = path + ".tmp";
-                File.WriteAllText(tmp, json);
-                if (File.Exists(path)) File.Delete(path);
-                File.Move(tmp, path);
+                SeasonStore.AtomicWrite(path, SeasonJson.Write(data), tmp => ReadSettings(tmp) != null,
+                    ReadSettings(path) != null);
                 return true;
             }
             catch

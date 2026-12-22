@@ -13,9 +13,13 @@ namespace TempestOrigins.Runtime
         private const int SampleRate = 22050;
         private AudioSource _source;
         private AudioSource _music;
+        private AudioSource _voice;
         private readonly Dictionary<string, AudioClip> _clips = new Dictionary<string, AudioClip>();
         private readonly Dictionary<string, AudioClip> _tracks = new Dictionary<string, AudioClip>();
         private string _activeTrack = string.Empty;
+        private float musicGain = 1f;
+        private float voiceGain = 1f;
+        private float effectsGain = 1f;
         private float _masterVolume = 0.8f;
 
         public bool Muted { get; private set; }
@@ -37,6 +41,7 @@ namespace TempestOrigins.Runtime
             _clips["levelup"] = MakeArpeggio("levelup", new[] { 523.25f, 659.25f, 783.99f, 1046.5f }, 0.08f, 0.30f);
             _clips["hurt"] = MakeSweep("hurt", 0.15f, 160f, 58f, 0.34f, noiseMix: 0.25f);
             _clips["shrine"] = MakeChord("shrine", 0.35f, new[] { 392f, 587.33f, 783.99f }, 0.20f);
+            _clips["voice"] = MakeSweep("voice", 0.07f, 380f, 565f, 0.14f, noiseMix: 0.015f);
             _clips["ui_click"] = MakeSweep("ui_click", 0.045f, 820f, 1120f, 0.14f, noiseMix: 0.02f);
             _clips["coin"] = MakeArpeggio("coin", new[] { 987.77f, 1318.51f }, 0.055f, 0.18f);
             _clips["shatter"] = MakeSweep("shatter", 0.18f, 1480f, 420f, 0.26f, noiseMix: 0.65f);
@@ -49,6 +54,20 @@ namespace TempestOrigins.Runtime
             _tracks["boss"] = MakeTheme("bgm_boss", new[] { 98f, 146.83f, 116.54f, 130.81f, 98f, 155.56f }, 0.34f, pulse: true, warm: false);
 
             _music = gameObject.AddComponent<AudioSource>();
+            _voice = gameObject.AddComponent<AudioSource>();
+            _voice.playOnAwake = false;
+            var mixer = GameKernel.Instance?.Mixer;
+            if (mixer != null)
+            {
+                void Route(AudioSource source, string name)
+                {
+                    var groups = mixer.FindMatchingGroups("Master/" + name);
+                    if (groups.Length > 0) source.outputAudioMixerGroup = groups[0];
+                }
+                Route(_music, "Music");
+                Route(_voice, "Voice");
+                Route(_source, "Effects");
+            }
             _music.loop = true;
             _music.spatialBlend = 0f;
             SetZoneMusic("sanctuary");
@@ -79,18 +98,28 @@ namespace TempestOrigins.Runtime
             return Muted;
         }
 
+        public void ApplySettings(TempestOrigins.Core.GameSettingsData data)
+        {
+            musicGain = data.MusicVolume;
+            effectsGain = data.EffectsVolume;
+            voiceGain = data.VoiceVolume;
+            ApplyAudioLevels(data.MasterVolume, data.Muted);
+        }
+
         public void ApplyAudioLevels(float masterVolume, bool muted)
         {
             _masterVolume = Mathf.Clamp01(masterVolume);
             Muted = muted;
             if (_source != null)
             {
-                _source.volume = 0.45f * _masterVolume;
+                _source.volume = 0.45f * _masterVolume * effectsGain;
+                _voice.volume = 0.45f * _masterVolume * voiceGain;
+                _voice.mute = Muted;
                 _source.mute = Muted;
             }
             if (_music != null)
             {
-                _music.volume = 0.10f * _masterVolume;
+                _music.volume = 0.10f * _masterVolume * musicGain;
                 _music.mute = Muted;
             }
         }
@@ -99,8 +128,15 @@ namespace TempestOrigins.Runtime
         {
             if (Muted || _source == null || !_clips.TryGetValue(id, out var clip))
                 return;
-            _source.pitch = 1f + Random.Range(-pitchJitter, pitchJitter);
-            _source.PlayOneShot(clip);
+            var channel = id == "voice" ? _voice : _source;
+            channel.pitch = 1f + Random.Range(-pitchJitter, pitchJitter);
+            channel.PlayOneShot(clip);
+        }
+
+        private void OnDestroy()
+        {
+            foreach (var clip in _clips.Values) Destroy(clip);
+            foreach (var clip in _tracks.Values) Destroy(clip);
         }
 
         private static AudioClip MakeTheme(string name, float[] notes, float noteLen, bool pulse, bool warm)

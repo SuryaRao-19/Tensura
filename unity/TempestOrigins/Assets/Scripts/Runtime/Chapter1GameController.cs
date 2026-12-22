@@ -21,7 +21,6 @@ namespace TempestOrigins.Runtime
     {
         private enum GamePhase
         {
-            Title,
             ProloguePlatform,
             PrologueDialogue,
             Playing,
@@ -78,7 +77,7 @@ namespace TempestOrigins.Runtime
         }
 
         // Core state
-        private GamePhase _phase = GamePhase.Title;
+        private GamePhase _phase = GamePhase.PrologueDialogue;
         private Chapter1SaveData _save;
         private GameSettingsData _settings;
         private string _savePath;
@@ -176,7 +175,10 @@ namespace TempestOrigins.Runtime
         {
             _savePath = Path.Combine(Application.persistentDataPath, "chapter1_save.json");
             _settingsPath = Path.Combine(Application.persistentDataPath, "settings.json");
-            _settings = GameSettingsService.Load(_settingsPath);
+            var kernel = GameKernel.Instance;
+            _settings = kernel != null ? kernel.Settings : GameSettingsService.Load(_settingsPath);
+            if (kernel?.Active != null)
+                _settings.Difficulty = (GameDifficulty)Array.IndexOf(SeasonSaves.Difficulties, kernel.Active.Difficulty);
 
             _cam = Camera.main;
             if (_cam == null)
@@ -203,13 +205,13 @@ namespace TempestOrigins.Runtime
             _globalLight.intensity = 0.62f;
 
             _sfx = gameObject.AddComponent<ProceduralSfx>();
-            _sfx.ApplyAudioLevels(_settings.MasterVolume, _settings.Muted);
+            _sfx.ApplySettings(_settings);
             _vfxPool = gameObject.AddComponent<CombatVfxPool>();
             _particles = gameObject.AddComponent<ParticleBurstSystem>();
 
             BuildProceduralSprites();
-            _save = Chapter1SaveStore.LoadWithFallback(_savePath);
-            _phase = GamePhase.Title;
+            _save = kernel?.Active != null ? SeasonSaves.ToChapter(kernel.Active) : Chapter1SaveStore.LoadWithFallback(_savePath);
+            ContinueGame();
         }
 
         private void BuildProceduralSprites()
@@ -376,7 +378,7 @@ namespace TempestOrigins.Runtime
             _sta = derived.MaxStamina;
         }
 
-        private void PersistSave(bool includeRest = false)
+        private bool PersistSave(bool includeRest = false)
         {
             if (_save == null) _save = new Chapter1SaveData();
             if (includeRest) _flags.Add("rest");
@@ -389,7 +391,10 @@ namespace TempestOrigins.Runtime
             _save.LearnedSkills = new List<string>(_skills);
             _save.ClaimedEnemies = new List<string>(_claimed);
             _save.VisitedRooms = new List<string>(_visited);
-            Chapter1SaveStore.SaveAtomic(_savePath, _save);
+            var kernel = GameKernel.Instance;
+            bool saved = kernel?.Active != null ? kernel.Checkpoint(_save) : Chapter1SaveStore.SaveAtomic(_savePath, _save);
+            if (!saved) ShowBanner("Checkpoint failed. Previous save retained.", 4f);
+            return saved;
         }
 
         private void EnterRoom(string roomId, string originRoomId)
@@ -731,6 +736,7 @@ namespace TempestOrigins.Runtime
 
         private void Update()
         {
+            if (GameKernel.Instance != null && GameKernel.Instance.Transition.Busy) return;
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
             _animClock += dt;
             if (_bannerTimer > 0f) _bannerTimer -= dt;
@@ -750,9 +756,6 @@ namespace TempestOrigins.Runtime
 
             switch (_phase)
             {
-                case GamePhase.Title:
-                    UpdateTitleInput();
-                    break;
                 case GamePhase.PrologueDialogue:
                 case GamePhase.Dialogue:
                     UpdateDialogueInput();
@@ -770,6 +773,9 @@ namespace TempestOrigins.Runtime
                         _phase = GamePhase.Playing;
                         _sfx.Play("ui_click");
                     }
+                    break;
+                case GamePhase.Recap:
+                    if (Pressed(Key.E) || Pressed(Key.Enter) || Pressed(Key.Escape)) Home();
                     break;
                 case GamePhase.Dead:
                     if (Pressed(Key.Enter) || Pressed(Key.Space) || Pressed(Key.E))
@@ -800,14 +806,10 @@ namespace TempestOrigins.Runtime
             }
         }
 
-        private void UpdateTitleInput()
+        private void Home()
         {
-            if (Pressed(Key.Enter) || Pressed(Key.Space))
-            {
-                _sfx.Play("ui_click");
-                if (_save != null) ContinueGame();
-                else StartNewGame();
-            }
+            if (GameKernel.Instance != null) GameKernel.Instance.Home();
+            else SceneManager.LoadScene("Boot");
         }
 
         private void UpdateProloguePlatformInput()
@@ -815,8 +817,8 @@ namespace TempestOrigins.Runtime
             if (Pressed(Key.Digit1)) InspectMemory("umbrella");
             else if (Pressed(Key.Digit2)) InspectMemory("dinner");
             else if (Pressed(Key.Digit3)) InspectMemory("ticket");
-            else if (Pressed(Key.Digit4) || Pressed(Key.Enter) || Pressed(Key.Space)) InspectMemory("crossing");
-            else if (Pressed(Key.Escape)) _phase = GamePhase.Title;
+            else if (Pressed(Key.Digit4) || Pressed(Key.E) || Pressed(Key.Enter) || Pressed(Key.Space)) InspectMemory("crossing");
+            else if (Pressed(Key.Escape)) Home();
         }
 
         private void InspectMemory(string topic)
@@ -855,16 +857,16 @@ namespace TempestOrigins.Runtime
                 if (Pressed(Key.W) || Pressed(Key.UpArrow))
                 {
                     _choiceIndex = (_choiceIndex - 1 + _dialogueChoices.Length) % _dialogueChoices.Length;
-                    _sfx.Play("ui_click");
+                    _sfx.Play("voice");
                 }
                 else if (Pressed(Key.S) || Pressed(Key.DownArrow))
                 {
                     _choiceIndex = (_choiceIndex + 1) % _dialogueChoices.Length;
-                    _sfx.Play("ui_click");
+                    _sfx.Play("voice");
                 }
                 else if (Pressed(Key.Enter) || Pressed(Key.Space) || Pressed(Key.E))
                 {
-                    _sfx.Play("ui_click");
+                    _sfx.Play("voice");
                     ResolveDialogue(_choiceIndex);
                 }
                 return;
@@ -872,7 +874,7 @@ namespace TempestOrigins.Runtime
 
             if (Pressed(Key.Enter) || Pressed(Key.Space) || Pressed(Key.E) || MouseClickLeft())
             {
-                _sfx.Play("ui_click");
+                _sfx.Play("voice");
                 if (_dialogueIndex < _dialogueLines.Length - 1)
                     _dialogueIndex++;
                 else
@@ -1102,7 +1104,7 @@ namespace TempestOrigins.Runtime
             }
 
             if (Pressed(Key.Tab)) { _phase = GamePhase.Shrine; _sfx.Play("ui_click"); return; }
-            if (Pressed(Key.O)) { _phase = GamePhase.Settings; _sfx.Play("ui_click"); return; }
+            if (Pressed(Key.O) || Pressed(Key.Escape)) { _phase = GamePhase.Settings; _sfx.Play("ui_click"); return; }
 
             // Guard & Fresh-press Parry (Shift)
             bool shiftHeld = Held(Key.LeftShift) || Held(Key.RightShift);
@@ -1111,7 +1113,7 @@ namespace TempestOrigins.Runtime
                 _guarding = true;
                 if (_guardRearm <= 0f)
                 {
-                    _guardWindow = stats.ParryWindow;
+                    _guardWindow = stats.ParryWindow + (_settings.Assist == ParryAssist.Generous ? 0.08f : 0f);
                     _guardRearm = 0.20f;
                 }
             }
@@ -1541,7 +1543,7 @@ namespace TempestOrigins.Runtime
                 return;
             }
 
-            float dmg = _guarding ? rawDamage * (1f - stats.BlockFraction) : rawDamage;
+            float dmg = (_guarding || (_settings.Assist == ParryAssist.AutoBlock && parryable)) ? rawDamage * (1f - stats.BlockFraction) : rawDamage;
             _hp = Mathf.Max(0f, _hp - dmg);
             _invulnTimer = 0.45f;
             _hitFlash = 0.18f;
@@ -1650,9 +1652,9 @@ namespace TempestOrigins.Runtime
                     _mp = stats.MaxMp;
                     _sta = stats.MaxStamina;
                     _sfx.Play("shrine");
-                    PersistSave(true);
+                    if (!PersistSave(true)) return;
                     _phase = GamePhase.Shrine;
-                    ShowBanner($"Rested & Saved  —  {_room.DisplayName}", 2.2f);
+                    ShowBanner(GameKernel.Instance?.Replaying == true ? "Rested in replay" : $"Rested & Saved  —  {_room.DisplayName}", 2.2f);
                     return;
                 case '*':
                     StartEchoDuet();
@@ -1720,7 +1722,7 @@ namespace TempestOrigins.Runtime
             if (_cam == null || _room == null) return;
             Vector3 target = GetClampedCameraTarget();
             Vector3 pos = Vector3.Lerp(_cam.transform.position, target, 1f - Mathf.Exp(-7.5f * dt));
-            if (_shakeTime > 0f && _settings.ScreenShake)
+            if (_shakeTime > 0f && _settings.ScreenShake && !_settings.ReducedMotion)
             {
                 _shakeTime -= dt;
                 pos.x += UnityEngine.Random.Range(-_shakeMag, _shakeMag);
@@ -1768,8 +1770,11 @@ namespace TempestOrigins.Runtime
             }
         }
 
-        private static bool Pressed(Key k) => Keyboard.current != null && Keyboard.current[k].wasPressedThisFrame;
-        private static bool Held(Key k) => Keyboard.current != null && Keyboard.current[k].isPressed;
+        private static string Label(Key k) => GameKernel.Instance?.Input.Label(k) ?? k.ToString().Replace("Digit", "");
+        private static bool Pressed(Key k) => GameKernel.Instance?.Input.Read(k, false)
+            ?? (Keyboard.current != null && Keyboard.current[k].wasPressedThisFrame);
+        private static bool Held(Key k) => GameKernel.Instance?.Input.Read(k, true)
+            ?? (Keyboard.current != null && Keyboard.current[k].isPressed);
         private static bool MouseClickLeft() => Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
 
         // ==================== GUI ====================
@@ -1840,6 +1845,7 @@ namespace TempestOrigins.Runtime
 
         private void OnGUI()
         {
+            if (GameKernel.Instance != null && GameKernel.Instance.Transition.Busy) return;
             EnsureStyles();
             float scale = Mathf.Min(Screen.width / VirtualW, Screen.height / VirtualH);
             float ox = (Screen.width - VirtualW * scale) * 0.5f;
@@ -1848,7 +1854,6 @@ namespace TempestOrigins.Runtime
 
             switch (_phase)
             {
-                case GamePhase.Title: DrawTitle(); break;
                 case GamePhase.ProloguePlatform: DrawPrologueBackdrop(dark: false); DrawProloguePlatform(); break;
                 case GamePhase.PrologueDialogue:
                     bool dark = _dialogueTag == "prologue_awaken" || (_dialogueTag == "prologue_crossing" && _dialogueIndex >= 4);
@@ -1883,38 +1888,6 @@ namespace TempestOrigins.Runtime
                     DrawHud();
                     DrawDeathOverlay();
                     break;
-            }
-        }
-
-        private void DrawTitle()
-        {
-            FillRect(new Rect(0, 0, VirtualW, VirtualH), new Color(0.043f, 0.051f, 0.075f, 1f));
-            // Subtle dusk glow accent
-            FillRect(new Rect(0, VirtualH * 0.45f, VirtualW, VirtualH * 0.55f), new Color(0.11f, 0.07f, 0.18f, 0.5f));
-            DrawCard(new Rect(340, 150, 600, 400), new Color(0.09f, 0.106f, 0.133f, 0.96f), new Color(0.545f, 0.36f, 0.96f, 0.8f));
-
-            var slime = AnimePortraitLoader.Load("rimuru_slime");
-            if (slime != null) GUI.DrawTexture(new Rect(580, 178, 120, 120), slime, ScaleMode.ScaleToFit);
-
-            GUI.Label(new Rect(360, 305, 560, 50), "TEMPEST ORIGINS", _titleStyle);
-            var sub = new GUIStyle(_labelStyle) { fontSize = 14 };
-            sub.normal.textColor = new Color(0.76f, 0.78f, 0.88f);
-            GUI.Label(new Rect(360, 355, 560, 26), "PROLOGUE: SECOND LIFE   •   CHAPTER 1: STORM DRAGON CAVE", sub);
-
-            bool hasSave = _save != null;
-            if (hasSave && GUI.Button(new Rect(490, 400, 300, 42), "CONTINUE CHAPTER 1", _buttonStyle))
-            {
-                _sfx.Play("ui_click");
-                ContinueGame();
-            }
-            if (GUI.Button(new Rect(490, hasSave ? 452 : 410, 300, 42), "NEW GAME (PROLOGUE)", _buttonStyle))
-            {
-                _sfx.Play("ui_click");
-                StartNewGame();
-            }
-            if (GUI.Button(new Rect(490, hasSave ? 502 : 462, 300, 32), "Open Optional Arena (Sanctuary)", _buttonStyle))
-            {
-                SceneManager.LoadScene("Sanctuary");
             }
         }
 
@@ -2017,7 +1990,7 @@ namespace TempestOrigins.Runtime
             var line = _dialogueLines[Mathf.Clamp(_dialogueIndex, 0, _dialogueLines.Length - 1)];
 
             Rect box = new Rect(140, 468, 1000, 212);
-            DrawCard(box, new Color(0.043f, 0.051f, 0.075f, 0.95f), new Color(0.545f, 0.36f, 0.96f, 0.88f));
+            DrawCard(box, _settings.HighContrast ? Color.black : new Color(0.043f, 0.051f, 0.075f, 0.95f), new Color(0.545f, 0.36f, 0.96f, 0.88f));
 
             float textX = 168f;
             if (!string.IsNullOrEmpty(line.PortraitKey))
@@ -2033,7 +2006,13 @@ namespace TempestOrigins.Runtime
 
             GUI.Label(new Rect(textX, 486, 760, 24), _dialogueHeader, _smallStyle);
             GUI.Label(new Rect(textX, 510, 760, 28), line.Speaker, _headerStyle);
-            GUI.Label(new Rect(textX, 542, 1115 - textX, 66), line.Text, _bodyStyle);
+            int original = _bodyStyle.fontSize;
+            _bodyStyle.fontSize = Mathf.RoundToInt(original * _settings.SubtitlePercent / 100f);
+            var body = new Rect(textX, 542, 1115 - textX, 74);
+            while (_bodyStyle.fontSize > original && _bodyStyle.CalcHeight(new GUIContent(line.Text), body.width) > body.height)
+                _bodyStyle.fontSize--;
+            GUI.Label(body, line.Text, _bodyStyle);
+            _bodyStyle.fontSize = original;
 
             bool atEnd = _dialogueIndex >= _dialogueLines.Length - 1;
             if (atEnd && _dialogueChoices.Length > 0)
@@ -2062,6 +2041,14 @@ namespace TempestOrigins.Runtime
 
         private void DrawHud()
         {
+            if (_settings.TelegraphShapes)
+                foreach (var foe in _foes)
+                {
+                    if (foe.TelegraphTimer <= 0 || foe.Defeated || foe.Absorbed) continue;
+                    var pos = _cam.WorldToViewportPoint(foe.Go.transform.position);
+                    GUI.Label(new Rect(pos.x * VirtualW - 12, (1 - pos.y) * VirtualH - 64, 52, 32),
+                        foe.Def.Kind == "serpent" ? ">>" : "!", _headerStyle);
+                }
             var stats = PlayerProgression.ComputeStats(_save.Progression, "slime");
 
             // Top-left Player Vitals (HP w/ lag bar, MP, STA, LV/Coins)
@@ -2101,19 +2088,19 @@ namespace TempestOrigins.Runtime
             }
 
             // Bottom Hotbar (1-3 Skills + Predator + Shrine/Settings/Mute)
-            DrawSkillSlot(new Rect(320, 642, 124, 54), "1", "Water Blade", "4 MP", _skills.Contains("water_blade"), _skillCooldowns.ContainsKey("water_blade"));
-            DrawSkillSlot(new Rect(452, 642, 124, 54), "2", "Body Slam", "0 MP", _skills.Contains("body_slam"), _skillCooldowns.ContainsKey("body_slam"));
-            DrawSkillSlot(new Rect(584, 642, 124, 54), "3", "Sticky Thread", "6 MP", _skills.Contains("sticky_thread"), _skillCooldowns.ContainsKey("sticky_thread"));
+            DrawSkillSlot(new Rect(320, 642, 124, 54), Label(Key.Digit1), "Water Blade", "4 MP", _skills.Contains("water_blade"), _skillCooldowns.ContainsKey("water_blade"));
+            DrawSkillSlot(new Rect(452, 642, 124, 54), Label(Key.Digit2), "Body Slam", "0 MP", _skills.Contains("body_slam"), _skillCooldowns.ContainsKey("body_slam"));
+            DrawSkillSlot(new Rect(584, 642, 124, 54), Label(Key.Digit3), "Sticky Thread", "6 MP", _skills.Contains("sticky_thread"), _skillCooldowns.ContainsKey("sticky_thread"));
 
-            if (GUI.Button(new Rect(720, 646, 110, 44), "Predator [P]", _buttonStyle)) TryPredator();
-            if (GUI.Button(new Rect(838, 646, 102, 44), "Shrine [Tab]", _buttonStyle)) { _phase = GamePhase.Shrine; _sfx.Play("ui_click"); }
-            if (GUI.Button(new Rect(948, 646, 102, 44), "Settings [O]", _buttonStyle)) { _phase = GamePhase.Settings; _sfx.Play("ui_click"); }
-            if (GUI.Button(new Rect(1058, 646, 86, 44), _settings.Muted ? "Muted [M]" : "Audio [M]", _buttonStyle))
+            if (GUI.Button(new Rect(720, 646, 110, 44), $"Predator [{Label(Key.P)}]", _buttonStyle)) TryPredator();
+            if (GUI.Button(new Rect(838, 646, 102, 44), $"Shrine [{Label(Key.Tab)}]", _buttonStyle)) { _phase = GamePhase.Shrine; _sfx.Play("ui_click"); }
+            if (GUI.Button(new Rect(948, 646, 102, 44), $"Settings [{Label(Key.O)}]", _buttonStyle)) { _phase = GamePhase.Settings; _sfx.Play("ui_click"); }
+            if (GUI.Button(new Rect(1058, 646, 86, 44), _settings.Muted ? $"Muted [{Label(Key.M)}]" : $"Audio [{Label(Key.M)}]", _buttonStyle))
             {
                 _settings.Muted = _sfx.ToggleMute();
                 GameSettingsService.Save(_settingsPath, _settings);
             }
-            GUI.Label(new Rect(20, 672, 290, 28), "WASD Move • Space Dodge • J Slash • K Charge • Shift Parry", _smallStyle);
+            GUI.Label(new Rect(20, 672, 290, 28), $"{Label(Key.Space)} Dodge   {Label(Key.J)} Slash   {Label(Key.K)} Charge   {Label(Key.LeftShift)} Guard", _smallStyle);
         }
 
         private void DrawBar(Rect r, float lagRatio, float ratio, Color fill, string text)
@@ -2132,7 +2119,12 @@ namespace TempestOrigins.Runtime
             GUI.Label(new Rect(r.x + 6, r.y + 28, r.width - 12, 18), unlocked ? (onCooldown ? "Recharging" : cost) : "Predator", _smallStyle);
         }
 
-        private string GetInteractHint()
+        private string GetInteractHint() => InteractionText()
+            .Replace("[E / Enter]", "[" + Label(Key.E) + "]").Replace("[Tab]", "[" + Label(Key.Tab) + "]")
+            .Replace("[1]", "[" + Label(Key.Digit1) + "]").Replace("[2]", "[" + Label(Key.Digit2) + "]")
+            .Replace("[3]", "[" + Label(Key.Digit3) + "]");
+
+        private string InteractionText()
         {
             string lm = Chapter1Data.NearLandmark(_room.Id, _playerPx.x, _playerPx.y, _flags);
             switch (lm)
@@ -2263,21 +2255,27 @@ namespace TempestOrigins.Runtime
 
         private void DrawSettingsPanel()
         {
-            DrawCard(new Rect(420, 180, 440, 330), new Color(0.043f, 0.051f, 0.075f, 0.97f), new Color(0.545f, 0.36f, 0.96f, 0.9f));
+            DrawCard(new Rect(420, 180, 440, 360), new Color(0.043f, 0.051f, 0.075f, 0.97f), new Color(0.545f, 0.36f, 0.96f, 0.9f));
             GUI.Label(new Rect(446, 198, 280, 28), "SETTINGS", _headerStyle);
             if (GUI.Button(new Rect(754, 196, 82, 28), "Close", _buttonStyle)) _phase = GamePhase.Playing;
 
             GUI.Label(new Rect(446, 244, 200, 24), $"Volume: {Mathf.RoundToInt(_settings.MasterVolume * 100f)}%", _smallStyle);
             _settings.MasterVolume = GUI.HorizontalSlider(new Rect(600, 250, 220, 20), _settings.MasterVolume, 0f, 1f);
-            _sfx.ApplyAudioLevels(_settings.MasterVolume, _settings.Muted);
+            _sfx.ApplySettings(_settings);
 
             _settings.ScreenShake = GUI.Toggle(new Rect(446, 290, 240, 28), _settings.ScreenShake, "  Screen Shake");
             _settings.DamageNumbers = GUI.Toggle(new Rect(446, 326, 240, 28), _settings.DamageNumbers, "  Floating Damage Numbers");
 
             if (GUI.Button(new Rect(446, 376, 380, 34), $"Difficulty: {_settings.Difficulty}  (Click to cycle)", _buttonStyle))
             {
-                _settings.Difficulty = (GameDifficulty)(((int)_settings.Difficulty + 1) % 3);
+                _settings.Difficulty = (GameDifficulty)(((int)_settings.Difficulty + 1) % 4);
                 _sfx.Play("ui_click");
+            }
+            if (GUI.Button(new Rect(446, 472, 380, 34), "Save and return to main menu", _buttonStyle))
+            {
+                if (_room.Id != "serpent_pit" && !PersistSave()) return;
+                GameSettingsService.Save(_settingsPath, _settings);
+                Home();
             }
             if (GUI.Button(new Rect(446, 424, 380, 34), "Save Settings & Return", _buttonStyle))
             {
@@ -2312,8 +2310,8 @@ namespace TempestOrigins.Runtime
             }
 
             if (GUI.Button(new Rect(290, 502, 220, 42), "Play Again (New Game)", _buttonStyle)) StartNewGame();
-            if (GUI.Button(new Rect(530, 502, 220, 42), "Return to Title", _buttonStyle)) _phase = GamePhase.Title;
-            if (GUI.Button(new Rect(770, 502, 220, 42), "Optional Arena (Sanctuary)", _buttonStyle)) SceneManager.LoadScene("Sanctuary");
+            if (GUI.Button(new Rect(530, 502, 220, 42), "Return to Title", _buttonStyle)) Home();
+
         }
 
         private void DrawDeathOverlay()

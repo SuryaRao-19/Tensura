@@ -51,10 +51,19 @@ namespace TempestOrigins.Runtime
             keys.Add(key, action);
         }
 
+        private bool gamepad;
+
+        public string Label(Key key)
+        {
+            return keys.TryGetValue(key, out var action) ? action.GetBindingDisplayString(gamepad ? 1 : 0) : key.ToString();
+        }
+
         public bool? Read(Key key, bool held)
         {
             if (!keys.TryGetValue(key, out var action)) return null;
-            return held ? action.IsPressed() : action.WasPressedThisFrame();
+            bool pressed = held ? action.IsPressed() : action.WasPressedThisFrame();
+            if (pressed) gamepad = action.activeControl?.device is Gamepad;
+            return pressed;
         }
 
         public void Rebind(InputAction action, int device, Action<string> finished)
@@ -71,7 +80,9 @@ namespace TempestOrigins.Runtime
             }
             operation = action.PerformInteractiveRebinding(device)
                 .WithControlsHavingToMatchPath(device == 0 ? "<Keyboard>" : "<Gamepad>")
-                .WithCancelingThrough("<Keyboard>/escape").WithTimeout(8f)
+                .WithCancelingThrough("<Keyboard>/escape").WithControlsExcluding("<Keyboard>/enter")
+                .WithControlsExcluding("<Keyboard>/upArrow").WithControlsExcluding("<Keyboard>/downArrow")
+                .WithControlsExcluding("<Keyboard>/leftArrow").WithControlsExcluding("<Keyboard>/rightArrow").WithTimeout(8f)
                 .OnCancel(_ => Finish("Binding unchanged"))
                 .OnComplete(_ =>
                 {
