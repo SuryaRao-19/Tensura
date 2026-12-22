@@ -117,6 +117,11 @@ namespace TempestOrigins.Runtime
             }
             ReturningFromBoss = false;
             EnterRoom(string.IsNullOrEmpty(ResumeRoomId) ? "ogre_ruins" : ResumeRoomId);
+            if (room.Id == "ogre_ruins" && flags.Add("c5_intro_seen"))
+            {
+                save.StoryFlags.Add("c5_intro_seen");
+                StartDialogue("c5_open", false);
+            }
         }
 
         private void EnterRoom(string id)

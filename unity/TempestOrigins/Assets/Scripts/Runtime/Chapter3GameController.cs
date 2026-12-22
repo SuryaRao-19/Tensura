@@ -117,6 +117,11 @@ namespace TempestOrigins.Runtime
             }
             ReturningFromBoss = false;
             EnterRoom(string.IsNullOrEmpty(ResumeRoomId) ? "trade_road" : ResumeRoomId);
+            if (room.Id == "trade_road" && flags.Add("c3_intro_seen"))
+            {
+                save.StoryFlags.Add("c3_intro_seen");
+                StartDialogue("c3_open", false);
+            }
         }
 
         private void EnterRoom(string id)

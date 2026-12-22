@@ -120,6 +120,11 @@ namespace TempestOrigins.Runtime
             }
             ReturningFromBoss = false;
             EnterRoom(string.IsNullOrEmpty(ResumeRoomId) ? "forest_camp" : ResumeRoomId);
+            if (room.Id == "forest_camp" && flags.Add("c4_intro_seen"))
+            {
+                save.StoryFlags.Add("c4_intro_seen");
+                StartDialogue("c4_open", false);
+            }
         }
 
         private void EnterRoom(string id)
