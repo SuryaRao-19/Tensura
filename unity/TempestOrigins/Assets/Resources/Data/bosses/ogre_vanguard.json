@@ -2,7 +2,7 @@
   "id": "ogre_vanguard",
   "name": "Benimaru & Hakurou — Ogre Vanguard",
   "act": "c5",
-  "arenaBackdrop": "tempest_square",
+  "arenaBackdrop": "training_ground",
   "sprite": "benimaru",
   "frameW": 64,
   "frameH": 64,

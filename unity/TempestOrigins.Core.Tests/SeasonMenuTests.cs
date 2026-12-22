@@ -164,8 +164,8 @@ namespace TempestOrigins.Core.Tests
         {
             var list = File.ReadLines(Path.Combine(Project,"ProjectSettings/EditorBuildSettings.asset"))
                 .Where(line => line.Contains("path: Assets/Scenes/")).Select(Path.GetFileNameWithoutExtension);
-            Assert.Equal(new[] { "Boot", "MainMenu", "WorldStage", "Chapter2", "Chapter3", "Chapter4", "ActStage", "BossBattle", "Chapter1", "Sanctuary" }, list);
-            foreach (var scene in new[] { "Boot", "MainMenu", "WorldStage", "Chapter2", "Chapter3", "Chapter4", "ActStage", "BossBattle" })
+            Assert.Equal(new[] { "Boot", "MainMenu", "WorldStage", "Chapter2", "Chapter3", "Chapter4", "Chapter5", "ActStage", "BossBattle", "Chapter1", "Sanctuary" }, list);
+            foreach (var scene in new[] { "Boot", "MainMenu", "WorldStage", "Chapter2", "Chapter3", "Chapter4", "Chapter5", "ActStage", "BossBattle" })
                 Assert.True(File.Exists(Path.Combine(Project, "Assets/Scenes", scene + ".unity")));
             foreach (var menu in new[] { "MainMenu", "MenuOptions", "MenuCanvas", "MenuBackdrop" })
                 Assert.DoesNotContain("OnGUI(", File.ReadAllText(Path.Combine(Project, "Assets/Scripts/Runtime", menu + ".cs")));
