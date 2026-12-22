@@ -332,5 +332,28 @@ namespace TempestOrigins.Core.Tests
             Assert.Equal("rimuru_slime", AnimePortraitCatalog.KeyFor("Rimuru Slime"));
             Assert.Equal("rimuru_human", AnimePortraitCatalog.KeyFor("Rimuru"));
         }
+
+        [Fact]
+        public void SkillCatalog_LoadsAll30SkillsAndScalesRankAndSageRingCost()
+        {
+            string skillsPath = Path.GetFullPath(
+                Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..",
+                    "TempestOrigins", "Assets", "Resources", "Data", "skills.json"));
+
+            Assert.True(File.Exists(skillsPath), "Missing skills.json: " + skillsPath);
+            var catalog = SkillCatalog.LoadFromFile(skillsPath);
+            Assert.Equal(30, catalog.All.Count);
+
+            var waterBlade = catalog.Get("water_blade");
+            Assert.NotNull(waterBlade);
+            Assert.Equal("Water Blade", waterBlade.Name);
+            Assert.Equal(10, waterBlade.EffectivePower(1));
+            Assert.Equal(16, waterBlade.EffectivePower(5)); // 10 * 1.60
+
+            var p = PlayerProgression.Initial();
+            p.Equipped["accessory"] = "sage_ring";
+            var stats = PlayerProgression.ComputeStats(p, "slime");
+            Assert.Equal(3.6f, waterBlade.EffectiveMpCost(stats), 2);
+        }
     }
 }
