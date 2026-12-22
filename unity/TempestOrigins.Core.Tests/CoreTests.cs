@@ -609,5 +609,67 @@ namespace TempestOrigins.Core.Tests
             Assert.False(CampaignState.IsCampaignComplete(true, true, false));
             Assert.True(CampaignState.IsCampaignComplete(true, true, true));
         }
+
+        [Fact]
+        public void EndToEnd_CampaignLoopSaveAndCorruptBackupRecovery()
+        {
+            string tempDir = Path.Combine(Path.GetTempPath(), "tempest_e2e_" + Guid.NewGuid().ToString("N"));
+            string savePath = Path.Combine(tempDir, "tempest_unity_save.json");
+            try
+            {
+                var p = PlayerProgression.Initial();
+                var bag = new Dictionary<string, int> { ["iron_shield"] = 1 };
+                var stronghold = new StrongholdState();
+                var places = EncounterCatalog.AllZoneIds.ToArray();
+
+                // 1) Defeat foes, earn silver & level up
+                var stats = PlayerProgression.ComputeStats(p, "slime");
+                for (int i = 0; i < 4; i++)
+                    PlayerProgression.CommitKill(p, bag, stats, i == 3 ? "boss" : "normal");
+                Assert.True(p.Level >= 2);
+
+                // 2) Build Tempest Forge & equip Iron Shield
+                Assert.Equal(string.Empty, stronghold.Build("smithy", p));
+                Assert.Equal(string.Empty, PlayerProgression.Equip(p, bag, "shield", "iron_shield"));
+                var buffed = PlayerProgression.ComputeStats(p, "slime", stronghold.ToBuffs());
+                Assert.True(buffed.BlockFraction >= 0.60f);
+                Assert.True(buffed.Melee >= 7f);
+
+                // 3) Save clean mid-campaign v2 snapshot
+                p.Cargo = new Dictionary<string, int>(bag);
+                var mid = new SaveEnvelope
+                {
+                    LastZoneId = "veldora_chamber",
+                    BuiltBuildings = new List<string>(stronghold.Built),
+                    CompletedQuests = new List<string> { "pawprints" },
+                    VeldoraPactClaimed = true,
+                    IfritDefeated = true,
+                    KillsCount = 4,
+                    KnownSkills = new List<string>(KnownSkills),
+                    Progression = p.Clone()
+                };
+                Assert.Equal(string.Empty, SaveModel.SaveAtomic(savePath, mid, places));
+
+                // 4) Advance to Epilogue & save again (creates .bak of mid-campaign save)
+                mid.OrcDefeated = true;
+                mid.LastZoneId = "serpent_pit";
+                Assert.Equal(string.Empty, SaveModel.SaveAtomic(savePath, mid, places));
+                Assert.True(CampaignState.IsCampaignComplete(mid.VeldoraPactClaimed, mid.IfritDefeated, mid.OrcDefeated));
+
+                // 5) Simulate corrupt primary save -> recover cleanly from .bak
+                File.WriteAllText(savePath, "{corrupted!!!");
+                var recovered = SaveModel.LoadWithFallback(savePath, places);
+                Assert.NotNull(recovered.Envelope);
+                Assert.True(recovered.UsedBackup);
+                Assert.Equal("veldora_chamber", recovered.Envelope.LastZoneId);
+                Assert.Contains("smithy", recovered.Envelope.BuiltBuildings);
+                Assert.Equal("iron_shield", recovered.Envelope.Progression.Equipped["shield"]);
+            }
+            finally
+            {
+                if (Directory.Exists(tempDir))
+                    Directory.Delete(tempDir, recursive: true);
+            }
+        }
     }
 }

@@ -1,7 +1,9 @@
 #if UNITY_EDITOR
+using System;
 using System.IO;
 using TempestOrigins.Runtime;
 using UnityEditor;
+using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -12,16 +14,17 @@ using UnityEngine.Rendering.Universal;
 namespace TempestOrigins.EditorTools
 {
     /// <summary>
-    /// One-click Unity 6.7 URP 2D setup and Sanctuary scene builder.
-    /// Assigns a UniversalRenderPipelineAsset (clearing Unity Hub's Built-In warning)
-    /// and creates Assets/Scenes/Sanctuary.unity ready to hit Play.
+    /// One-click Unity 6.7 URP 2D setup, Bloom Volume, Sanctuary scene builder,
+    /// and standalone Windows x64 release builder.
     /// </summary>
     public static class TempestEditorSetup
     {
         private const string SettingsDir = "Assets/Settings";
         private const string RendererPath = SettingsDir + "/TempestURP2D_Renderer.asset";
         private const string PipelinePath = SettingsDir + "/TempestURP2D_Asset.asset";
+        private const string VolumePath = SettingsDir + "/TempestBloomProfile.asset";
         private const string ScenePath = "Assets/Scenes/Sanctuary.unity";
+        private const string BuildOutputPath = "../../builds/unity/TempestOrigins.exe";
 
         [InitializeOnLoadMethod]
         private static void WarnIfPipelineMissing()
@@ -29,9 +32,7 @@ namespace TempestOrigins.EditorTools
             EditorApplication.delayCall += () =>
             {
                 if (GraphicsSettings.defaultRenderPipeline == null)
-                {
                     Debug.Log("[Tempest Origins] Run menu: Tempest Origins -> Setup URP 2D & Build Sanctuary Scene");
-                }
             };
         }
 
@@ -42,7 +43,7 @@ namespace TempestOrigins.EditorTools
             BuildSanctuaryScene();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[Tempest Origins] URP 2D pipeline configured and Sanctuary.unity ready. Press Play!");
+            Debug.Log("[Tempest Origins] URP 2D + Bloom configured and Sanctuary.unity ready. Press Play!");
         }
 
         [MenuItem("Tempest Origins/1. Configure URP 2D Pipeline")]
@@ -67,8 +68,7 @@ namespace TempestOrigins.EditorTools
 
             GraphicsSettings.defaultRenderPipeline = urpAsset;
             int currentLevel = QualitySettings.GetQualityLevel();
-            string[] levels = QualitySettings.names;
-            for (int i = 0; i < levels.Length; i++)
+            for (int i = 0; i < QualitySettings.names.Length; i++)
             {
                 QualitySettings.SetQualityLevel(i, applyExpensiveChanges: false);
                 QualitySettings.renderPipeline = urpAsset;
@@ -77,6 +77,9 @@ namespace TempestOrigins.EditorTools
 
             PlayerSettings.productName = "Tempest Origins";
             PlayerSettings.companyName = "TempestFanProject";
+            PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+            PlayerSettings.defaultScreenWidth = 1280;
+            PlayerSettings.defaultScreenHeight = 720;
             EditorUtility.SetDirty(rendererData);
             EditorUtility.SetDirty(urpAsset);
         }
@@ -86,10 +89,11 @@ namespace TempestOrigins.EditorTools
         {
             if (!Directory.Exists("Assets/Scenes"))
                 Directory.CreateDirectory("Assets/Scenes");
+            if (!Directory.Exists(SettingsDir))
+                Directory.CreateDirectory(SettingsDir);
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            // Main orthographic camera
             var camGo = new GameObject("Main Camera");
             camGo.tag = "MainCamera";
             camGo.transform.position = new Vector3(0f, 0f, -10f);
@@ -98,29 +102,69 @@ namespace TempestOrigins.EditorTools
             cam.orthographicSize = 5.2f;
             cam.backgroundColor = new Color(0.043f, 0.051f, 0.063f, 1f);
             camGo.AddComponent<AudioListener>();
-            camGo.AddComponent<UniversalAdditionalCameraData>();
+            var camData = camGo.AddComponent<UniversalAdditionalCameraData>();
+            camData.renderPostProcessing = true;
 
-            // Ambient Global Light 2D (moonlit obsidian cavern tone)
             var lightGo = new GameObject("Global Light 2D");
             var globalLight = lightGo.AddComponent<Light2D>();
             globalLight.lightType = Light2D.LightType.Global;
-            globalLight.color = new Color(0.76f, 0.72f, 0.92f, 1f);
-            globalLight.intensity = 0.65f;
+            globalLight.color = new Color(0.68f, 0.66f, 0.84f, 1f);
+            globalLight.intensity = 0.44f;
 
-            // EventSystem using new Input System module
+            // Global URP Bloom Volume for crystals, portals, flames, and lightning bolts
+            var volProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(VolumePath);
+            if (volProfile == null)
+            {
+                volProfile = ScriptableObject.CreateInstance<VolumeProfile>();
+                var bloom = volProfile.Add<Bloom>(true);
+                bloom.threshold.value = 0.92f;
+                bloom.intensity.value = 0.45f;
+                bloom.scatter.value = 0.62f;
+                AssetDatabase.CreateAsset(volProfile, VolumePath);
+            }
+            var volGo = new GameObject("Global PostProcess Volume");
+            var vol = volGo.AddComponent<Volume>();
+            vol.isGlobal = true;
+            vol.sharedProfile = volProfile;
+
             var esGo = new GameObject("EventSystem");
             esGo.AddComponent<EventSystem>();
             esGo.AddComponent<InputSystemUIInputModule>();
 
-            // Playable Sanctuary Bootstrap
             var bootGo = new GameObject("TempestSandbox");
             bootGo.AddComponent<TempestSandboxBootstrap>();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
-            EditorBuildSettings.scenes = new[]
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+        }
+
+        [MenuItem("Tempest Origins/3. Build Windows x64 Standalone")]
+        public static void BuildWindows()
+        {
+            string fullExe = Path.GetFullPath(Path.Combine(Application.dataPath, BuildOutputPath));
+            string outDir = Path.GetDirectoryName(fullExe);
+            if (!Directory.Exists(outDir))
+                Directory.CreateDirectory(outDir);
+
+            var options = new BuildPlayerOptions
             {
-                new EditorBuildSettingsScene(ScenePath, true)
+                scenes = new[] { ScenePath },
+                locationPathName = fullExe,
+                target = BuildTarget.StandaloneWindows64,
+                options = BuildOptions.None
             };
+
+            BuildReport report = BuildPipeline.BuildPlayer(options);
+            if (report.summary.result != BuildResult.Succeeded)
+            {
+                string msg = $"[Tempest Origins] Win64 build FAILED: {report.summary.result} ({report.summary.totalErrors} errors)";
+                Debug.LogError(msg);
+                if (Application.isBatchMode)
+                    EditorApplication.Exit(1);
+                throw new InvalidOperationException(msg);
+            }
+
+            Debug.Log($"[Tempest Origins] Win64 build SUCCEEDED: {fullExe} ({report.summary.totalSize / (1024 * 1024)} MB)");
         }
     }
 }

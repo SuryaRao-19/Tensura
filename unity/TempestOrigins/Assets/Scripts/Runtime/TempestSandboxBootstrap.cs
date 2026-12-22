@@ -95,6 +95,13 @@ namespace TempestOrigins.Runtime
             public float Duration;
         }
 
+        private sealed class LightningBolt
+        {
+            public LineRenderer Line;
+            public float Life;
+            public float Duration;
+        }
+
         private sealed class AmbientMote
         {
             public Transform Tf;
@@ -193,6 +200,8 @@ namespace TempestOrigins.Runtime
         private readonly List<VfxSprite> _vfx = new List<VfxSprite>();
         private readonly List<GameObject> _decals = new List<GameObject>();
         private readonly List<FloatingNote> _notes = new List<FloatingNote>();
+        private readonly List<LightningBolt> _bolts = new List<LightningBolt>();
+        private float _stepAudioTimer;
         private readonly float[] _skillCooldowns = new float[5];
 
         private bool _dialogueOpen;
@@ -511,6 +520,18 @@ namespace TempestOrigins.Runtime
                 _globalLight.color = new Color(z.TintR, z.TintG, z.TintB, 1f);
                 _globalLight.intensity = z.GlobalIntensity;
             }
+            if (_sfx != null)
+                _sfx.SetZoneMusic(z.Id);
+
+            // Tint ambient motes per realm: golden pollen (village), embers (crucible), magicules (caves)
+            for (int i = 0; i < _motes.Count; i++)
+            {
+                var m = _motes[i];
+                Color c = z.Id == "tempest_square" ? new Color(1f, 0.88f, 0.45f, m.BaseAlpha)
+                    : z.Id == "serpent_pit" ? new Color(1f, 0.46f, 0.18f, m.BaseAlpha)
+                    : (i % 2 == 0 ? new Color(0.45f, 1f, 0.98f, m.BaseAlpha) : new Color(0.70f, 0.48f, 1f, m.BaseAlpha));
+                m.Sr.color = c;
+            }
 
             _poisonTf.gameObject.SetActive(z.HasPoisonPool);
             _sealTf.gameObject.SetActive(z.HasVeldoraSeal);
@@ -733,6 +754,7 @@ namespace TempestOrigins.Runtime
             UpdateGroundLoot(rawDt);
             UpdateOrbs(rawDt);
             UpdateVfx(rawDt);
+            UpdateBolts(rawDt);
             UpdateNotes(rawDt);
             UpdateYSorting();
             UpdateAmbientVisuals();
@@ -1173,6 +1195,12 @@ namespace TempestOrigins.Runtime
                 move.Normalize(); _heroAim = move;
                 _dustTimer -= dt;
                 if (_dustTimer <= 0f) { _dustTimer = 0.22f; SpawnVfxRing(_heroTf.position + Vector3.down * 0.05f, new Color(0.75f, 0.78f, 0.90f, 0.25f), 0.12f, 0.42f, 0.28f); }
+                _stepAudioTimer -= dt;
+                if (_stepAudioTimer <= 0f)
+                {
+                    _stepAudioTimer = 0.30f;
+                    _sfx.Play(EncounterCatalog.Zones[_zoneIdx].Id == "tempest_square" ? "step_grass" : "step_stone", 0.12f);
+                }
             }
 
             bool anyAlive = _foes.Any(f => f.Alive);
@@ -1441,13 +1469,14 @@ namespace TempestOrigins.Runtime
                         string elemTag = elem > 1.1f ? "WEAK!" : elem < 0.9f ? "RESIST" : (applied == "soaked" ? "SOAKED" : applied == "bound" ? "BOUND" : "");
                         DamageFoe(f, dmg, elemTag, res.Reaction);
 
-                        // Chain Storm Shock lightning to nearby living foes
+                        // Chain Storm Shock jagged lightning bolt to nearby living foes
                         if (res.Reaction == SynergyReaction.StormShock)
                         {
                             foreach (var other in _foes)
                             {
                                 if (other == f || !other.Alive || Vector2.Distance(other.Tf.position, f.Tf.position) > 4.2f) continue;
                                 other.Stagger = 1.1f;
+                                SpawnLightningBolt(f.Tf.position + Vector3.up * 0.45f, other.Tf.position + Vector3.up * 0.45f, Cyan);
                                 SpawnVfxRing(other.Tf.position + Vector3.up * 0.4f, Cyan, 0.25f, 1.8f, 0.30f);
                                 DamageFoe(other, 14, "CHAIN", SynergyReaction.None);
                             }
@@ -1512,6 +1541,7 @@ namespace TempestOrigins.Runtime
                 {
                     c.Alive = false;
                     c.Go.SetActive(false);
+                    _sfx.Play("shatter");
                     _particles.EmitBurst(c.Go.transform.position + Vector3.up * 0.35f, VioletLight, 18, 2.0f, 4.8f, 0.45f);
                     SpawnGroundLoot(c.Go.transform.position + Vector3.up * 0.2f, Random.Range(7, 14), Random.value > 0.5f ? "herb" : "crystal");
                 }
@@ -1548,11 +1578,54 @@ namespace TempestOrigins.Runtime
                         _progression.Coins = Mathf.Min(GoodsCatalog.WalletCap, _progression.Coins + l.Coins);
                         _combat.Mp = Mathf.Min(_combat.MaxMp, _combat.Mp + 6f);
                         string bagErr = GoodsCatalog.Exchange(_bag, GoodsCatalog.EmptyBag, new Dictionary<string, int> { [l.ItemId] = 1 });
-                        _sfx.Play("absorb");
+                        _sfx.Play("coin");
                         SpawnNote(_heroTf.position + Vector3.up * 1.25f, $"+{l.Coins} S  {(bagErr.Length == 0 ? GoodsCatalog.Label(l.ItemId) : "")}", Gold);
                         _pool.Return(l.Go);
                         _loots.RemoveAt(i);
                     }
+                }
+            }
+        }
+
+        private void SpawnLightningBolt(Vector3 a, Vector3 b, Color color)
+        {
+            var go = new GameObject("LightningBolt");
+            var lr = go.AddComponent<LineRenderer>();
+            const int segs = 7;
+            lr.positionCount = segs;
+            lr.startWidth = 0.14f;
+            lr.endWidth = 0.08f;
+            lr.sortingOrder = 1650;
+            lr.material = new Material(Shader.Find("Sprites/Default"));
+            lr.startColor = Color.white;
+            lr.endColor = color;
+            for (int i = 0; i < segs; i++)
+            {
+                float t = (float)i / (segs - 1);
+                Vector3 pt = Vector3.Lerp(a, b, t);
+                if (i > 0 && i < segs - 1)
+                    pt += new Vector3(Random.Range(-0.28f, 0.28f), Random.Range(-0.28f, 0.28f), 0f);
+                lr.SetPosition(i, pt);
+            }
+            _bolts.Add(new LightningBolt { Line = lr, Life = 0.22f, Duration = 0.22f });
+        }
+
+        private void UpdateBolts(float dt)
+        {
+            for (int i = _bolts.Count - 1; i >= 0; i--)
+            {
+                var bolt = _bolts[i];
+                bolt.Life -= dt;
+                float u = Mathf.Clamp01(bolt.Life / bolt.Duration);
+                bolt.Line.widthMultiplier = u;
+                if (bolt.Life <= 0f)
+                {
+                    if (bolt.Line != null)
+                    {
+                        Destroy(bolt.Line.material);
+                        Destroy(bolt.Line.gameObject);
+                    }
+                    _bolts.RemoveAt(i);
                 }
             }
         }
