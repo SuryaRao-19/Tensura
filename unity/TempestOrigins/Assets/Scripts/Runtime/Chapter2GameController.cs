@@ -284,7 +284,8 @@ namespace TempestOrigins.Runtime
             if (shrine != null && shrine.IsOpen)
             {
                 hud.SetVisible(false);
-                if (Pressed(Key.Escape) || Pressed(Key.Tab)) shrine.Close();
+                if (Pressed(Key.T)) shrine.OpenTree();
+                else if (Pressed(Key.Escape) || Pressed(Key.Tab)) shrine.Close();
                 return;
             }
             if (inDialogue)
@@ -468,7 +469,7 @@ namespace TempestOrigins.Runtime
         {
             shrine.Open(room.DisplayName, save.Progression, new[] { "water_blade", "body_slam", "sticky_thread" }, visited,
                 () => { },
-                () => constellation?.Open(save),
+                () => constellation?.Open(save) == true,
                 (rid) => { if (Chapter2Data.Rooms.ContainsKey(rid)) EnterRoom(rid); },
                 (msg) => ShowBanner(msg, 2.0f));
         }

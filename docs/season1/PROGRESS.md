@@ -120,3 +120,8 @@ Implementation `3d6124e69057b8971d650c22966b2bc3abfd70a8` follows `e059e8b` on `
 - **Auto-Opening Anime VN Intros (Prologue/Ch 1 Parity):** Wired one-time automatic `c2_open`–`c7_open` dual-portrait opening dialogue into `Chapter2–7GameController.cs` (`cX_intro_seen` flags persisted in `save.StoryFlags`).
 - **Note:** `image-generator` (`gemini-nano-banana-3`) returned HTTP `503` capacity error twice, so dedicated `charybdis`/`elemental_colossus` paintings remain deferred rather than adding crude placeholders.
 - **Next:** Expand **Chapters 8–11** (`Gazel Duel`, `Milim`, `Charybdis`, `Engrasia & Dwelling of the Spirits`).
+
+## Shrine and constellation fixes after 554a5ec
+
+- The scene now owns the shared input EventSystem. Hiding the HUD no longer disables shrine controls. Open Shrine with Tab and click Skill Tree or press T. The tree selects the current node, leaves arrow keys for navigation and restores the Chapter 1 shrine when closed. A failed opening keeps the shrine available. Level 2 grants the first three attribute points and one SP at 73 XP.
+- 111/111 .NET checks passed. Pending Unity playtest on Windows covers mouse +1 upgrades, controller focus, T, Cancel, Apply and reopening. Campaign reward accounting and Chapter Select draft validation are the next checkpoint.

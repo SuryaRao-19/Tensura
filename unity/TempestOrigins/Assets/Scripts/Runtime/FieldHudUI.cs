@@ -245,7 +245,7 @@ namespace TempestOrigins.Runtime
         private ICollection<string> visitedRooms;
         private string roomName;
         private Action onClose;
-        private Action onOpenConstellation;
+        private Func<bool> onOpenConstellation;
         private Action<string> onTravel;
         private Action<string> onChanged;
 
@@ -266,7 +266,7 @@ namespace TempestOrigins.Runtime
             ICollection<string> knownSkills,
             ICollection<string> visited,
             Action close,
-            Action openConstellation,
+            Func<bool> openConstellation,
             Action<string> travel,
             Action<string> changed)
         {
@@ -291,7 +291,19 @@ namespace TempestOrigins.Runtime
             onClose?.Invoke();
         }
 
-        private void Rebuild()
+        public void OpenTree()
+        {
+            if (!IsOpen) return;
+            if (onOpenConstellation?.Invoke() != true)
+            {
+                Text(canvas.Page, "Tree unavailable. Check the active save and launch through Boot.", 344, 726, 910, 30, 17, Gold);
+                return;
+            }
+            IsOpen = false;
+            root.SetActive(false);
+        }
+
+        private void Rebuild(int selectedStat = -1)
         {
             canvas.Clear();
             var page = canvas.Page;
@@ -306,17 +318,15 @@ namespace TempestOrigins.Runtime
             canvas.Button("Stats / Level", 344, 196, 190, 44, () => { tab = 0; Rebuild(); }, primary: tab == 0);
             canvas.Button("Item Shop", 546, 196, 180, 44, () => { tab = 1; Rebuild(); }, primary: tab == 1);
             canvas.Button("Fast Travel", 738, 196, 180, 44, () => { tab = 2; Rebuild(); }, primary: tab == 2);
-            canvas.Button("Skill Tree (Constellation)", 930, 196, 330, 44, () =>
-            {
-                IsOpen = false;
-                root.SetActive(false);
-                onOpenConstellation?.Invoke();
-            }, primary: true);
+            var treeButton = canvas.Button("Skill Tree  [T]", 930, 196, 330, 44, OpenTree, primary: true);
+            Button focus = treeButton;
 
             if (tab == 0)
             {
                 Text(page, $"Level {prog.Level}   •   XP {prog.Xp}/{PlayerProgression.XpToNext(prog.Level)}   •   Stat Pts: {prog.StatPoints}   •   SP: {prog.SkillPoints}   •   Coins: {prog.Coins} S",
                     344, 260, 910, 32, 18, Muted);
+                if (prog.StatPoints == 0 && prog.Level < PlayerProgression.LevelCap)
+                    Text(page, "Level up to earn 3 attribute points and 1 SP.", 344, 685, 900, 40, 18, Gold);
                 string[] attrs = { "vitality", "strength", "agility", "magicule", "stamina" };
                 for (int i = 0; i < attrs.Length; i++)
                 {
@@ -324,14 +334,16 @@ namespace TempestOrigins.Runtime
                     int y = 316 + i * 68;
                     Box(page, 344, y, 910, 56, new Color32(18, 22, 30, 255));
                     Text(page, $"{a.ToUpperInvariant()}   —   Rank {prog.Stats[a]}", 370, y + 6, 480, 44, 20, Color.white, true);
-                    canvas.Button("Upgrade  (+1)", 1044, y + 7, 194, 42, prog.StatPoints > 0 ? () =>
+                    int index = i;
+                    var upgrade = canvas.Button("Upgrade  (+1)", 1044, y + 7, 194, 42, prog.StatPoints > 0 ? () =>
                     {
                         if (PlayerProgression.Spend(prog, a, skills))
                         {
                             onChanged?.Invoke($"{a.ToUpperInvariant()} increased!");
-                            Rebuild();
+                            Rebuild(index);
                         }
                     } : (Action)null, primary: prog.StatPoints > 0);
+                    if (i == selectedStat && upgrade.interactable) focus = upgrade;
                 }
             }
             else if (tab == 1)
@@ -375,6 +387,7 @@ namespace TempestOrigins.Runtime
                         } : (Action)null, primary: unlocked);
                 }
             }
+            canvas.Focus(focus);
         }
     }
 }

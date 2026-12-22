@@ -233,11 +233,12 @@ namespace TempestOrigins.Runtime
                 {
                     if (applied && GameKernel.Instance?.Active != null)
                     {
-                        var prog = GameKernel.Instance.Active.Progression;
-                        _save.Progression = prog.Clone();
+                        _save = SeasonSaves.ToChapter(GameKernel.Instance.Active);
+                        _skills.Clear();
+                        foreach (string id in _save.LearnedSkills) _skills.Add(id);
                         ShowBanner(msg, 2.5f);
                     }
-                    _phase = GamePhase.Shrine;
+                    OpenShrineOverlay();
                 });
             }
             BuildProceduralSprites();
@@ -842,6 +843,8 @@ namespace TempestOrigins.Runtime
                     UpdateEchoDuet(dt);
                     break;
                 case GamePhase.Shrine:
+                    if (Pressed(Key.T)) { _shrineUi?.OpenTree(); break; }
+                    goto case GamePhase.Settings;
                 case GamePhase.Settings:
                     if (Pressed(Key.Escape) || Pressed(Key.Tab) || Pressed(Key.O))
                     {
@@ -2188,16 +2191,8 @@ namespace TempestOrigins.Runtime
                     () => { if (_phase == GamePhase.Shrine) _phase = GamePhase.Playing; },
                     () =>
                     {
-                        if (_constellation != null && GameKernel.Instance?.Active != null)
-                        {
-                            PersistSave(false);
-                            _constellation.Open(GameKernel.Instance.Active);
-                        }
-                        else
-                        {
-                            ShowBanner("Launch via Boot / MainMenu to open the Constellation Skill Tree.", 2.6f);
-                            _phase = GamePhase.Playing;
-                        }
+                        if (_constellation == null || GameKernel.Instance?.Active == null) return false;
+                        return PersistSave(false) && _constellation.Open(GameKernel.Instance.Active);
                     },
                     (rid) => EnterRoom(rid, "+"),
                     (msg) => { PersistSave(false); ShowBanner(msg, 2.0f); });

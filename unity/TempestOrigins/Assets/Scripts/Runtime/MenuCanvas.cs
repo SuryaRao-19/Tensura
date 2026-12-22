@@ -48,7 +48,9 @@ namespace TempestOrigins.Runtime
             if (Events == null)
             {
                 var es = new GameObject("UI navigation", typeof(EventSystem));
-                es.transform.SetParent(parent, false);
+                // Shared by the HUD, shrine and tree. Disabling any one overlay
+                // must never disable navigation or the Input System module.
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(es, parent.gameObject.scene);
                 Events = es.GetComponent<EventSystem>();
             }
             Module = Events.GetComponent<InputSystemUIInputModule>() ?? Events.gameObject.AddComponent<InputSystemUIInputModule>();
@@ -169,6 +171,12 @@ namespace TempestOrigins.Runtime
             label.text = $"{title}    {slider.value:0}%";
             slider.onValueChanged.AddListener(v => { label.text = $"{title}    {v:0}%"; set(v / 100f); });
             focus.Add(slider);
+        }
+
+        public void Focus(Selectable target)
+        {
+            Events.firstSelectedGameObject = target.gameObject;
+            Events.SetSelectedGameObject(target.gameObject);
         }
 
         public void Select(int index = 0)

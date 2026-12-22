@@ -42,12 +42,13 @@ namespace TempestOrigins.Runtime
             root = new GameObject("Constellation Skill Tree");
             root.transform.SetParent(owner, false);
             canvas = new MenuCanvas(root.transform, () => sfx?.Play("ui_click"), overlay: true);
+            canvas.Stage.GetComponentInParent<Canvas>().sortingOrder = 20;
             root.SetActive(false);
         }
 
-        public void Open(SaveV3Envelope source)
+        public bool Open(SaveV3Envelope source)
         {
-            if (tree == null || source == null) return;
+            if (tree == null || source == null) return false;
             draft = SeasonJson.Read<SaveV3Envelope>(SeasonJson.Write(source));
             if (draft.Loadouts.Count == 0)
             {
@@ -59,11 +60,12 @@ namespace TempestOrigins.Runtime
             statusText = "Changes stay in draft until you click Apply Changes.";
             statusColor = Muted;
             panX = 0f;
-            panY = 65f;
+            panY = -45f;
             zoom = 0.72f;
             isOpen = true;
             root.SetActive(true);
             Rebuild();
+            return true;
         }
 
         public void CloseWithoutSave()
@@ -78,16 +80,17 @@ namespace TempestOrigins.Runtime
         public void Tick()
         {
             if (!isOpen) return;
+            if (Gamepad.current?.buttonEast.wasPressedThisFrame == true) { CloseWithoutSave(); return; }
             var kb = Keyboard.current;
             if (kb != null)
             {
                 if (kb.escapeKey.wasPressedThisFrame) { sfx?.Play("ui_click"); CloseWithoutSave(); return; }
                 bool moved = false;
                 float step = 280f * Time.unscaledDeltaTime / Mathf.Max(0.4f, zoom);
-                if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) { panX += step; moved = true; }
-                if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) { panX -= step; moved = true; }
-                if (kb.wKey.isPressed || kb.upArrowKey.isPressed) { panY -= step; moved = true; }
-                if (kb.sKey.isPressed || kb.downArrowKey.isPressed) { panY += step; moved = true; }
+                if (kb.aKey.isPressed) { panX += step; moved = true; }
+                if (kb.dKey.isPressed) { panX -= step; moved = true; }
+                if (kb.wKey.isPressed) { panY -= step; moved = true; }
+                if (kb.sKey.isPressed) { panY += step; moved = true; }
                 if (moved) Rebuild();
             }
 
@@ -172,6 +175,7 @@ namespace TempestOrigins.Runtime
                 }
             }
 
+            Button selectedButton = null;
             // 2. Nodes
             foreach (var node in tree.nodes)
             {
@@ -192,6 +196,7 @@ namespace TempestOrigins.Runtime
                 img.raycastTarget = true;
                 var btn = card.gameObject.AddComponent<Button>();
                 btn.targetGraphic = img;
+                if (selected) selectedButton = btn;
                 string capturedId = node.id;
                 btn.onClick.AddListener(() =>
                 {
@@ -232,7 +237,7 @@ namespace TempestOrigins.Runtime
             Box(page, 0, 818, 1600, 2, Border);
             Text(page, statusText, 30, 834, 720, 46, 17, statusColor);
 
-            canvas.Button("Reset View", 770, 834, 150, 48, () => { panX = 0f; panY = 65f; zoom = 0.72f; Rebuild(); });
+            canvas.Button("Reset View", 770, 834, 150, 48, () => { panX = 0f; panY = -45f; zoom = 0.72f; Rebuild(); });
             canvas.Button($"Respec (+{refund} SP)", 934, 834, 210, 48, refund > 0 ? () =>
             {
                 SkillTraining.Respec(draft, tree);
@@ -241,7 +246,8 @@ namespace TempestOrigins.Runtime
                 Rebuild();
             } : (Action)null);
             canvas.Button("Cancel [Esc]", 1158, 834, 180, 48, CloseWithoutSave);
-            canvas.Button("Apply Changes", 1352, 834, 220, 48, ApplyDraft, primary: true);
+            var apply = canvas.Button("Apply Changes", 1352, 834, 220, 48, ApplyDraft, primary: true);
+            canvas.Focus(selectedButton ?? apply);
         }
 
         private void DrawInspector(RectTransform page)
