@@ -40,31 +40,38 @@ namespace TempestOrigins.Runtime
             root = new GameObject("Field HUD");
             root.transform.SetParent(owner, false);
             canvas = new MenuCanvas(root.transform, () => sfx?.Play("ui_click"), overlay: true);
+            // Stretch root across the full screen so top/bottom HUD hugs edges on 16:10, 16:9, & ultrawide!
             var stage = canvas.Stage;
+            var fullRt = (RectTransform)stage.parent;
+            var topLeft = AnchorCorner(fullRt, "TopLeft", new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), 440, 150);
+            var topRight = AnchorCorner(fullRt, "TopRight", new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), 490, 140);
+            var bottomBar = AnchorCorner(fullRt, "BottomBar", new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), 0, 108);
+            var topCenter = AnchorCorner(fullRt, "TopCenter", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), 800, 190);
+            var bottomCenter = AnchorCorner(fullRt, "BottomCenter", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), 620, 160);
 
             // Top-left Vitals Card w/ Slime Portrait badge
-            Box(stage, 22, 18, 404, 118, new Color32(14, 17, 24, 232));
-            Box(stage, 22, 18, 404, 3, Purple);
+            Box(topLeft, 18, 16, 404, 118, new Color32(14, 17, 24, 232));
+            Box(topLeft, 18, 16, 404, 3, Purple);
             var pTex = AnimePortraitLoader.LoadExpression("rimuru_slime", "neutral", out _);
-            Box(stage, 32, 30, 88, 88, Panel);
-            portraitImg = Art(stage, pTex, 34, 32, 84, 84, Color.white).GetComponent<RawImage>();
+            Box(topLeft, 28, 28, 88, 88, Panel);
+            portraitImg = Art(topLeft, pTex, 30, 30, 84, 84, Color.white).GetComponent<RawImage>();
 
-            nameLbl = Text(stage, "RIMURU  •  SLIME", 130, 26, 190, 24, 16, Gold, true);
-            lvLbl = Text(stage, "Lv 1   40 S", 316, 28, 98, 22, 14, Muted);
+            nameLbl = Text(topLeft, "RIMURU  •  SLIME", 126, 24, 190, 24, 16, Gold, true);
+            lvLbl = Text(topLeft, "Lv 1   40 S", 312, 26, 98, 22, 14, Muted);
 
-            (hpLagBar, hpBar, hpLbl) = MakeBar(stage, 130, 56, 282, 18, new Color32(236, 76, 86, 255));
-            ( _, mpBar, mpLbl) = MakeBar(stage, 130, 80, 282, 16, new Color32(72, 172, 255, 255));
-            ( _, staBar, staLbl) = MakeBar(stage, 130, 101, 282, 14, new Color32(244, 200, 86, 255));
+            (hpLagBar, hpBar, hpLbl) = MakeBar(topLeft, 126, 54, 282, 18, new Color32(236, 76, 86, 255));
+            (_, mpBar, mpLbl) = MakeBar(topLeft, 126, 78, 282, 16, new Color32(72, 172, 255, 255));
+            (_, staBar, staLbl) = MakeBar(topLeft, 126, 99, 282, 14, new Color32(244, 200, 86, 255));
 
             // Top-right Objective Card
-            Box(stage, 1126, 18, 452, 108, new Color32(14, 17, 24, 232));
-            Box(stage, 1126, 18, 452, 3, Gold);
-            roomLbl = Text(stage, "", 1144, 24, 416, 24, 16, Gold, true);
-            objLbl = Text(stage, "", 1144, 52, 416, 36, 17, Color.white, true);
-            compassLbl = Text(stage, "", 1144, 92, 416, 24, 13, Muted);
+            Box(topRight, 20, 16, 452, 108, new Color32(14, 17, 24, 232));
+            Box(topRight, 20, 16, 452, 3, Gold);
+            roomLbl = Text(topRight, "", 38, 22, 416, 24, 16, Gold, true);
+            objLbl = Text(topRight, "", 38, 50, 416, 36, 17, Color.white, true);
+            compassLbl = Text(topRight, "", 38, 90, 416, 24, 13, Muted);
 
-            // Context Interact Hint Pill
-            var hObj = Box(stage, 520, 742, 560, 40, new Color32(14, 18, 26, 238));
+            // Context Interact Hint Pill (anchored above bottom dock)
+            var hObj = Box(bottomCenter, 30, 12, 560, 40, new Color32(14, 18, 26, 238));
             Box(hObj, 0, 0, 4, 40, new Color32(105, 240, 165, 255));
             hintLbl = Text(hObj, "", 14, 4, 534, 32, 17, new Color32(180, 255, 210, 255), true);
             hintLbl.alignment = TextAlignmentOptions.Center;
@@ -72,7 +79,7 @@ namespace TempestOrigins.Runtime
             hintCard.SetActive(false);
 
             // Transient Banner Pill
-            var bObj = Box(stage, 410, 138, 780, 48, new Color32(16, 18, 28, 242));
+            var bObj = Box(topCenter, 10, 134, 780, 48, new Color32(16, 18, 28, 242));
             Box(bObj, 0, 0, 780, 2, Gold);
             Box(bObj, 0, 46, 780, 2, Gold);
             bannerLbl = Text(bObj, "", 16, 4, 748, 40, 19, Gold, true);
@@ -80,13 +87,27 @@ namespace TempestOrigins.Runtime
             bannerCard = bObj.gameObject;
             bannerCard.SetActive(false);
 
-            // Bottom Hotbar (3 Skills + Utility Actions)
+            // Full-width subtle obsidian bottom dock hugging screen bottom edge
+            var dockBg = bottomBar.gameObject.AddComponent<Image>();
+            dockBg.color = new Color32(11, 13, 18, 218);
+            dockBg.raycastTarget = false;
+            var dockLine = Rect(bottomBar, "TopRule", 0, 0, 0, 1);
+            dockLine.anchorMin = new Vector2(0, 1);
+            dockLine.anchorMax = new Vector2(1, 1);
+            dockLine.pivot = new Vector2(0.5f, 1);
+            dockLine.offsetMin = new Vector2(0, -1);
+            dockLine.offsetMax = Vector2.zero;
+            var dlImg = dockLine.gameObject.AddComponent<Image>();
+            dlImg.color = new Color32(62, 68, 86, 200);
+            dlImg.raycastTarget = false;
+
+            var hotCenter = AnchorCorner(bottomBar, "HotCenter", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), 1240, 88);
             string[] skillIds = { "water_blade", "body_slam", "sticky_thread" };
             for (int i = 0; i < 3; i++)
             {
                 string sid = skillIds[i];
-                float x = 354f + i * 168f;
-                var card = Box(stage, x, 804, 158, 72, new Color32(18, 22, 30, 242));
+                float x = 10f + i * 168f;
+                var card = Box(hotCenter, x, 8, 158, 72, new Color32(18, 22, 30, 242));
                 slotBorders[i] = Box(card, 0, 0, 158, 3, Purple).GetComponent<Image>();
                 slotTitles[i] = Text(card, "", 10, 8, 138, 28, 15, Color.white, true);
                 slotSubs[i] = Text(card, "", 10, 38, 138, 24, 13, Muted);
@@ -98,13 +119,30 @@ namespace TempestOrigins.Runtime
                 btn.onClick.AddListener(() => { sfx?.Play("ui_click"); onSkill?.Invoke(sid); });
             }
 
-            MakeChip(stage, 876, 814, 136, 52, "Predator [P]", Purple, onPredator);
-            MakeChip(stage, 1022, 814, 130, 52, "Shrine [Tab]", Gold, onShrine);
-            MakeChip(stage, 1162, 814, 128, 52, "Settings [O]", Border, onSettings);
-            muteLbl = MakeChip(stage, 1300, 814, 118, 52, "Audio [M]", Border, onMute);
-            MakeChip(stage, 1428, 814, 146, 52, "Menu [Esc]", Border, onMenu);
+            MakeChip(hotCenter, 528, 18, 136, 52, "Predator [P]", Purple, onPredator);
+            MakeChip(hotCenter, 674, 18, 130, 52, "Shrine [Tab]", Gold, onShrine);
+            MakeChip(hotCenter, 814, 18, 128, 52, "Settings [O]", Border, onSettings);
+            muteLbl = MakeChip(hotCenter, 952, 18, 118, 52, "Audio [M]", Border, onMute);
+            MakeChip(hotCenter, 1080, 18, 146, 52, "Menu [Esc]", Border, onMenu);
 
-            Text(stage, "WASD Move  •  Space Dodge  •  J Slash  •  K Charge  •  Shift Parry", 24, 836, 324, 34, 13, Muted);
+            var ctrlLbl = Text(bottomBar, "WASD Move  •  J Attack  •  1 Skill  •  E Interact  •  Tab Shrine  •  Esc Menu", 24, 0, 620, 22, 12, Muted);
+            var crt = ctrlLbl.rectTransform;
+            crt.anchorMin = crt.anchorMax = crt.pivot = new Vector2(0.5f, 1);
+            crt.anchoredPosition = new Vector2(0, -2);
+            crt.sizeDelta = new Vector2(720, 18);
+            ctrlLbl.alignment = TextAlignmentOptions.Center;
+        }
+
+        private static RectTransform AnchorCorner(RectTransform parent, string name, Vector2 min, Vector2 max, Vector2 pivot, float w, float h)
+        {
+            var r = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
+            r.SetParent(parent, false);
+            r.anchorMin = min;
+            r.anchorMax = max;
+            r.pivot = pivot;
+            r.anchoredPosition = Vector2.zero;
+            r.sizeDelta = new Vector2(w, h);
+            return r;
         }
 
         private static (Image Lag, Image Fill, TextMeshProUGUI Label) MakeBar(Transform parent, float x, float y, float w, float h, Color fill)

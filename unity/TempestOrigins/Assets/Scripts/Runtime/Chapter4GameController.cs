@@ -163,7 +163,8 @@ namespace TempestOrigins.Runtime
                     ["idle"] = (0, 4, 8f), ["hop"] = (1, 6, 9f)
                 }, 34f);
             }
-            heroAnim.SetSortingOrder(200);
+            heroAnim.SetSortingOrder(WorldPropFactory.YSort(playerPx.y));
+            WorldPropFactory.AttachShadow(heroGo.transform, 1.05f, -0.34f);
             var hl = new GameObject("HeroLight");
             hl.transform.SetParent(heroGo.transform, false);
             var l2 = hl.AddComponent<Light2D>();
@@ -184,12 +185,13 @@ namespace TempestOrigins.Runtime
             else if (id == "ifrit_arena" && !flags.Contains("c4_shizu_farewell"))
             {
                 SpawnNpc("Ifrit", "ifrit", 96, 96, Chapter4Data.IfritSpotPx.X, Chapter4Data.IfritSpotPx.Y);
-                SpawnMarker("IfritRing", Chapter4Data.IfritSpotPx.X, Chapter4Data.IfritSpotPx.Y, new Color(1f, 0.42f, 0.16f));
+                var iu = room.ToUnity(Chapter4Data.IfritSpotPx.X, Chapter4Data.IfritSpotPx.Y);
+                WorldPropFactory.SpawnBossSeal(worldRoot.transform, "IfritSeal", iu.Ux, iu.Uy, new Color(1f, 0.42f, 0.16f));
             }
 
-            if (room.EastExitPx.X > 0f) SpawnMarker("EastExit", room.EastExitPx.X, room.EastExitPx.Y, new Color(1f, 0.72f, 0.35f));
-            if (room.WestExitPx.X > 0f) SpawnMarker("WestExit", room.WestExitPx.X, room.WestExitPx.Y, new Color(0.55f, 0.85f, 1f));
-            SpawnMarker("RestShrine", room.ShrinePx.X, room.ShrinePx.Y, new Color(0.35f, 0.92f, 1f));
+            if (room.EastExitPx.X > 0f) { var eu = room.ToUnity(room.EastExitPx.X, room.EastExitPx.Y); WorldPropFactory.SpawnExit(worldRoot.transform, "EastExit", true, eu.Ux, eu.Uy, room.EastExitPx.Y); }
+            if (room.WestExitPx.X > 0f) { var wu = room.ToUnity(room.WestExitPx.X, room.WestExitPx.Y); WorldPropFactory.SpawnExit(worldRoot.transform, "WestExit", false, wu.Ux, wu.Uy, room.WestExitPx.Y); }
+            { var su = room.ToUnity(room.ShrinePx.X, room.ShrinePx.Y); WorldPropFactory.SpawnShrine(worldRoot.transform, su.Ux, su.Uy, room.ShrinePx.Y); }
 
             SyncHero();
             ShowBanner(room.DisplayName, 2.4f);
@@ -204,7 +206,8 @@ namespace TempestOrigins.Runtime
             var anim = go.AddComponent<Hd2dSpriteAnimator>();
             var clip = sheet == "ember_wisp" ? "float" : "idle";
             anim.Initialize(sheet, fw, fh, new Dictionary<string, (int, int, float)> { [clip] = (0, 4, 7f) }, sheet == "ifrit" ? 44f : 40f);
-            anim.SetSortingOrder(180);
+            anim.SetSortingOrder(WorldPropFactory.YSort(py));
+            WorldPropFactory.AttachShadow(go.transform, sheet == "ifrit" ? 1.45f : 1.05f, -0.44f);
         }
 
         private void SpawnMarker(string name, float px, float py, Color col)
@@ -339,6 +342,7 @@ namespace TempestOrigins.Runtime
         {
             var u = room.ToUnity(playerPx.x, playerPx.y);
             heroGo.transform.position = new Vector3(u.Ux, u.Uy, 0f);
+            heroAnim.SetSortingOrder(WorldPropFactory.YSort(playerPx.y));
             cam.transform.position = new Vector3(room.PixelWidth / 64f, room.PixelHeight / 64f, -10f);
         }
 

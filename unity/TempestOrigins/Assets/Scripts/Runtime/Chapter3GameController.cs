@@ -150,7 +150,8 @@ namespace TempestOrigins.Runtime
             {
                 ["idle"] = (0, 4, 8f), ["hop"] = (1, 6, 9f)
             }, 34f);
-            heroAnim.SetSortingOrder(200);
+            heroAnim.SetSortingOrder(WorldPropFactory.YSort(playerPx.y));
+            WorldPropFactory.AttachShadow(heroGo.transform, 1.05f, -0.34f);
             var hl = new GameObject("HeroLight");
             hl.transform.SetParent(heroGo.transform, false);
             var l2 = hl.AddComponent<Light2D>();
@@ -175,16 +176,19 @@ namespace TempestOrigins.Runtime
             {
                 if (!flags.Contains("c3_ore"))
                 {
-                    SpawnMarker("Ore1", Chapter3Data.Ore1Px.X, Chapter3Data.Ore1Px.Y, new Color(0.45f, 0.92f, 1f));
-                    SpawnMarker("Ore2", Chapter3Data.Ore2Px.X, Chapter3Data.Ore2Px.Y, new Color(0.45f, 0.92f, 1f));
+                    var o1 = room.ToUnity(Chapter3Data.Ore1Px.X, Chapter3Data.Ore1Px.Y);
+                    var o2 = room.ToUnity(Chapter3Data.Ore2Px.X, Chapter3Data.Ore2Px.Y);
+                    WorldPropFactory.SpawnBossSeal(worldRoot.transform, "Ore1", o1.Ux, o1.Uy, new Color(0.35f, 0.90f, 1f));
+                    WorldPropFactory.SpawnBossSeal(worldRoot.transform, "Ore2", o2.Ux, o2.Uy, new Color(0.35f, 0.90f, 1f));
                 }
                 SpawnNpc("Armorsaurus", "crystal_stalker", 64, 64, Chapter3Data.BossSpotPx.X, Chapter3Data.BossSpotPx.Y);
-                SpawnMarker("BossRing", Chapter3Data.BossSpotPx.X, Chapter3Data.BossSpotPx.Y, new Color(1f, 0.56f, 0.34f));
+                var bu = room.ToUnity(Chapter3Data.BossSpotPx.X, Chapter3Data.BossSpotPx.Y);
+                WorldPropFactory.SpawnBossSeal(worldRoot.transform, "BossSeal", bu.Ux, bu.Uy, new Color(1f, 0.56f, 0.34f));
             }
 
-            if (room.EastExitPx.X > 0f) SpawnMarker("EastExit", room.EastExitPx.X, room.EastExitPx.Y, new Color(0.45f, 1f, 0.72f));
-            if (room.WestExitPx.X > 0f) SpawnMarker("WestExit", room.WestExitPx.X, room.WestExitPx.Y, new Color(0.55f, 0.85f, 1f));
-            SpawnMarker("RestShrine", room.ShrinePx.X, room.ShrinePx.Y, new Color(0.35f, 0.92f, 1f));
+            if (room.EastExitPx.X > 0f) { var eu = room.ToUnity(room.EastExitPx.X, room.EastExitPx.Y); WorldPropFactory.SpawnExit(worldRoot.transform, "EastExit", true, eu.Ux, eu.Uy, room.EastExitPx.Y); }
+            if (room.WestExitPx.X > 0f) { var wu = room.ToUnity(room.WestExitPx.X, room.WestExitPx.Y); WorldPropFactory.SpawnExit(worldRoot.transform, "WestExit", false, wu.Ux, wu.Uy, room.WestExitPx.Y); }
+            { var su = room.ToUnity(room.ShrinePx.X, room.ShrinePx.Y); WorldPropFactory.SpawnShrine(worldRoot.transform, su.Ux, su.Uy, room.ShrinePx.Y); }
 
             SyncHero();
             ShowBanner(room.DisplayName, 2.4f);
@@ -198,7 +202,8 @@ namespace TempestOrigins.Runtime
             go.transform.position = new Vector3(u.Ux, u.Uy, 0f);
             var anim = go.AddComponent<Hd2dSpriteAnimator>();
             anim.Initialize(sheet, fw, fh, new Dictionary<string, (int, int, float)> { ["idle"] = (0, 4, 6f) }, 40f);
-            anim.SetSortingOrder(180);
+            anim.SetSortingOrder(WorldPropFactory.YSort(py));
+            WorldPropFactory.AttachShadow(go.transform, 1.05f, -0.42f);
         }
 
         private void SpawnMarker(string name, float px, float py, Color col)
@@ -352,6 +357,7 @@ namespace TempestOrigins.Runtime
         {
             var u = room.ToUnity(playerPx.x, playerPx.y);
             heroGo.transform.position = new Vector3(u.Ux, u.Uy, 0f);
+            heroAnim.SetSortingOrder(WorldPropFactory.YSort(playerPx.y));
             cam.transform.position = new Vector3(room.PixelWidth / 64f, room.PixelHeight / 64f, -10f);
         }
 
