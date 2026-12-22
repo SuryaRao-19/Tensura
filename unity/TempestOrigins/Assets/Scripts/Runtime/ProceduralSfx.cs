@@ -12,7 +12,9 @@ namespace TempestOrigins.Runtime
     {
         private const int SampleRate = 22050;
         private AudioSource _source;
+        private AudioSource _ambient;
         private readonly Dictionary<string, AudioClip> _clips = new Dictionary<string, AudioClip>();
+        public bool Muted { get; private set; }
 
         private void Awake()
         {
@@ -32,14 +34,48 @@ namespace TempestOrigins.Runtime
             _clips["levelup"] = MakeArpeggio("levelup", new[] { 523.25f, 659.25f, 783.99f, 1046.5f }, 0.08f, 0.30f);
             _clips["hurt"] = MakeSweep("hurt", 0.15f, 160f, 58f, 0.34f, noiseMix: 0.25f);
             _clips["shrine"] = MakeChord("shrine", 0.35f, new[] { 392f, 587.33f, 783.99f }, 0.20f);
+
+            // Soft looping ambient cave drone (low fifth + gentle shimmer)
+            _ambient = gameObject.AddComponent<AudioSource>();
+            _ambient.loop = true;
+            _ambient.spatialBlend = 0f;
+            _ambient.volume = 0.08f;
+            _ambient.clip = MakeAmbientPad("cave_pad", 4.0f);
+            _ambient.Play();
+        }
+
+        public bool ToggleMute()
+        {
+            Muted = !Muted;
+            if (_source != null) _source.mute = Muted;
+            if (_ambient != null) _ambient.mute = Muted;
+            return Muted;
         }
 
         public void Play(string id, float pitchJitter = 0.06f)
         {
-            if (_source == null || !_clips.TryGetValue(id, out var clip))
+            if (Muted || _source == null || !_clips.TryGetValue(id, out var clip))
                 return;
             _source.pitch = 1f + Random.Range(-pitchJitter, pitchJitter);
             _source.PlayOneShot(clip);
+        }
+
+        private static AudioClip MakeAmbientPad(string name, float duration)
+        {
+            int count = Mathf.CeilToInt(SampleRate * duration);
+            var data = new float[count];
+            for (int i = 0; i < count; i++)
+            {
+                float t = (float)i / SampleRate;
+                float lfo = 0.72f + 0.28f * Mathf.Sin(2f * Mathf.PI * 0.25f * t);
+                float tone = Mathf.Sin(2f * Mathf.PI * 110f * t) * 0.50f
+                           + Mathf.Sin(2f * Mathf.PI * 164.81f * t) * 0.30f
+                           + Mathf.Sin(2f * Mathf.PI * 220f * t) * 0.20f;
+                data[i] = tone * lfo * 0.16f;
+            }
+            var clip = AudioClip.Create(name, count, 1, SampleRate, false);
+            clip.SetData(data, 0);
+            return clip;
         }
 
         private static AudioClip MakeSweep(string name, float duration, float fStart, float fEnd, float gain, float noiseMix)

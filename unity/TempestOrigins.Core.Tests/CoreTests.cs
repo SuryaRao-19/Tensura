@@ -386,5 +386,29 @@ namespace TempestOrigins.Core.Tests
                 Assert.NotNull(AnimePortraitCatalog.ResolveInfo(q.Speaker));
             }
         }
+
+        [Fact]
+        public void EncounterCatalog_Has5ConnectedZonesAndCyclesAliveTargets()
+        {
+            Assert.Equal(5, EncounterCatalog.Zones.Count);
+            string envDir = Path.GetFullPath(
+                Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..",
+                    "TempestOrigins", "Assets", "Resources", "Environments"));
+
+            foreach (var z in EncounterCatalog.Zones)
+            {
+                Assert.NotEmpty(z.Spawns);
+                Assert.True(File.Exists(Path.Combine(envDir, z.EnvironmentKey + ".png")), $"Missing env PNG: {z.EnvironmentKey}");
+                Assert.True(z.ClampMinX < z.ClampMaxX && z.ClampMinY < z.ClampMaxY);
+                if (!string.IsNullOrEmpty(z.NpcKey))
+                    Assert.NotNull(AnimePortraitCatalog.ResolveInfo(z.NpcKey));
+            }
+
+            // Lock-on cycling skips dead foes and wraps cleanly
+            Assert.Equal(0, EncounterCatalog.CycleLockTarget(-1, new[] { true, false, true }));
+            Assert.Equal(2, EncounterCatalog.CycleLockTarget(0, new[] { true, false, true }));
+            Assert.Equal(0, EncounterCatalog.CycleLockTarget(2, new[] { true, false, true }));
+            Assert.Equal(-1, EncounterCatalog.CycleLockTarget(0, new[] { false, false }));
+        }
     }
 }
