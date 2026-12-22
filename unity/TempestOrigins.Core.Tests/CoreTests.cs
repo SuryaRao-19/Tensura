@@ -362,13 +362,14 @@ namespace TempestOrigins.Core.Tests
         }
 
         [Fact]
-        public void AnimePortraitCatalog_MatchesAll21PortraitsOnDisk()
+        public void AnimePortraitCatalog_MatchesSeasonAndLegacyPortraitsOnDisk()
         {
             string portraitDir = Path.GetFullPath(
                 Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..",
                     "TempestOrigins", "Assets", "Resources", "AnimePortraits"));
 
-            Assert.Equal(21, AnimePortraitCatalog.Roster.Count);
+            Assert.Equal(34, AnimePortraitCatalog.Roster.Count);
+            Assert.Equal(21, AnimePortraitCatalog.LegacyRoster.Count);
             Assert.Empty(AnimePortraitCatalog.PendingRoster);
             Assert.True(Directory.Exists(portraitDir), "Missing AnimePortraits folder: " + portraitDir);
 
@@ -379,7 +380,9 @@ namespace TempestOrigins.Core.Tests
                 Assert.False(string.IsNullOrWhiteSpace(info.Name));
                 Assert.False(string.IsNullOrWhiteSpace(info.Role));
                 Assert.False(string.IsNullOrWhiteSpace(info.Quote));
-                string file = Path.Combine(portraitDir, key + ".png");
+                if (AnimePortraitCatalog.LegacyRoster.Contains(key))
+                    Assert.True(File.Exists(Path.Combine(portraitDir, key + ".png")));
+                string file = Path.Combine(portraitDir, key, "neutral.png");
                 Assert.True(File.Exists(file), "Missing portrait PNG: " + file);
             }
 

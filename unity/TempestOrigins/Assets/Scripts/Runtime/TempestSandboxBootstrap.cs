@@ -754,7 +754,7 @@ namespace TempestOrigins.Runtime
             {
                 var kb = Keyboard.current;
                 if (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame || kb.tKey.wasPressedThisFrame))
-                    _dialogueIdx = (_dialogueIdx + 1) % AnimePortraitCatalog.Roster.Count;
+                    _dialogueIdx = (_dialogueIdx + 1) % AnimePortraitCatalog.LegacyRoster.Count;
                 if (kb != null && kb.escapeKey.wasPressedThisFrame) _dialogueOpen = false;
                 UpdateAmbientVisuals();
                 return;
@@ -1276,7 +1276,7 @@ namespace TempestOrigins.Runtime
                     foreach (var kv in _bag) if (GoodsCatalog.Items[kv.Key].Category == ItemCategory.Provision || GoodsCatalog.Items[kv.Key].Category == ItemCategory.ManaBrew) sat.Add(kv.Key);
                     return sat;
                 case ShrinePage.Sell: return new List<string>(_bag.Keys);
-                case ShrinePage.CodexAndBonds: return new List<string>(AnimePortraitCatalog.Roster);
+                case ShrinePage.CodexAndBonds: return new List<string>(AnimePortraitCatalog.LegacyRoster);
                 default: return new List<string>(RestShrineService.GetStock(_shrinePage, EncounterCatalog.Zones[_zoneIdx].Id, _progression.Level, hasSmithy: true));
             }
         }
@@ -2288,7 +2288,7 @@ namespace TempestOrigins.Runtime
 
         private void DrawDialogueBar(float w, float h)
         {
-            string key = AnimePortraitCatalog.Roster[_dialogueIdx];
+            string key = AnimePortraitCatalog.LegacyRoster[_dialogueIdx];
             var info = AnimePortraitCatalog.ResolveInfo(key);
             var tex = AnimePortraitLoader.Load(key);
             Rect box = new Rect(w * 0.5f - 360, h - 228, 720, 136);

@@ -15,6 +15,8 @@ namespace TempestOrigins.Runtime
         private readonly bool hologram;
         private readonly int direction;
         private readonly RectTransform scan;
+        private readonly RectTransform badge;
+        private readonly TMPro.TextMeshProUGUI feeling;
         private string motion;
         private float started;
         private bool speaking;
@@ -56,6 +58,10 @@ namespace TempestOrigins.Runtime
                     Box(root, 43, y, size-86, 1, new Color32(101, 245, 255, 35));
                 scan = Box(root, 28, 30, size-56, 2, new Color32(150, 255, 255, 146));
             }
+            badge = Box(root, (size-184)/2, hologram ? size-64 : size-206, 184, 38, new Color32(11, 13, 16, 242));
+            Box(badge, 0, 0, 4, 38, Purple);
+            feeling = Text(badge, "", 12, 0, 160, 38, 20, Gold, true);
+            feeling.alignment = TMPro.TextAlignmentOptions.Center;
             Clear();
         }
 
@@ -74,9 +80,9 @@ namespace TempestOrigins.Runtime
                 motion = "none";
                 return;
             }
-            var texture = Resources.Load<Texture2D>($"AnimePortraits/{line.portrait}/{line.expression}")
-                ?? Resources.Load<Texture2D>($"AnimePortraits/{line.portrait}/neutral")
-                ?? AnimePortraitLoader.Load(line.portrait);
+            var texture = AnimePortraitLoader.LoadExpression(line.portrait, line.expression, out var label);
+            feeling.text = label;
+            badge.gameObject.SetActive(label.Length > 0);
             if (texture == null) { Clear(); return; }
             speaking = true;
             started = clock;

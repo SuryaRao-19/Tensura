@@ -67,9 +67,6 @@ namespace TempestOrigins.Core
         private readonly Dictionary<string, Conversation> byId = new Dictionary<string, Conversation>();
         public Conversation Get(string id) => byId[id];
 
-        private static readonly HashSet<string> Expressions = new HashSet<string> {
-            "neutral", "smile", "smug_laugh", "determined", "shocked", "angry", "sad_worried", "thinking", "masked", "unmasked"
-        };
         private static readonly HashSet<string> Motions = new HashSet<string> {
             "none", "hop", "shake", "shake_subtle", "recoil", "slump", "slide_in", "fade_out", "pulse"
         };
@@ -98,7 +95,7 @@ namespace TempestOrigins.Core
                 throw new InvalidDataException("Malformed conversation in " + act);
             foreach (var line in c.nodes)
                 if (line == null || !Caption(line.speaker, 80) || !Caption(line.text, 340) || !Cast(act, line)
-                    || !Expressions.Contains(line.expression) || !Motions.Contains(line.motion) || !Token(line.voice))
+                    || !AnimePortraitCatalog.ValidExpression(line.portrait, line.expression) || !Motions.Contains(line.motion) || !Token(line.voice))
                     throw new InvalidDataException("Invalid speaker, line or staging in " + c.id);
             var labels = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var branch in c.choices)

@@ -17,7 +17,10 @@ namespace TempestOrigins.Core
             ["gobta"] = 2, ["rigurd"] = 2, ["ranga"] = 2,
             ["kaijin"] = 3, ["gazel"] = 3, ["rimuru_human"] = 4, ["ifrit"] = 4, ["shizu"] = 4,
             ["shuna"] = 5, ["shion"] = 5, ["benimaru"] = 5, ["souei"] = 5, ["hakurou"] = 5,
-            ["kurobe"] = 5, ["gabiru"] = 6, ["treyni"] = 6, ["gelmud"] = 6, ["geld_orc"] = 7
+            ["kurobe"] = 5, ["gabiru"] = 6, ["treyni"] = 6, ["gelmud"] = 6, ["geld_orc"] = 7,
+            ["vesta"] = 3, ["milim"] = 9, ["phobio"] = 9, ["youm"] = 9,
+            ["yuuki"] = 11, ["fuze"] = 11, ["kenya"] = 11, ["gale"] = 11, ["ryota"] = 11,
+            ["alice"] = 11, ["chloe"] = 11, ["ramiris"] = 11, ["beretta"] = 11
         };
 
         private readonly SaveV3Envelope[] replaySources;

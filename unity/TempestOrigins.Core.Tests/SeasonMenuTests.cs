@@ -47,16 +47,25 @@ namespace TempestOrigins.Core.Tests
         [InlineData(0, 2)]
         [InlineData(1, 3)]
         [InlineData(2, 6)]
-        [InlineData(3, 8)]
-        [InlineData(4, 11)]
-        [InlineData(5, 17)]
-        [InlineData(6, 20)]
-        [InlineData(7, 21)]
+        [InlineData(3, 9)]
+        [InlineData(4, 12)]
+        [InlineData(5, 18)]
+        [InlineData(6, 21)]
+        [InlineData(7, 22)]
+        [InlineData(8, 22)]
+        [InlineData(9, 25)]
+        [InlineData(10, 25)]
+        [InlineData(11, 34)]
         public void PortraitsRespectDebuts(int act, int total)
         {
             Put(1, act, act >= 4);
             var menu = new SeasonMenu(store);
             Assert.Equal(total, menu.Portraits.Length);
+            Assert.Equal(act >= 3, menu.Portraits.Contains("vesta"));
+            foreach (var id in new[] { "milim", "phobio", "youm" })
+                Assert.Equal(act >= 9, menu.Portraits.Contains(id));
+            foreach (var id in new[] { "yuuki", "fuze", "kenya", "gale", "ryota", "alice", "chloe", "ramiris", "beretta" })
+                Assert.Equal(act == 11, menu.Portraits.Contains(id));
             Assert.Equal(act >= 4 ? "rimuru_human" : "rimuru_slime", menu.Portrait);
             if (act < 2) Assert.DoesNotContain(menu.Portraits, x => x == "shuna" || x == "gobta" || x == "ranga" || x == "rimuru_human");
         }

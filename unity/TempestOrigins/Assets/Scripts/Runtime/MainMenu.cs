@@ -162,7 +162,7 @@ namespace TempestOrigins.Runtime
             End();
         }
 
-        private void Browse(string category, string[] entries, int index, int selected = 0)
+        private void Browse(string category, string[] entries, int index, int selected = 0, int pose = 0)
         {
             Begin(category, Codex, 1180);
             if (entries.Length == 0)
@@ -173,7 +173,9 @@ namespace TempestOrigins.Runtime
             }
             string key = entries[index];
             var info = category == "Portraits" ? AnimePortraitCatalog.ResolveInfo(key) : null;
-            Texture art = info != null ? AnimePortraitLoader.Load(key) : null;
+            var poses = AnimePortraitCatalog.ExpressionsFor(info?.Key);
+            string badge = "";
+            Texture art = info != null ? AnimePortraitLoader.LoadExpression(key, poses[pose], out badge) : null;
             if (category == "Event art" && key.All(c => char.IsLetterOrDigit(c) || c == '_'))
                 art = DialogueStageUI.EventArt(key);
             string title = info?.Name ?? key.Replace('_', ' ');
@@ -183,7 +185,13 @@ namespace TempestOrigins.Runtime
             if (category == "Event art" && art == null) detail = "Artwork pending";
             if (art != null && category == "Event art")
                 Art(ui.Page, art, 606, 275, 544, 306, Color.white).GetComponent<UnityEngine.UI.RawImage>().uvRect = DialogueStageUI.Crop(art);
-            else if (art != null) Art(ui.Page, art, 640, 200, 458, 458, Color.white);
+            else if (art != null) Art(ui.Page, art, 640, 196, 446, 446, Color.white);
+            if (info != null && art == null) detail += "\n\nArtwork unavailable";
+            if (badge.Length > 0)
+            {
+                var panel = Box(ui.Page, 760, 583, 206, 40, new Color32(11, 13, 16, 242));
+                Text(panel, badge, 12, 0, 182, 40, 21, Gold, true).alignment = TextAlignmentOptions.Center;
+            }
             Text(ui.Page, $"{index+1:00}    /    {entries.Length:00}", 73, 225, 510, 42, 21, Gold);
             if (key == "rimuru_slime" && model.Highest < 7)
                 detail = "Slime\n\nBorn in the Storm Dragon's cave. Water Blade cuts a path through the dark. Predator can absorb weakened foes.";
@@ -193,6 +201,17 @@ namespace TempestOrigins.Runtime
             {
                 ui.Button("Previous", 70, 648, 226, 52, () => Browse(category, entries, (index+entries.Length-1)%entries.Length));
                 ui.Button("Next", 312, 648, 226, 52, () => Browse(category, entries, (index+1)%entries.Length, 1));
+            }
+            if (poses.Count > 1)
+            {
+                int first = entries.Length > 1 ? 2 : 0;
+                string label = AnimePortraitCatalog.Label(poses[pose]);
+                ui.Button("<", 640, 648, 60, 52, () =>
+                    Browse(category, entries, index, first, (pose + poses.Count - 1) % poses.Count));
+                Text(ui.Page, $"{label}   {pose+1}/{poses.Count}", 700, 648, 326, 52, 21, Gold, true)
+                    .alignment = TextAlignmentOptions.Center;
+                ui.Button(">", 1026, 648, 60, 52, () =>
+                    Browse(category, entries, index, first + 1, (pose + 1) % poses.Count));
             }
             End(selected);
         }

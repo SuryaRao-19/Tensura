@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using System.Collections.Generic;
 
 namespace TempestOrigins.Core
@@ -22,21 +24,22 @@ namespace TempestOrigins.Core
         }
     }
 
-    /// <summary>
-    /// Pure C# portrait metadata mirroring game/ui/anime_portraits.gd.
-    /// All 13 bust portraits live under Assets/Resources/AnimePortraits/&lt;key&gt;.png.
-    /// </summary>
     public static class AnimePortraitCatalog
     {
         public const string ResourcePrefix = "AnimePortraits/";
 
-        public static readonly IReadOnlyList<string> Roster = new[]
+        public static readonly IReadOnlyList<string> LegacyRoster = new[]
         {
             "rimuru_human", "rimuru_slime", "great_sage", "veldora", "shizu",
             "ranga", "gobta", "rigurd", "shuna", "benimaru", "shion", "souei",
             "hakurou", "kurobe", "kaijin", "gazel", "gabiru", "treyni",
             "ifrit", "gelmud", "geld_orc"
         };
+
+        public static readonly IReadOnlyList<string> Roster = Array.AsReadOnly(LegacyRoster.Concat(new[] {
+            "vesta", "milim", "phobio", "youm", "yuuki", "fuze", "kenya",
+            "gale", "ryota", "alice", "chloe", "ramiris", "beretta"
+        }).ToArray());
 
         public static readonly IReadOnlyDictionary<int, string> StudyMap = new Dictionary<int, string>
         {
@@ -175,20 +178,125 @@ namespace TempestOrigins.Core
                 "geld_orc", "Geld", "Orc Lord of Burden",
                 "Weary commander carrying his starving people's hunger into a ruinous war across the marsh.",
                 "\"If my shoulders must bear their sin and hunger, then let me carry it to the end.\"",
-                ResourcePrefix + "geld_orc")
+                ResourcePrefix + "geld_orc"),
+            ["vesta"] = new PortraitInfo(
+                "vesta", "Vesta", "Minister of Dwargon",
+                "A court official whose rivalry with Kaijin has followed them from the workshop to the throne room.",
+                "\"Ask him who signed off on the first prototype.\"",
+                ResourcePrefix + "vesta"),
+            ["milim"] = new PortraitInfo(
+                "milim", "Milim Nava", "Destroyer",
+                "A visiting Demon Lord with devastating strength and a keen interest in whatever Rimuru is hiding in that jar.",
+                "\"You can’t just say it’s the best in the forest. Let me taste it!\"",
+                ResourcePrefix + "milim"),
+            ["phobio"] = new PortraitInfo(
+                "phobio", "Phobio", "Black Leopard Fang",
+                "A proud Beastketeer serving the Beast Master Carrion. A single insult can turn his mission into a duel.",
+                "\"I came here carrying my lord’s name.\"",
+                ResourcePrefix + "phobio"),
+            ["youm"] = new PortraitInfo(
+                "youm", "Youm", "Mercenary Captain",
+                "A frank swordsman leading a band of mercenaries into Jura to learn what became of the Orc Lord.",
+                "\"Heroes need supper too. Who’s cooking?\"",
+                ResourcePrefix + "youm"),
+            ["yuuki"] = new PortraitInfo(
+                "yuuki", "Yuuki Kagurazaka", "Grandmaster of the Free Guild",
+                "Shizu’s former student now heads the Free Guild. Memories of a world beyond this one give him and Rimuru a common language.",
+                "\"You remember that series? Tell me how the last volume ends!\"",
+                ResourcePrefix + "yuuki"),
+            ["fuze"] = new PortraitInfo(
+                "fuze", "Fuze", "Blumund Guildmaster",
+                "The cautious head of Blumund’s Free Guild branch. He checks the stories that come back from Jura against his own reports.",
+                "\"Start with what you saw for yourself.\"",
+                ResourcePrefix + "fuze"),
+            ["kenya"] = new PortraitInfo(
+                "kenya", "Kenya Misaki", "Class S · Swordsman",
+                "A spirited student at the Freedom Academy who measures a new teacher by the strength of their sword arm.",
+                "\"I’ll take the first round!\"",
+                ResourcePrefix + "kenya"),
+            ["gale"] = new PortraitInfo(
+                "gale", "Gale Gibson", "Class S · Protector",
+                "The eldest of Shizu’s five students. He keeps an eye on the others even when the lesson turns into a brawl.",
+                "\"Everyone here? Good. We go together.\"",
+                ResourcePrefix + "gale"),
+            ["ryota"] = new PortraitInfo(
+                "ryota", "Ryota Sekiguchi", "Class S · Brawler",
+                "A soft-spoken student who worries about losing control of his strength during sparring.",
+                "\"Will you stop me if I go too far?\"",
+                ResourcePrefix + "ryota"),
+            ["alice"] = new PortraitInfo(
+                "alice", "Alice Rondo", "Class S · Puppeteer",
+                "Alice can turn a favourite toy into an ally. Even her stuffed bear has a part to play in class.",
+                "\"He’s small enough to hide behind your boots.\"",
+                ResourcePrefix + "alice"),
+            ["chloe"] = new PortraitInfo(
+                "chloe", "Chloe Aubert", "Class S · Otherworlder",
+                "A quiet student who misses Shizu and watches her new teacher with particular care.",
+                "\"Could you tell us another story about her?\"",
+                ResourcePrefix + "chloe"),
+            ["ramiris"] = new PortraitInfo(
+                "ramiris", "Ramiris", "Fairy Queen",
+                "The tiny ruler of the Dwelling of Spirits takes great pride in her labyrinth and its guardians.",
+                "\"Did you see that turn? I designed it myself!\"",
+                ResourcePrefix + "ramiris"),
+            ["beretta"] = new PortraitInfo(
+                "beretta", "Beretta", "Doll Guardian",
+                "A summoned demon inhabiting an artificial body, bound by an oath of service to Ramiris.",
+                "\"I shall see to the safety of this dwelling.\"",
+                ResourcePrefix + "beretta")
         };
 
-        /// <summary>
-        /// All 21 core cast portraits are generated and live.
-        /// </summary>
-        public static readonly IReadOnlyList<string> PendingRoster = new string[0];
+        public static readonly IReadOnlyList<string> PendingRoster = Array.Empty<string>();
+        private static readonly IReadOnlyList<string> Neutral = Array.AsReadOnly(new[] { "neutral" });
+        private static readonly IReadOnlyList<string> Moods = Array.AsReadOnly(new[] {
+            "neutral", "smile", "smug_laugh", "determined", "shocked", "angry", "sad_worried", "thinking"
+        });
+        private static readonly IReadOnlyList<string> WithMask =
+            Array.AsReadOnly(Moods.Concat(new[] { "masked" }).ToArray());
+
+        public static IReadOnlyList<string> ExpressionsFor(string key) => key switch
+        {
+            "shizu" or "rimuru_human" => WithMask,
+            "rimuru_slime" or "veldora" or "great_sage" or "ifrit" or "benimaru" or
+            "shuna" or "shion" or "milim" or "ramiris" => Moods,
+            _ => key != null && Entries.ContainsKey(key) ? Neutral : Array.Empty<string>()
+        };
+
+        public static bool ValidExpression(string key, string expression) =>
+            Moods.Contains(expression) || ((expression == "masked" || expression == "unmasked") &&
+                (key == "shizu" || key == "rimuru_human"));
+
+        public static string Label(string expression) => expression == "sad_worried"
+            ? "Sad / worried" : char.ToUpperInvariant(expression[0]) + expression.Substring(1).Replace('_', ' ');
+
+        // Only canonical keys and allowlisted expression names can enter a Resources path.
+        // Unmasked is the base pose. The original flat paintings remain a last resort.
+        public static T LoadExpression<T>(string key, string expression, Func<string, T> load, out string badge)
+            where T : class
+        {
+            badge = "";
+            if (key == null || !Entries.TryGetValue(key, out var info)) return null;
+            if (expression != "neutral" && expression != "unmasked" && ValidExpression(key, expression))
+            {
+                var exact = load(info.ResourcePath + "/" + expression);
+                if (exact != null) return exact;
+                badge = Label(expression);
+            }
+            var fallback = load(info.ResourcePath + "/neutral") ?? load(info.ResourcePath);
+            if (fallback == null) badge = "";
+            return fallback;
+        }
 
         public static string KeyFor(string speaker, int studyId = -1)
         {
             if (studyId >= 0 && StudyMap.TryGetValue(studyId, out var mapped))
                 return mapped;
 
-            string low = (speaker ?? string.Empty).ToLowerInvariant();
+            string low = (speaker ?? string.Empty).Trim().ToLowerInvariant();
+            if (Entries.ContainsKey(low)) return low;
+            foreach (var entry in Entries.Values)
+                if (entry.Key != "rimuru_slime" && string.Equals(entry.Name, low, StringComparison.OrdinalIgnoreCase))
+                    return entry.Key;
             if (low.Contains("great sage") || low.Contains("sage")) return "great_sage";
             if (low.Contains("veldora")) return "veldora";
             if (low.Contains("shizu")) return "shizu";
