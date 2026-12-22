@@ -5,7 +5,7 @@
     <LangVersion>9.0</LangVersion>
     <IsPackable>false</IsPackable>
     <Nullable>disable</Nullable>
-    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
 
   <ItemGroup>
@@ -18,7 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="..\TempestOrigins\Assets\Scripts\Core\*.cs" LinkBase="Core" />
+    <Compile Include="..\TempestOrigins\Assets\Scripts\Core\**\*.cs" LinkBase="Core" />
   </ItemGroup>
 
 </Project>

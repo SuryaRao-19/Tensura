@@ -704,7 +704,7 @@ namespace TempestOrigins.Core
             if (string.IsNullOrWhiteSpace(json))
                 return null;
 #if UNITY_5_3_OR_NEWER
-            return JsonConvert.DeserializeObject<Chapter1SaveData>(json);
+            return SeasonJson.Read<Chapter1SaveData>(json);
 #else
             return JsonSerializer.Deserialize<Chapter1SaveData>(json);
 #endif

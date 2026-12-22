@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System;
 using System.IO;
+using System.Linq;
 using TempestOrigins.Runtime;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
@@ -25,7 +26,12 @@ namespace TempestOrigins.EditorTools
         private const string VolumePath = SettingsDir + "/TempestBloomProfile.asset";
         private const string ScenePath = "Assets/Scenes/Sanctuary.unity";
         private const string Chapter1ScenePath = "Assets/Scenes/Chapter1.unity";
-        private const string BuildOutputPath = "../../builds/unity/TempestOrigins.exe";
+        private const string BuildOutputPath = "../../builds/TempestOrigins.exe";
+        private static string[] Routes => new[] { "Assets/Scenes/Boot.unity", Chapter1ScenePath, ScenePath };
+        private static void RegisterScenes()
+        {
+            EditorBuildSettings.scenes = Routes.Where(File.Exists).Select(path => new EditorBuildSettingsScene(path, true)).ToArray();
+        }
 
         [InitializeOnLoadMethod]
         private static void WarnIfPipelineMissing()
@@ -99,14 +105,10 @@ namespace TempestOrigins.EditorTools
             gameGo.AddComponent<Chapter1GameController>();
 
             EditorSceneManager.SaveScene(scene, Chapter1ScenePath);
-            EditorBuildSettings.scenes = new[]
-            {
-                new EditorBuildSettingsScene(Chapter1ScenePath, true),
-                new EditorBuildSettingsScene(ScenePath, true)
-            };
+            RegisterScenes();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[Tempest Origins] Chapter1.unity built & set as primary startup scene. Press Play!");
+            Debug.Log("[Tempest Origins] Chapter1.unity built. Start from Boot.unity.");
         }
 
         [MenuItem("Tempest Origins/1. Configure URP 2D Pipeline")]
@@ -198,7 +200,7 @@ namespace TempestOrigins.EditorTools
             bootGo.AddComponent<TempestSandboxBootstrap>();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            RegisterScenes();
         }
 
         [MenuItem("Tempest Origins/Build Chapter 1 + Windows x64 Desktop App")]
@@ -218,7 +220,7 @@ namespace TempestOrigins.EditorTools
 
             var options = new BuildPlayerOptions
             {
-                scenes = File.Exists(Chapter1ScenePath) ? new[] { Chapter1ScenePath, ScenePath } : new[] { ScenePath },
+                scenes = Routes,
                 locationPathName = fullExe,
                 target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.None

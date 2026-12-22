@@ -54,7 +54,7 @@ namespace TempestOrigins.Core
             if (string.IsNullOrWhiteSpace(json))
                 return null;
 #if UNITY_5_3_OR_NEWER
-            return JsonConvert.DeserializeObject<SaveEnvelope>(json);
+            return SeasonJson.Read<SaveEnvelope>(json);
 #else
             return JsonSerializer.Deserialize<SaveEnvelope>(json);
 #endif
