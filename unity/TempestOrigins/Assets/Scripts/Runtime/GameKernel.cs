@@ -8,6 +8,7 @@ namespace TempestOrigins.Runtime
     {
         public static GameKernel Instance { get; private set; }
         public SceneTransitionManager Transition { get; private set; }
+        public SkillTreeGraph Tree { get; private set; }
         public SeasonStore Saves { get; private set; }
         public UnityEngine.Audio.AudioMixer Mixer { get; private set; }
         public InputRouter Input { get; private set; }
@@ -28,8 +29,8 @@ namespace TempestOrigins.Runtime
             Instance = this;
             DontDestroyOnLoad(gameObject);
             var skills = SkillCatalog.FromJson(Resources.Load<TextAsset>("Data/skills").text);
-            var graph = SkillTreeGraph.Load(Resources.Load<TextAsset>("Data/skill_tree").text, skills);
-            Saves = new SeasonStore(Application.persistentDataPath, graph);
+            Tree = SkillTreeGraph.Load(Resources.Load<TextAsset>("Data/skill_tree").text, skills);
+            Saves = new SeasonStore(Application.persistentDataPath, Tree);
             Notice = Saves.ImportFirstBoot();
             Settings = GameSettingsService.Load(SettingsPath);
             ApplyDisplay();
@@ -69,6 +70,15 @@ namespace TempestOrigins.Runtime
             Replaying = replay;
             Transition.Go("WorldStage");
             return "";
+        }
+
+        public string ApplyTraining(SaveV3Envelope draft)
+        {
+            if (Active == null || draft == null || Active.SlotId != draft.SlotId ||
+                !SeasonSaves.Valid(draft, Active.SlotId, Tree)) return "Invalid training changes";
+            string error = Replaying ? "" : Saves.Save(draft);
+            if (error == "") Active = draft;
+            return error;
         }
 
         public void Home()

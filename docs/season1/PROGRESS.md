@@ -49,3 +49,4 @@ Implementation `3d6124e69057b8971d650c22966b2bc3abfd70a8` follows `e059e8b` on `
 ## P5 · Constellation skill tree
 
 - **Checkpoint 1** adds node metadata, prerequisite and sample checks, SP purchases and shrine refund accounting. The JSON price buys the first rank. Each upgrade costs 1 SP up to the node cap. Respec preserves legacy ranks and free grants. Old v3 files gain Great Sage when read. .NET passed 94/94. Next are preset editing, field integration and constellation controls. Windows Unity QA remains pending.
+- **Checkpoint 2** follows `34c7704`. Three independent presets validate six actives, three passives and two unlocked assists. New cave samples auto-equip once. Gluttony enhances Predator directly. The kernel commits validated drafts only after a successful write and keeps replay changes in memory. .NET passed 96/96. Next is the shrine overlay.

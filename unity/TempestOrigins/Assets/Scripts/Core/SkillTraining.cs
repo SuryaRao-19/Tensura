@@ -5,6 +5,50 @@ namespace TempestOrigins.Core
 {
     public static class SkillTraining
     {
+        public static LoadoutPreset Current(SaveV3Envelope save) => save.Loadouts[save.ActiveLoadoutIndex];
+
+        public static bool Select(SaveV3Envelope save, int index)
+        {
+            if (index < 0 || index >= save.Loadouts.Count) return false;
+            save.ActiveLoadoutIndex = index;
+            return true;
+        }
+
+        public static bool CanSlot(SkillTreeGraph.Node node) =>
+            node != null && node.type != "evolution";
+
+        public static string Toggle(SaveV3Envelope save, SkillTreeGraph tree, string id, bool assist = false)
+        {
+            var preset = Current(save);
+            var node = tree.Find(id);
+            if (assist)
+            {
+                if (!save.PartyUnlocked.Contains(id)) return "Companion unavailable";
+            }
+            else if (!CanSlot(node) || Rank(save, id) == 0) return "Skill unavailable";
+            bool passive = !assist && node.type == "passive";
+            var slots = assist ? preset.PartyAssists : passive ? preset.PassivePerks : preset.ActiveSkills;
+            int limit = assist ? 2 : passive ? 3 : 6;
+            if (slots.Remove(id)) return "";
+            if (slots.Count >= limit) return "Full preset. Remove a slot first.";
+            slots.Add(id);
+            return "";
+        }
+
+        public static int Passive(SaveV3Envelope save, string id) =>
+            Current(save).PassivePerks.Contains(id) ? Rank(save, id) : 0;
+
+        public static int DevourRank(SaveV3Envelope save) =>
+            Rank(save, "predator") + Rank(save, "gluttony_evolve");
+
+        public static float DevourThreshold(SaveV3Envelope save) => 0.35f + 0.05f * Rank(save, "gluttony_evolve");
+
+        public static float Power(SaveV3Envelope save, string id)
+        {
+            int water = id == "water_blade" || id == "water_burst" ? Passive(save, "water_pressure") : 0;
+            return 1f + 0.1f * Math.Max(0, Rank(save, id) - 1) + 0.05f * water;
+        }
+
         public static int Rank(SaveV3Envelope save, string id) =>
             id != null && save.SkillTreeRanks.TryGetValue(id, out int value) ? value : 0;
 

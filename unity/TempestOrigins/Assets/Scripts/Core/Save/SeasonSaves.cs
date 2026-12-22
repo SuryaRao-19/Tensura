@@ -82,6 +82,13 @@ namespace TempestOrigins.Core
             data.CollectedEchoes.UnionWith(chapter.Echoes);
             data.ClaimedEnemies.UnionWith(chapter.ClaimedEnemies);
             data.VisitedRooms.UnionWith(chapter.VisitedRooms);
+            if (prior != null)
+            {
+                var slots = SkillTraining.Current(data).ActiveSkills;
+                foreach (var skill in chapter.LearnedSkills)
+                    if ((skill == "body_slam" || skill == "sticky_thread") && !data.SkillTreeRanks.ContainsKey(skill)
+                        && slots.Count < 6 && !slots.Contains(skill)) slots.Add(skill);
+            }
             Learn(data, chapter.LearnedSkills);
             if (prior == null) data.Loadouts[0].ActiveSkills = chapter.LearnedSkills.Distinct().Take(6).ToList();
             return data;
@@ -126,6 +133,8 @@ namespace TempestOrigins.Core
             foreach (var p in d.Loadouts)
                 if (p == null || !Id(p.Name) || !ListOk(p.ActiveSkills, 6) || !ListOk(p.PassivePerks, 3)
                     || !ListOk(p.PartyAssists, 2) || !p.ActiveSkills.Concat(p.PassivePerks).All(d.SkillTreeRanks.ContainsKey)
+                    || p.ActiveSkills.Any(id => tree.Find(id).type == "passive" || !SkillTraining.CanSlot(tree.Find(id)))
+                    || p.PassivePerks.Any(id => tree.Find(id).type != "passive")
                     || !p.PartyAssists.All(d.PartyUnlocked.Contains)) return false;
             return d.Progression != null && PlayerProgression.Validate(d.Progression, d.SkillTreeRanks.Keys, Zones)
                 && SkillTraining.Valid(d, tree)
