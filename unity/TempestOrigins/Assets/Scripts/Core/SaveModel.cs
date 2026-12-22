@@ -15,6 +15,7 @@ namespace TempestOrigins.Core
         public string SavedAtUtc { get; set; } = string.Empty;
         public string Form { get; set; } = "slime";
         public List<string> KnownSkills { get; set; } = new List<string> { "water_blade" };
+        public List<string> BuiltBuildings { get; set; } = new List<string>();
         public ProgressionData Progression { get; set; } = PlayerProgression.Initial();
     }
 

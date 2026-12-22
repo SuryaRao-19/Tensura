@@ -28,6 +28,8 @@ namespace TempestOrigins.Runtime
             public FoeSpawnDef Def;
             public int Hp;
             public int MaxHp;
+            public PoiseMeter Poise;
+            public LagBar HpLag = new LagBar();
             public float Telegraph;
             public float AttackCooldown;
             public float VolleyCooldown;
@@ -36,6 +38,23 @@ namespace TempestOrigins.Runtime
             public bool Phase2;
             public bool Alive = true;
             public EnemyStatusSnapshot Status = new EnemyStatusSnapshot();
+        }
+
+        private sealed class GroundLoot
+        {
+            public GameObject Go;
+            public Vector2 Vel;
+            public float Age;
+            public int Coins;
+            public string ItemId;
+        }
+
+        private sealed class CrystalProp
+        {
+            public GameObject Go;
+            public SpriteRenderer Sr;
+            public int Hp = 2;
+            public bool Alive = true;
         }
 
         private sealed class Projectile
@@ -91,6 +110,9 @@ namespace TempestOrigins.Runtime
 
         private ProgressionData _progression;
         private CombatState _combat;
+        private readonly StrongholdState _stronghold = new StrongholdState();
+        private readonly LagBar _heroHpLag = new LagBar();
+        private ParticleBurstSystem _particles;
         private Dictionary<string, int> _bag = new Dictionary<string, int>();
         private SkillCatalog _skills;
         private WorldDataCatalog _worldData;
@@ -146,6 +168,8 @@ namespace TempestOrigins.Runtime
         private Transform _poisonTf;
 
         private readonly List<FoeEntity> _foes = new List<FoeEntity>();
+        private readonly List<GroundLoot> _loots = new List<GroundLoot>();
+        private readonly List<CrystalProp> _crystals = new List<CrystalProp>();
         private readonly List<Transform> _wisps = new List<Transform>();
         private readonly List<AmbientMote> _motes = new List<AmbientMote>();
         private readonly List<Projectile> _projectiles = new List<Projectile>();
@@ -159,6 +183,8 @@ namespace TempestOrigins.Runtime
         private int _dialogueIdx;
         private bool _shrineOpen;
         private bool _questOpen;
+        private bool _strongholdOpen;
+        private int _strongholdCursor;
         private int _questCursor;
         private ShrinePage _shrinePage = ShrinePage.CodexAndBonds;
         private int _shrineCursor;
@@ -173,7 +199,9 @@ namespace TempestOrigins.Runtime
         private Sprite _circleSprite;
         private Sprite _ringSprite;
         private Sprite _slashSprite;
+        private Sprite _crystalSprite;
         private Texture2D _solidTex;
+        private Texture2D _vignetteTex;
         private float _animTime;
         private float _hitstop;
         private float _shake;
@@ -202,7 +230,10 @@ namespace TempestOrigins.Runtime
             _circleSprite = CreateCircleSprite(64);
             _ringSprite = CreateRingSprite(128, 5);
             _slashSprite = CreateSlashArcSprite(96);
+            _crystalSprite = CreateCrystalClusterSprite();
+            _vignetteTex = CreateVignetteTexture(128);
             _sfx = gameObject.AddComponent<ProceduralSfx>();
+            _particles = gameObject.AddComponent<ParticleBurstSystem>();
 
             var skillAsset = Resources.Load<TextAsset>("Data/skills");
             _skills = SkillCatalog.FromJson(skillAsset != null ? skillAsset.text : "[]");
@@ -217,6 +248,10 @@ namespace TempestOrigins.Runtime
 
             InitializeOrLoadSave();
             _combat = new CombatState(PlayerProgression.ComputeStats(_progression, _form), () => Random.value);
+            RecomputeCombatStats();
+            _combat.Hp = _combat.MaxHp;
+            _combat.Mp = _combat.MaxMp;
+            _combat.Stamina = _combat.Stats.MaxStamina;
 
             var cam = Camera.main;
             if (cam != null)
@@ -249,6 +284,10 @@ namespace TempestOrigins.Runtime
                 _progression = loaded.Envelope.Progression;
                 _form = loaded.Envelope.Form == "human" ? "human" : "slime";
                 _bag = new Dictionary<string, int>(_progression.Cargo);
+                _stronghold.Built.Clear();
+                if (loaded.Envelope.BuiltBuildings != null)
+                    foreach (var b in loaded.Envelope.BuiltBuildings)
+                        _stronghold.Built.Add(b);
                 return;
             }
             ResetNewJourney();
@@ -269,6 +308,7 @@ namespace TempestOrigins.Runtime
             };
             _completedQuests.Clear();
             _claimedNpcGifts.Clear();
+            _stronghold.Built.Clear();
             _veldoraPactClaimed = false;
             _killsCount = 0;
             _synergiesTriggered = 0;
@@ -290,6 +330,7 @@ namespace TempestOrigins.Runtime
             {
                 Form = _form,
                 KnownSkills = new List<string>(_knownSkills),
+                BuiltBuildings = _stronghold.Built.ToList(),
                 Progression = _progression.Clone()
             };
             return string.IsNullOrEmpty(SaveModel.SaveAtomic(_savePath, env, places));
@@ -527,6 +568,7 @@ namespace TempestOrigins.Runtime
             foreach (var spawn in z.Spawns)
                 SpawnFoe(spawn);
 
+            SpawnZoneCrystals();
             _lockedIndex = _foes.Count > 0 ? 0 : -1;
 
             if (showBanner)
@@ -563,13 +605,31 @@ namespace TempestOrigins.Runtime
             light.intensity = 0.45f;
             light.pointLightOuterRadius = 2.8f;
 
+            float poiseMax = def.Tier == "boss" ? 210f : def.Tier == "rare" ? 150f : def.Tier == "elite" ? 125f : 90f;
             _foes.Add(new FoeEntity
             {
                 Root = go, Tf = go.transform, Anim = anim, Sr = sr, Light = light,
-                Def = def, Hp = def.MaxHp, MaxHp = def.MaxHp,
+                Def = def, Hp = def.MaxHp, MaxHp = def.MaxHp, Poise = new PoiseMeter(poiseMax),
                 AttackCooldown = Random.Range(1.2f, 2.0f),
                 VolleyCooldown = 3.0f
             });
+        }
+
+        private void SpawnZoneCrystals()
+        {
+            foreach (var c in _crystals) if (c.Go != null) Destroy(c.Go);
+            _crystals.Clear();
+            Vector2[] spots = { new Vector2(-1.4f, 2.4f), new Vector2(4.4f, 2.1f), new Vector2(-2.2f, -2.6f) };
+            for (int i = 0; i < spots.Length; i++)
+            {
+                var go = new GameObject($"MagiculeCrystal_{i}");
+                go.transform.position = new Vector3(spots[i].x, spots[i].y, 0f);
+                go.transform.localScale = Vector3.one * 1.15f;
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = _crystalSprite;
+                sr.sortingOrder = 500 + Mathf.RoundToInt(-spots[i].y * 100f);
+                _crystals.Add(new CrystalProp { Go = go, Sr = sr, Hp = 2, Alive = true });
+            }
         }
 
         private void ClearFoes()
@@ -585,6 +645,8 @@ namespace TempestOrigins.Runtime
             _projectiles.Clear();
             foreach (var d in _decals) Destroy(d);
             _decals.Clear();
+            foreach (var l in _loots) if (l.Go != null) Destroy(l.Go);
+            _loots.Clear();
         }
 
         private void Update()
@@ -613,6 +675,7 @@ namespace TempestOrigins.Runtime
             HandleGlobalHotkeys();
 
             if (_shrineOpen) { HandleShrineInput(); UpdateAmbientVisuals(); return; }
+            if (_strongholdOpen) { HandleStrongholdInput(); UpdateAmbientVisuals(); return; }
             if (_questOpen) { HandleQuestInput(); UpdateAmbientVisuals(); return; }
             if (_playerDefeated)
             {
@@ -640,11 +703,20 @@ namespace TempestOrigins.Runtime
 
             StepGameplay(rawDt);
             UpdateProjectiles(rawDt);
+            UpdateGroundLoot(rawDt);
             UpdateOrbs(rawDt);
             UpdateVfx(rawDt);
             UpdateNotes(rawDt);
             UpdateYSorting();
             UpdateAmbientVisuals();
+
+            _heroHpLag.SetTarget(_combat.MaxHp > 0 ? (float)_combat.Hp / _combat.MaxHp : 0f, rawDt);
+            foreach (var f in _foes)
+            {
+                if (!f.Alive) continue;
+                f.HpLag.SetTarget((float)f.Hp / f.MaxHp, rawDt);
+                f.Poise.Tick(rawDt);
+            }
         }
 
         private void HandleTitleInput()
@@ -734,12 +806,17 @@ namespace TempestOrigins.Runtime
             {
                 if (kb.mKey.wasPressedThisFrame)
                     ShowToast(_sfx.ToggleMute() ? "Audio muted [M]" : "Audio enabled [M]");
-                else if (kb.tabKey.wasPressedThisFrame)
+                else if (kb.gKey.wasPressedThisFrame && !_shrineOpen && !_questOpen)
                 {
-                    _shrineOpen = !_shrineOpen; _dialogueOpen = false; _questOpen = false; _shrineSlot = string.Empty;
+                    _strongholdOpen = !_strongholdOpen; _dialogueOpen = false;
                     _sfx.Play("shrine");
                 }
-                else if (kb.cKey.wasPressedThisFrame && !_shrineOpen)
+                else if (kb.tabKey.wasPressedThisFrame)
+                {
+                    _shrineOpen = !_shrineOpen; _dialogueOpen = false; _questOpen = false; _strongholdOpen = false; _shrineSlot = string.Empty;
+                    _sfx.Play("shrine");
+                }
+                else if (kb.cKey.wasPressedThisFrame && !_shrineOpen && !_strongholdOpen)
                 {
                     _questOpen = !_questOpen; _dialogueOpen = false;
                     _sfx.Play("shrine");
@@ -774,10 +851,10 @@ namespace TempestOrigins.Runtime
                         _sfx.Play("shrine");
                     }
                 }
-                else if (kb.escapeKey.wasPressedThisFrame && (_shrineOpen || _dialogueOpen || _questOpen))
+                else if (kb.escapeKey.wasPressedThisFrame && (_shrineOpen || _dialogueOpen || _questOpen || _strongholdOpen))
                 {
                     if (_shrineOpen && _shrineSlot.Length > 0) _shrineSlot = string.Empty;
-                    else { _shrineOpen = false; _dialogueOpen = false; _questOpen = false; }
+                    else { _shrineOpen = false; _dialogueOpen = false; _questOpen = false; _strongholdOpen = false; }
                 }
                 else if (kb.tKey.wasPressedThisFrame && !_shrineOpen && !_questOpen) _dialogueOpen = !_dialogueOpen;
                 else if (kb.bKey.wasPressedThisFrame && !_shrineOpen && !_questOpen) RequestZoneTransition(_zoneIdx + 1);
@@ -785,10 +862,7 @@ namespace TempestOrigins.Runtime
                 {
                     _form = _form == "slime" ? "human" : "slime";
                     ApplyHeroFormSprite();
-                    _combat.Stats = PlayerProgression.ComputeStats(_progression, _form);
-                    _combat.Hp = Mathf.Min(_combat.Hp, _combat.MaxHp);
-                    _combat.Mp = Mathf.Min(_combat.Mp, _combat.MaxMp);
-                    _combat.Stamina = Mathf.Min(_combat.Stamina, _combat.Stats.MaxStamina);
+                    RecomputeCombatStats();
                     SpawnVfxRing(_heroTf.position + Vector3.up * 0.4f, _form == "slime" ? Cyan : VioletLight, 0.3f, 2.0f, 0.35f);
                     _sfx.Play("synergy");
                     ShowToast(_form == "slime" ? "Slime Form  /  +20% Magic Resist · +25% Gluttony" : "Human Form  /  +10% Crit · +20% Parry · +15% Katana");
@@ -817,6 +891,39 @@ namespace TempestOrigins.Runtime
             {
                 if (pad.leftTrigger.ReadValue() > 0.5f) _shrineOpen = !_shrineOpen;
                 else CycleLockTarget();
+            }
+        }
+
+        private void RecomputeCombatStats()
+        {
+            var derived = PlayerProgression.ComputeStats(_progression, _form, _stronghold.ToBuffs());
+            derived.MaxMp += _stronghold.TotalBonusMp();
+            _combat.Stats = derived;
+            _combat.Hp = Mathf.Min(_combat.Hp, _combat.MaxHp);
+            _combat.Mp = Mathf.Min(_combat.Mp, _combat.MaxMp);
+            _combat.Stamina = Mathf.Min(_combat.Stamina, _combat.Stats.MaxStamina);
+        }
+
+        private void HandleStrongholdInput()
+        {
+            var kb = Keyboard.current;
+            if (kb == null) return;
+            int n = StrongholdState.Catalog.Count;
+            if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame) _strongholdCursor = (_strongholdCursor - 1 + n) % n;
+            if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame) _strongholdCursor = (_strongholdCursor + 1) % n;
+            if (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)
+            {
+                var b = StrongholdState.Catalog[_strongholdCursor];
+                string err = _stronghold.Build(b.Id, _progression);
+                if (err.Length == 0)
+                {
+                    RecomputeCombatStats();
+                    CommitDiskSave();
+                    _sfx.Play("levelup");
+                    _particles.EmitUpwardEmbers(_shrineTf.position + Vector3.up * 0.4f, Gold, 22, 0.9f);
+                    ShowToast($"Built {b.Name}!  ({b.Benefit})");
+                }
+                else ShowToast(err);
             }
         }
 
@@ -921,6 +1028,8 @@ namespace TempestOrigins.Runtime
             {
                 case ShrinePage.Rest:
                     ShowToast(RestShrineService.RestAndRefill(_progression, EncounterCatalog.Zones[_zoneIdx].Id, _combat, CommitDiskSave));
+                    _particles.EmitUpwardEmbers(_shrineTf.position + Vector3.up * 0.35f, Gold, 26, 0.85f);
+                    SpawnVfxRing(_shrineTf.position + Vector3.up * 0.3f, Gold, 0.4f, 4.2f, 0.55f);
                     _sfx.Play("shrine"); RequestZoneTransition(_zoneIdx); break;
                 case ShrinePage.Travel:
                     _shrineOpen = false; RequestZoneTransition(EncounterCatalog.IndexOf(id)); break;
@@ -1026,6 +1135,7 @@ namespace TempestOrigins.Runtime
                 if (strike.Heavy) _sfx.Play("heavy");
 
                 float worldReach = strike.Reach / 19f + 0.85f;
+                HitNearbyCrystals(_heroTf.position, worldReach);
                 bool connected = false;
                 foreach (var f in _foes)
                 {
@@ -1033,10 +1143,19 @@ namespace TempestOrigins.Runtime
                     if (Vector2.Distance(f.Tf.position, _heroTf.position) <= worldReach)
                     {
                         connected = true;
+                        bool staggeredBonus = f.Stagger > 0f;
                         int dmg = StrikeTimeline.ComputeDamage(strike.Power, Mathf.RoundToInt(_combat.Stats.Melee),
                             strike.Heavy ? 1.45f : 1.0f, defense: f.Status.ShredTimer > 0f ? 2 : 8,
-                            crit: strike.Predator ? 1.85f : strike.Critical ? 1.5f : 1.0f);
+                            crit: (strike.Predator ? 1.85f : strike.Critical ? 1.5f : 1.0f) * (staggeredBonus ? 1.4f : 1.0f));
                         var res = _combat.RegisterHitLanded(strike, f.Status);
+                        float poiseHit = strike.Predator ? 95f : strike.Heavy ? 62f : 22f;
+                        if (f.Poise.ApplyDamage(poiseHit))
+                        {
+                            f.Stagger = 1.6f;
+                            _particles.EmitBurst(f.Tf.position + Vector3.up * 0.4f, Gold, 18, 2.2f, 5.2f);
+                            SpawnNote(f.Tf.position + Vector3.up * 1.6f, "STAGGER!", Gold);
+                        }
+                        _particles.EmitBurst(f.Tf.position + Vector3.up * 0.35f, strike.Predator ? Gold : Cyan, 10, 1.5f, 3.8f, 0.30f);
                         DamageFoe(f, dmg, strike.Predator ? "PREDATOR!" : strike.Critical ? "CRIT" : "", res.Reaction);
                         if (res.MpRecovered > 0) SpawnNote(_heroTf.position + Vector3.up * 0.9f, $"+{res.MpRecovered} MP", Cyan);
                     }
@@ -1122,7 +1241,9 @@ namespace TempestOrigins.Runtime
                             SpawnNote(_heroTf.position + Vector3.up * 1.1f, res, c);
                             if (res == "Parry")
                             {
-                                f.Stagger = 1.35f; _hitstop = 0.08f; _shake = 0.85f; _sfx.Play("parry");
+                                f.Stagger = 1.45f; f.Poise.ApplyDamage(f.Poise.MaxPoise);
+                                _hitstop = 0.085f; _shake = 0.85f; _sfx.Play("parry");
+                                _particles.EmitBurst(_heroTf.position + Vector3.up * 0.45f, Gold, 22, 2.5f, 5.8f, 0.42f);
                                 SpawnVfxRing(_heroTf.position + Vector3.up * 0.45f, Gold, 0.35f, 2.8f, 0.32f);
                                 ShowToast("Parry! Strike J or K for Predator Counter");
                             }
@@ -1258,6 +1379,8 @@ namespace TempestOrigins.Runtime
                 if (commit.LevelsGained > 0) CommitDiskSave();
 
                 SpawnAbsorbOrbs(f.Tf.position + Vector3.up * 0.4f);
+                _particles.EmitBurst(f.Tf.position + Vector3.up * 0.4f, VioletLight, 20, 1.8f, 4.8f, 0.48f);
+                SpawnGroundLoot(f.Tf.position + Vector3.up * 0.2f, f.Def.Tier == "boss" ? 45 : 12, f.Def.Tier == "boss" ? "scale" : "crystal");
                 SpawnDecal(f.Tf.position, new Color(0.55f, 0.36f, 0.96f, 0.35f), 1.3f);
                 _sfx.Play(commit.LevelsGained > 0 ? "levelup" : "absorb"); _shake = 0.7f;
                 SpawnNote(_heroTf.position + Vector3.up * 1.3f, $"+{commit.Restore.Hp} HP  +{commit.Restore.Mp} MP", new Color(0.57f, 1f, 0.85f));
@@ -1266,6 +1389,69 @@ namespace TempestOrigins.Runtime
 
                 if (_lockedIndex >= 0 && !_foes[_lockedIndex].Alive)
                     _lockedIndex = EncounterCatalog.CycleLockTarget(_lockedIndex, _foes.Select(x => x.Alive).ToList());
+            }
+        }
+
+        private void HitNearbyCrystals(Vector3 origin, float reach)
+        {
+            foreach (var c in _crystals)
+            {
+                if (!c.Alive || Vector2.Distance(c.Go.transform.position, origin) > reach) continue;
+                c.Hp -= 1;
+                _particles.EmitBurst(c.Go.transform.position + Vector3.up * 0.3f, Cyan, 10, 1.6f, 4.0f, 0.32f);
+                _sfx.Play("hit");
+                if (c.Hp <= 0)
+                {
+                    c.Alive = false;
+                    c.Go.SetActive(false);
+                    _particles.EmitBurst(c.Go.transform.position + Vector3.up * 0.35f, VioletLight, 18, 2.0f, 4.8f, 0.45f);
+                    SpawnGroundLoot(c.Go.transform.position + Vector3.up * 0.2f, Random.Range(7, 14), Random.value > 0.5f ? "herb" : "crystal");
+                }
+            }
+        }
+
+        private void SpawnGroundLoot(Vector3 origin, int coins, string itemId)
+        {
+            var go = new GameObject("GroundLoot");
+            go.transform.position = origin;
+            go.transform.localScale = Vector3.one * 0.28f;
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = CreateDiamondSprite(16);
+            sr.color = coins >= 20 ? Gold : Cyan;
+            sr.sortingOrder = 1450;
+            _loots.Add(new GroundLoot { Go = go, Vel = new Vector2(Random.Range(-1.8f, 1.8f), Random.Range(1.8f, 3.1f)), Coins = coins, ItemId = itemId });
+        }
+
+        private void UpdateGroundLoot(float dt)
+        {
+            for (int i = _loots.Count - 1; i >= 0; i--)
+            {
+                var l = _loots[i];
+                l.Age += dt;
+                if (l.Age < 0.36f)
+                {
+                    l.Vel.y -= 8.5f * dt;
+                    l.Go.transform.position += (Vector3)(l.Vel * dt);
+                }
+                else
+                {
+                    float dist = Vector2.Distance(l.Go.transform.position, _heroTf.position);
+                    if (dist < 3.6f)
+                    {
+                        float pull = Mathf.Lerp(4.2f, 10.5f, 1f - dist / 3.6f);
+                        l.Go.transform.position = Vector3.MoveTowards(l.Go.transform.position, _heroTf.position + Vector3.up * 0.25f, pull * dt);
+                    }
+                    if (dist < 0.65f)
+                    {
+                        _progression.Coins = Mathf.Min(GoodsCatalog.WalletCap, _progression.Coins + l.Coins);
+                        _combat.Mp = Mathf.Min(_combat.MaxMp, _combat.Mp + 6f);
+                        string bagErr = GoodsCatalog.Exchange(_bag, GoodsCatalog.EmptyBag, new Dictionary<string, int> { [l.ItemId] = 1 });
+                        _sfx.Play("absorb");
+                        SpawnNote(_heroTf.position + Vector3.up * 1.25f, $"+{l.Coins} S  {(bagErr.Length == 0 ? GoodsCatalog.Label(l.ItemId) : "")}", Gold);
+                        Destroy(l.Go);
+                        _loots.RemoveAt(i);
+                    }
+                }
             }
         }
 
@@ -1387,12 +1573,15 @@ namespace TempestOrigins.Runtime
                 DrawTitleScreen(vw, vh);
             else
             {
+                if (_vignetteTex != null) GUI.DrawTexture(new Rect(0, 0, vw, vh), _vignetteTex);
                 DrawHud(vw, vh);
+                DrawWorldMapStrip(vw);
                 DrawQuestTracker(vw);
                 DrawWorldBars(s, vh);
                 if (_toastTimer > 0f) DrawToast(vw);
                 if (_dialogueOpen) DrawDialogueBar(vw, vh);
                 if (_questOpen) DrawQuestOverlay(vw, vh);
+                if (_strongholdOpen) DrawStrongholdOverlay(vw, vh);
                 if (_shrineOpen) DrawShrineOverlay(vw, vh);
                 if (_playerDefeated) DrawDefeatOverlay(vw, vh);
             }
@@ -1433,7 +1622,7 @@ namespace TempestOrigins.Runtime
             float hpFrac = _combat.MaxHp > 0 ? (float)_combat.Hp / _combat.MaxHp : 0f;
             float mpFrac = _combat.MaxMp > 0 ? _combat.Mp / _combat.MaxMp : 0f;
             float stFrac = _combat.Stats.MaxStamina > 0 ? _combat.Stamina / _combat.Stats.MaxStamina : 0f;
-            DrawBar(new Rect(32, 52, 280, 16), hpFrac, new Color(0.92f, 0.28f, 0.36f), $"HP  {_combat.Hp}/{_combat.MaxHp}");
+            DrawLagBar(new Rect(32, 52, 280, 16), hpFrac, _heroHpLag.Value, new Color(0.92f, 0.28f, 0.36f), $"HP  {_combat.Hp}/{_combat.MaxHp}");
             DrawBar(new Rect(32, 74, 280, 16), mpFrac, new Color(0.24f, 0.68f, 0.98f), $"MP  {Mathf.FloorToInt(_combat.Mp)}/{Mathf.RoundToInt(_combat.MaxMp)}");
             Color stColor = stFrac < 0.25f ? Color.Lerp(Gold, Danger, 0.5f + 0.5f * Mathf.Sin(_animTime * 10f)) : new Color(0.32f, 0.90f, 0.62f);
             DrawBar(new Rect(32, 96, 280, 16), stFrac, stColor, $"STA  {Mathf.FloorToInt(_combat.Stamina)}/{Mathf.RoundToInt(_combat.Stats.MaxStamina)}");
@@ -1459,9 +1648,9 @@ namespace TempestOrigins.Runtime
                 DrawLabel(new Rect(slot.x + 4, slot.y + 36, slot.width - 8, 14), cd ? $"{_skillCooldowns[i]:0.0}s" : def != null ? $"{def.EffectiveMpCost(_combat.Stats):0} MP" : "", cd ? Danger : VioletLight, 10, FontStyle.Normal, TextAnchor.MiddleCenter);
             }
 
-            Rect pill = new Rect(w - 664, h - 28, 648, 22);
+            Rect pill = new Rect(w - 736, h - 28, 720, 22);
             DrawPanel(pill, new Color(0.04f, 0.05f, 0.08f, 0.84f), BorderSlate);
-            DrawLabel(pill, $"H: Heal ({_progression.PotionCharges}) · M: Mute · Tab: Shrine/Codex · C: Quests · T: Story · Q: Form · E: Interact · F: Lock", VioletLight, 10, FontStyle.Normal, TextAnchor.MiddleCenter);
+            DrawLabel(pill, $"H: Heal ({_progression.PotionCharges}) · G: Stronghold ({_stronghold.Built.Count}/4) · Tab: Shrine/Codex · C: Quests · T: Story · Q: Form · E: Use · M: Mute", VioletLight, 10, FontStyle.Normal, TextAnchor.MiddleCenter);
 
             if (hpFrac > 0f && hpFrac <= 0.30f && !_playerDefeated)
             {
@@ -1479,6 +1668,48 @@ namespace TempestOrigins.Runtime
             DrawLabel(new Rect(card.x, card.y + 24, card.width, 40), "YOU FELL IN BATTLE", Danger, 24, FontStyle.Bold, TextAnchor.MiddleCenter);
             DrawLabel(new Rect(card.x, card.y + 72, card.width, 28), "Silver, XP, and equipment are preserved.", Ink, 13, FontStyle.Normal, TextAnchor.MiddleCenter);
             DrawLabel(new Rect(card.x, card.y + 106, card.width, 28), "Press [E] or [Enter] to wake at the Rest Shrine", Gold, 13, FontStyle.Bold, TextAnchor.MiddleCenter);
+        }
+
+        private void DrawWorldMapStrip(float w)
+        {
+            float stripW = 240f;
+            float sx = w - stripW - 18f;
+            float sy = 16f;
+            DrawPanel(new Rect(sx, sy, stripW, 38), CardObsidian, BorderSlate);
+            DrawRect(new Rect(sx + 24, sy + 18, stripW - 48, 2), BorderSlate);
+            for (int i = 0; i < EncounterCatalog.Zones.Count; i++)
+            {
+                float nx = sx + 24 + i * ((stripW - 48) / (EncounterCatalog.Zones.Count - 1));
+                bool cur = i == _zoneIdx;
+                bool done = (i == 2 && _veldoraPactClaimed) || (i == 4 && _ifritDefeated);
+                Color col = cur ? Gold : done ? Cyan : VioletLight;
+                DrawRect(new Rect(nx - (cur ? 6 : 4), sy + 19 - (cur ? 6 : 4), cur ? 12 : 8, cur ? 12 : 8), col);
+            }
+            DrawLabel(new Rect(sx, sy + 24, stripW, 14), EncounterCatalog.Zones[_zoneIdx].Title.ToUpperInvariant(), Gold, 8, FontStyle.Bold, TextAnchor.MiddleCenter);
+        }
+
+        private void DrawStrongholdOverlay(float w, float h)
+        {
+            DrawRect(new Rect(0, 0, w, h), new Color(0.01f, 0.02f, 0.04f, 0.78f));
+            Rect panel = new Rect(w * 0.5f - 320, h * 0.5f - 185, 640, 370);
+            DrawPanel(panel, BgObsidian, Violet);
+            DrawRect(new Rect(panel.x, panel.y, 4, panel.height), Gold);
+            DrawLabel(new Rect(panel.x + 24, panel.y + 18, 380, 28), "TEMPEST STRONGHOLD", Gold, 20, FontStyle.Bold);
+            DrawLabel(new Rect(panel.xMax - 200, panel.y + 22, 176, 22), $"Silver: {_progression.Coins} S", Cyan, 13, FontStyle.Bold, TextAnchor.MiddleRight);
+            DrawRect(new Rect(panel.x + 20, panel.y + 54, panel.width - 40, 1), BorderSlate);
+
+            for (int i = 0; i < StrongholdState.Catalog.Count; i++)
+            {
+                var b = StrongholdState.Catalog[i];
+                bool built = _stronghold.Has(b.Id);
+                bool sel = i == _strongholdCursor;
+                Rect rr = new Rect(panel.x + 24, panel.y + 72 + i * 62, panel.width - 48, 52);
+                DrawPanel(rr, sel ? new Color(0.14f, 0.16f, 0.25f, 1f) : CardObsidian, built ? Cyan : sel ? Gold : BorderSlate);
+                DrawLabel(new Rect(rr.x + 16, rr.y + 6, 360, 22), b.Name, built ? Cyan : Gold, 14, FontStyle.Bold);
+                DrawLabel(new Rect(rr.x + 16, rr.y + 28, 380, 18), b.Benefit, Ink, 11);
+                DrawLabel(new Rect(rr.xMax - 150, rr.y + 14, 134, 24), built ? "✓ BUILT" : $"{b.SilverCost} S", built ? Cyan : _progression.Coins >= b.SilverCost ? Gold : Danger, 13, FontStyle.Bold, TextAnchor.MiddleRight);
+            }
+            DrawLabel(new Rect(panel.x + 24, panel.yMax - 34, panel.width - 48, 22), "W / S: Select   ·   Enter / Space: Build   ·   G / Esc: Close", VioletLight, 11, FontStyle.Normal, TextAnchor.MiddleCenter);
         }
 
         private void DrawQuestTracker(float w)
@@ -1507,9 +1738,10 @@ namespace TempestOrigins.Runtime
                 float gx = sp.x / guiScale;
                 float gy = vh - sp.y / guiScale;
                 string statusTag = f.Status.SoakedTimer > 0f ? " [SOAKED]" : f.Status.AcidTimer > 0f ? " [ACID]" : f.Status.ShredTimer > 0f ? " [SHRED]" : "";
-                DrawLabel(new Rect(gx - 110, gy - 26, 220, 16), f.Def.Label + statusTag, Gold, 11, FontStyle.Bold, TextAnchor.MiddleCenter);
-                DrawBar(new Rect(gx - 56, gy - 10, 112, 10), (float)f.Hp / f.MaxHp, f.Telegraph > 0f ? Gold : Danger, "");
-                if (i == _lockedIndex) DrawLabel(new Rect(gx - 42, gy - 42, 84, 16), "▼ LOCK", Cyan, 10, FontStyle.Bold, TextAnchor.MiddleCenter);
+                DrawLabel(new Rect(gx - 110, gy - 30, 220, 16), f.Def.Label + statusTag, Gold, 11, FontStyle.Bold, TextAnchor.MiddleCenter);
+                DrawLagBar(new Rect(gx - 56, gy - 14, 112, 10), (float)f.Hp / f.MaxHp, f.HpLag.Value, f.Telegraph > 0f ? Gold : Danger, "");
+                DrawBar(new Rect(gx - 56, gy - 3, 112, 4), f.Poise.Fraction, f.Stagger > 0f ? Cyan : new Color(0.95f, 0.78f, 0.30f), "");
+                if (i == _lockedIndex) DrawLabel(new Rect(gx - 42, gy - 46, 84, 16), "▼ LOCK", Cyan, 10, FontStyle.Bold, TextAnchor.MiddleCenter);
             }
 
             Vector3 shrineSp = cam.WorldToScreenPoint(_shrineTf.position + Vector3.up * 1.25f);
@@ -1684,6 +1916,14 @@ namespace TempestOrigins.Runtime
             DrawRect(new Rect(r.xMax - 1, r.y, 1, r.height), border);
         }
 
+        private void DrawLagBar(Rect r, float frac, float lagFrac, Color fill, string label)
+        {
+            DrawPanel(r, BgObsidian, BorderSlate);
+            DrawRect(new Rect(r.x + 1, r.y + 1, (r.width - 2) * Mathf.Clamp01(lagFrac), r.height - 2), new Color(0.96f, 0.94f, 0.88f, 0.78f));
+            DrawRect(new Rect(r.x + 1, r.y + 1, (r.width - 2) * Mathf.Clamp01(frac), r.height - 2), fill);
+            if (!string.IsNullOrEmpty(label)) DrawLabel(r, label, Ink, 10, FontStyle.Bold, TextAnchor.MiddleCenter);
+        }
+
         private void DrawBar(Rect r, float frac, Color fill, string label)
         {
             DrawPanel(r, BgObsidian, BorderSlate);
@@ -1756,6 +1996,57 @@ namespace TempestOrigins.Runtime
 
             tex.Apply();
             return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.1f), 32f);
+        }
+
+        private static Texture2D CreateVignetteTexture(int size)
+        {
+            var tex = new Texture2D(size, size) { wrapMode = TextureWrapMode.Clamp };
+            float half = (size - 1) * 0.5f;
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = (x - half) / half;
+                    float dy = (y - half) / half;
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+                    float a = Mathf.Clamp01((d - 0.62f) * 0.82f);
+                    tex.SetPixel(x, y, new Color(0.02f, 0.02f, 0.04f, a * 0.72f));
+                }
+            tex.Apply();
+            return tex;
+        }
+
+        private static Sprite CreateCrystalClusterSprite()
+        {
+            int w = 24, h = 28;
+            var tex = new Texture2D(w, h) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            var clear = new Color(0f, 0f, 0f, 0f);
+            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) tex.SetPixel(x, y, clear);
+
+            Color outline = new Color(0.06f, 0.05f, 0.14f, 1f);
+            Color deep = new Color(0.32f, 0.24f, 0.78f, 1f);
+            Color bright = new Color(0.42f, 0.90f, 0.98f, 1f);
+            Color glint = new Color(0.88f, 1f, 1f, 1f);
+
+            void Shard(int cx, int baseY, int topY, int halfW, Color body)
+            {
+                for (int y = baseY; y <= topY; y++)
+                {
+                    float t = (float)(y - baseY) / Mathf.Max(1, topY - baseY);
+                    int hw = Mathf.RoundToInt(halfW * (1f - t * 0.9f));
+                    for (int x = cx - hw - 1; x <= cx + hw + 1; x++)
+                    {
+                        if (x < 0 || x >= w || y < 0 || y >= h) continue;
+                        if (x == cx - hw - 1 || x == cx + hw + 1 || y == topY) tex.SetPixel(x, y, outline);
+                        else tex.SetPixel(x, y, x < cx ? glint : x == cx ? bright : body);
+                    }
+                }
+            }
+
+            Shard(7, 2, 16, 3, deep);
+            Shard(16, 2, 18, 3, deep);
+            Shard(12, 2, 24, 4, bright);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.1f), 28f);
         }
 
         private static Sprite CreateDiamondSprite(int size)

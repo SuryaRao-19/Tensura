@@ -410,5 +410,40 @@ namespace TempestOrigins.Core.Tests
             Assert.Equal(0, EncounterCatalog.CycleLockTarget(2, new[] { true, false, true }));
             Assert.Equal(-1, EncounterCatalog.CycleLockTarget(0, new[] { false, false }));
         }
+
+        [Fact]
+        public void StrongholdPoiseAndLagBar_WorkCleanly()
+        {
+            var p = PlayerProgression.Initial();
+            p.Coins = 100;
+            var stronghold = new StrongholdState();
+
+            Assert.Equal(string.Empty, stronghold.Build("smithy", p));
+            Assert.Equal(55, p.Coins);
+            Assert.Equal("Already built", stronghold.Build("smithy", p));
+
+            Assert.Equal(string.Empty, stronghold.Build("herb_farm", p));
+            Assert.Equal(20, p.Coins);
+            Assert.Equal(4, p.MaxPotionCharges);
+
+            Assert.Contains("Need", stronghold.Build("research", p));
+            var buffs = stronghold.ToBuffs();
+            Assert.Equal(4f, buffs.Power, 2);
+
+            // Poise breaks after cumulative damage >= MaxPoise and resets cleanly
+            var poise = new PoiseMeter(100f);
+            Assert.False(poise.ApplyDamage(40f));
+            Assert.Equal(0.6f, poise.Fraction, 3);
+            Assert.True(poise.ApplyDamage(65f));
+            Assert.Equal(1.0f, poise.Fraction, 3);
+
+            // Delayed lag bar holds briefly then drains smoothly to target
+            var lag = new LagBar();
+            lag.SetTarget(0.5f, 0.1f);
+            Assert.Equal(1.0f, lag.Value, 3);
+            lag.SetTarget(0.5f, 0.25f); // clears hold
+            lag.SetTarget(0.5f, 0.5f);  // drains
+            Assert.True(lag.Value < 1.0f && lag.Value >= 0.5f);
+        }
     }
 }
