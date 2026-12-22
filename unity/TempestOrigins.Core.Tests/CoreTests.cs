@@ -529,5 +529,49 @@ namespace TempestOrigins.Core.Tests
             lag.SetTarget(0.5f, 0.5f);  // drains
             Assert.True(lag.Value < 1.0f && lag.Value >= 0.5f);
         }
+
+        [Fact]
+        public void GameSettingsService_PersistsSettingsAndScalesDifficulty()
+        {
+            string tempDir = Path.Combine(Path.GetTempPath(), "tempest_settings_" + Guid.NewGuid().ToString("N"));
+            string path = Path.Combine(tempDir, "settings.json");
+            try
+            {
+                var s = new GameSettingsData
+                {
+                    MasterVolume = 1.4f,
+                    Muted = true,
+                    ScreenShake = false,
+                    DamageNumbers = true,
+                    Difficulty = GameDifficulty.Hard
+                };
+                Assert.True(GameSettingsService.Save(path, s));
+                var loaded = GameSettingsService.Load(path);
+                Assert.Equal(1.0f, loaded.MasterVolume, 3);
+                Assert.True(loaded.Muted);
+                Assert.False(loaded.ScreenShake);
+                Assert.Equal(GameDifficulty.Hard, loaded.Difficulty);
+                Assert.True(loaded.EnemyDamageMultiplier() > 1.2f);
+                Assert.True(loaded.EnemyHpMultiplier() > 1.2f);
+            }
+            finally
+            {
+                if (Directory.Exists(tempDir))
+                    Directory.Delete(tempDir, recursive: true);
+            }
+        }
+
+        [Fact]
+        public void GameSettingsService_CompareGearProducesExactStatDiffs()
+        {
+            var p = PlayerProgression.Initial();
+            var shieldDiff = GameSettingsService.CompareGear(p, "shield", "iron_shield", "slime");
+            Assert.Contains(shieldDiff, d => d.Label == "Block %" && d.Delta > 0f && d.IsImprovement);
+            Assert.Contains(shieldDiff, d => d.Label == "Stability" && d.Delta > 0f && d.IsImprovement);
+
+            var ringDiff = GameSettingsService.CompareGear(p, "accessory", "sage_ring", "human");
+            Assert.Contains(ringDiff, d => d.Label == "Max MP" && Math.Abs(d.Delta - 40f) < 0.01f);
+            Assert.Contains(ringDiff, d => d.Label == "MP Cost" && d.Delta < 0f && d.IsImprovement);
+        }
     }
 }

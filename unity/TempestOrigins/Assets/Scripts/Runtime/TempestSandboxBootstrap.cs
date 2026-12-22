@@ -110,6 +110,8 @@ namespace TempestOrigins.Runtime
 
         private GameSessionController _session;
         private CombatVfxPool _pool;
+        private GameSettingsData _settings;
+        private string _settingsPath;
         private ProgressionData _progression => _session.Progression;
         private CombatState _combat => _session.Combat;
         private StrongholdState _stronghold => _session.Stronghold;
@@ -196,6 +198,8 @@ namespace TempestOrigins.Runtime
         private bool _shrineOpen;
         private bool _questOpen;
         private bool _strongholdOpen;
+        private bool _settingsOpen;
+        private int _settingsCursor;
         private int _strongholdCursor;
         private int _questCursor;
         private ShrinePage _shrinePage = ShrinePage.CodexAndBonds;
@@ -232,6 +236,8 @@ namespace TempestOrigins.Runtime
         private void Awake()
         {
             string savePath = Path.Combine(Application.persistentDataPath, "tempest_unity_save.json");
+            _settingsPath = Path.Combine(Application.persistentDataPath, "tempest_settings.json");
+            _settings = GameSettingsService.Load(_settingsPath);
             _solidTex = new Texture2D(1, 1);
             _solidTex.SetPixel(0, 0, Color.white);
             _solidTex.Apply();
@@ -258,6 +264,7 @@ namespace TempestOrigins.Runtime
                 wd != null ? wd.text : "{}");
 
             _session = new GameSessionController(savePath, skills, worldData);
+            _sfx.ApplyAudioLevels(_settings.MasterVolume, _settings.Muted);
 
             var cam = Camera.main;
             if (cam != null)
@@ -562,11 +569,12 @@ namespace TempestOrigins.Runtime
             light.intensity = 0.45f;
             light.pointLightOuterRadius = 2.8f;
 
+            int scaledMaxHp = Mathf.Max(20, Mathf.RoundToInt(def.MaxHp * _settings.EnemyHpMultiplier()));
             float poiseMax = def.Tier == "boss" ? 210f : def.Tier == "rare" ? 150f : def.Tier == "elite" ? 125f : 90f;
             _foes.Add(new FoeEntity
             {
                 Root = go, Tf = go.transform, Anim = anim, Sr = sr, Light = light,
-                Def = def, Hp = def.MaxHp, MaxHp = def.MaxHp, Poise = new PoiseMeter(poiseMax),
+                Def = def, Hp = scaledMaxHp, MaxHp = scaledMaxHp, Poise = new PoiseMeter(poiseMax),
                 AttackCooldown = Random.Range(1.2f, 2.0f),
                 VolleyCooldown = 3.0f
             });
@@ -683,6 +691,7 @@ namespace TempestOrigins.Runtime
             HandleGlobalHotkeys();
 
             if (_shrineOpen) { HandleShrineInput(); UpdateAmbientVisuals(); return; }
+            if (_settingsOpen) { HandleSettingsInput(); UpdateAmbientVisuals(); return; }
             if (_strongholdOpen) { HandleStrongholdInput(); UpdateAmbientVisuals(); return; }
             if (_questOpen) { HandleQuestInput(); UpdateAmbientVisuals(); return; }
             if (_playerDefeated)
@@ -796,13 +805,13 @@ namespace TempestOrigins.Runtime
         {
             var cam = Camera.main;
             if (cam == null) return;
-            if (_shake > 0f)
+            if (_shake > 0f && _settings.ScreenShake)
             {
                 _shake = Mathf.Max(0f, _shake - dt * 2.8f);
                 Vector2 offset = Random.insideUnitCircle * (_shake * 0.18f);
                 cam.transform.position = _camBasePos + new Vector3(offset.x, offset.y, 0f);
             }
-            else cam.transform.position = _camBasePos;
+            else { _shake = 0f; cam.transform.position = _camBasePos; }
         }
 
         private void HandleGlobalHotkeys()
@@ -813,18 +822,27 @@ namespace TempestOrigins.Runtime
             if (kb != null)
             {
                 if (kb.mKey.wasPressedThisFrame)
-                    ShowToast(_sfx.ToggleMute() ? "Audio muted [M]" : "Audio enabled [M]");
+                {
+                    _settings.Muted = _sfx.ToggleMute();
+                    GameSettingsService.Save(_settingsPath, _settings);
+                    ShowToast(_settings.Muted ? "Audio muted [M]" : "Audio enabled [M]");
+                }
+                else if (kb.oKey.wasPressedThisFrame && !_shrineOpen && !_questOpen)
+                {
+                    _settingsOpen = !_settingsOpen; _strongholdOpen = false; _dialogueOpen = false;
+                    _sfx.Play("ui_click");
+                }
                 else if (kb.gKey.wasPressedThisFrame && !_shrineOpen && !_questOpen)
                 {
-                    _strongholdOpen = !_strongholdOpen; _dialogueOpen = false;
+                    _strongholdOpen = !_strongholdOpen; _settingsOpen = false; _dialogueOpen = false;
                     _sfx.Play("shrine");
                 }
                 else if (kb.tabKey.wasPressedThisFrame)
                 {
-                    _shrineOpen = !_shrineOpen; _dialogueOpen = false; _questOpen = false; _strongholdOpen = false; _shrineSlot = string.Empty;
+                    _shrineOpen = !_shrineOpen; _dialogueOpen = false; _questOpen = false; _strongholdOpen = false; _settingsOpen = false; _shrineSlot = string.Empty;
                     _sfx.Play("shrine");
                 }
-                else if (kb.cKey.wasPressedThisFrame && !_shrineOpen && !_strongholdOpen)
+                else if (kb.cKey.wasPressedThisFrame && !_shrineOpen && !_strongholdOpen && !_settingsOpen)
                 {
                     _questOpen = !_questOpen; _dialogueOpen = false;
                     _sfx.Play("shrine");
@@ -859,10 +877,10 @@ namespace TempestOrigins.Runtime
                         _sfx.Play("shrine");
                     }
                 }
-                else if (kb.escapeKey.wasPressedThisFrame && (_shrineOpen || _dialogueOpen || _questOpen || _strongholdOpen))
+                else if (kb.escapeKey.wasPressedThisFrame && (_shrineOpen || _dialogueOpen || _questOpen || _strongholdOpen || _settingsOpen))
                 {
                     if (_shrineOpen && _shrineSlot.Length > 0) _shrineSlot = string.Empty;
-                    else { _shrineOpen = false; _dialogueOpen = false; _questOpen = false; _strongholdOpen = false; }
+                    else { _shrineOpen = false; _dialogueOpen = false; _questOpen = false; _strongholdOpen = false; _settingsOpen = false; }
                 }
                 else if (kb.tKey.wasPressedThisFrame && !_shrineOpen && !_questOpen) _dialogueOpen = !_dialogueOpen;
                 else if (kb.bKey.wasPressedThisFrame && !_shrineOpen && !_questOpen) RequestZoneTransition(_zoneIdx + 1);
@@ -900,6 +918,45 @@ namespace TempestOrigins.Runtime
                 if (pad.leftTrigger.ReadValue() > 0.5f) _shrineOpen = !_shrineOpen;
                 else CycleLockTarget();
             }
+        }
+
+        private void HandleSettingsInput()
+        {
+            var kb = Keyboard.current;
+            if (kb == null) return;
+            const int count = 5;
+            if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame) _settingsCursor = (_settingsCursor - 1 + count) % count;
+            if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame) _settingsCursor = (_settingsCursor + 1) % count;
+            int dir = (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame) ? 1
+                : (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame) ? -1 : 0;
+            if (dir == 0) return;
+            ApplySettingStep(_settingsCursor, dir);
+        }
+
+        private void ApplySettingStep(int idx, int dir)
+        {
+            switch (idx)
+            {
+                case 0:
+                    _settings.MasterVolume = Mathf.Clamp01(_settings.MasterVolume + dir * 0.1f);
+                    _sfx.ApplyAudioLevels(_settings.MasterVolume, _settings.Muted);
+                    break;
+                case 1:
+                    _settings.Muted = !_settings.Muted;
+                    _sfx.ApplyAudioLevels(_settings.MasterVolume, _settings.Muted);
+                    break;
+                case 2:
+                    _settings.Difficulty = (GameDifficulty)(((int)_settings.Difficulty + dir + 3) % 3);
+                    break;
+                case 3:
+                    _settings.ScreenShake = !_settings.ScreenShake;
+                    break;
+                case 4:
+                    _settings.DamageNumbers = !_settings.DamageNumbers;
+                    break;
+            }
+            GameSettingsService.Save(_settingsPath, _settings);
+            _sfx.Play("ui_click");
         }
 
         private void HandleStrongholdInput()
@@ -1232,7 +1289,8 @@ namespace TempestOrigins.Runtime
                 {
                     if (dist < (isBoss ? 2.8f : 2.3f))
                     {
-                        string res = _combat.ReceiveHit(isBoss ? 22 : f.Def.Tier == "rare" ? 18 : 14, new Vec2(toHero.x, toHero.y), heavy: isBoss);
+                        int scaledHit = Mathf.Max(1, Mathf.RoundToInt((isBoss ? 22 : f.Def.Tier == "rare" ? 18 : 14) * _settings.EnemyDamageMultiplier()));
+                        string res = _combat.ReceiveHit(scaledHit, new Vec2(toHero.x, toHero.y), heavy: isBoss);
                         if (!string.IsNullOrEmpty(res))
                         {
                             Color c = res == "Parry" ? Gold : res == "Perfect dodge" ? Cyan : res == "Block" ? VioletLight : Danger;
@@ -1511,7 +1569,11 @@ namespace TempestOrigins.Runtime
             }
         }
 
-        private void SpawnNote(Vector3 pos, string text, Color color) => _notes.Add(new FloatingNote { WorldPos = pos, Text = text, Color = color, Life = 1.0f, Duration = 1.0f });
+        private void SpawnNote(Vector3 pos, string text, Color color)
+        {
+            if (!_settings.DamageNumbers && text.StartsWith("-")) return;
+            _notes.Add(new FloatingNote { WorldPos = pos, Text = text, Color = color, Life = 1.0f, Duration = 1.0f });
+        }
 
         private void UpdateNotes(float dt)
         {
@@ -1572,6 +1634,7 @@ namespace TempestOrigins.Runtime
                 if (_dialogueOpen) DrawDialogueBar(vw, vh);
                 if (_questOpen) DrawQuestOverlay(vw, vh);
                 if (_strongholdOpen) DrawStrongholdOverlay(vw, vh);
+                if (_settingsOpen) DrawSettingsOverlay(vw, vh);
                 if (_shrineOpen) DrawShrineOverlay(vw, vh);
                 if (_playerDefeated) DrawDefeatOverlay(vw, vh);
             }
@@ -1593,13 +1656,23 @@ namespace TempestOrigins.Runtime
             DrawLabel(new Rect(card.x, card.y + 62, card.width, 52), "TEMPEST ORIGINS", Gold, 40, FontStyle.Bold, TextAnchor.MiddleCenter);
             DrawLabel(new Rect(card.x, card.y + 116, card.width, 24), "5 Connected Zones  ·  21 Anime Portraits  ·  Gluttony ARPG", Ink, 13, FontStyle.Normal, TextAnchor.MiddleCenter);
 
-            DrawPanel(new Rect(card.x + 120, card.y + 162, 320, 42), new Color(0.18f, 0.14f, 0.34f, 1f), Gold);
-            DrawLabel(new Rect(card.x + 120, card.y + 162, 320, 42),
-                _hasExistingSave ? $"[Enter / Space]  CONTINUE  (Lv {_progression.Level})" : "[Enter / Space]  BEGIN JOURNEY",
-                Gold, 15, FontStyle.Bold, TextAnchor.MiddleCenter);
+            if (DrawClickablePill(new Rect(card.x + 120, card.y + 162, 320, 42),
+                _hasExistingSave ? $"CONTINUE JOURNEY  (Lv {_progression.Level})" : "BEGIN JOURNEY", Gold))
+            {
+                _onTitleScreen = false;
+                _sfx.Play("shrine");
+                ShowToast(_hasExistingSave
+                    ? $"Great Sage   /   Resumed Lv {_progression.Level} save ({_progression.Coins} S)"
+                    : "Great Sage   /   WASD Move · J Slash · K Heavy · Shift Parry · 1-5 Skills · C Quests");
+            }
 
-            if (_hasExistingSave)
-                DrawLabel(new Rect(card.x, card.y + 216, card.width, 24), "[N]  Start New Journey", VioletLight, 12, FontStyle.Normal, TextAnchor.MiddleCenter);
+            if (_hasExistingSave && DrawClickablePill(new Rect(card.x + 170, card.y + 212, 220, 26), "New Journey [N]", VioletLight))
+            {
+                ResetNewJourney();
+                CommitDiskSave();
+                _onTitleScreen = false;
+                ApplyZone(0, showBanner: true);
+            }
             DrawLabel(new Rect(card.x, card.y + 244, card.width, 22), "Private fan project  ·  100% offline & free", new Color(0.6f, 0.65f, 0.78f), 10, FontStyle.Normal, TextAnchor.MiddleCenter);
         }
 
@@ -1638,9 +1711,23 @@ namespace TempestOrigins.Runtime
                 DrawLabel(new Rect(slot.x + 4, slot.y + 36, slot.width - 8, 14), cd ? $"{_skillCooldowns[i]:0.0}s" : def != null ? $"{def.EffectiveMpCost(_combat.Stats):0} MP" : "", cd ? Danger : VioletLight, 10, FontStyle.Normal, TextAnchor.MiddleCenter);
             }
 
-            Rect pill = new Rect(w - 736, h - 28, 720, 22);
-            DrawPanel(pill, new Color(0.04f, 0.05f, 0.08f, 0.84f), BorderSlate);
-            DrawLabel(pill, $"H: Heal ({_progression.PotionCharges}) · G: Stronghold ({_stronghold.Built.Count}/4) · Tab: Shrine/Codex · C: Quests · T: Story · Q: Form · E: Use · M: Mute", VioletLight, 10, FontStyle.Normal, TextAnchor.MiddleCenter);
+            // Mouse-clickable bottom-right action toolbar
+            if (DrawClickablePill(new Rect(w - 600, h - 30, 82, 24), $"Heal ({_progression.PotionCharges})", Cyan))
+            {
+                int b = _combat.Hp;
+                string err = RestShrineService.ConsumeProvision(_progression, _bag, _combat, "charge");
+                if (err.Length == 0) { CommitDiskSave(); _sfx.Play("absorb"); SpawnNote(_heroTf.position + Vector3.up * 1.1f, $"+{_combat.Hp - b} HP", new Color(0.57f, 1f, 0.85f)); }
+                else ShowToast(err);
+            }
+            if (DrawClickablePill(new Rect(w - 512, h - 30, 108, 24), $"Stronghold {_stronghold.Built.Count}/4", Gold)) { _strongholdOpen = !_strongholdOpen; _settingsOpen = false; _shrineOpen = false; _sfx.Play("ui_click"); }
+            if (DrawClickablePill(new Rect(w - 398, h - 30, 82, 24), "Quests [C]", VioletLight)) { _questOpen = !_questOpen; _settingsOpen = false; _shrineOpen = false; _sfx.Play("ui_click"); }
+            if (DrawClickablePill(new Rect(w - 310, h - 30, 88, 24), "Shrine [Tab]", VioletLight)) { _shrineOpen = !_shrineOpen; _settingsOpen = false; _strongholdOpen = false; _sfx.Play("ui_click"); }
+            if (DrawClickablePill(new Rect(w - 216, h - 30, 92, 24), "Settings [O]", Ink)) { _settingsOpen = !_settingsOpen; _strongholdOpen = false; _shrineOpen = false; _sfx.Play("ui_click"); }
+            if (DrawClickablePill(new Rect(w - 118, h - 30, 102, 24), _settings.Muted ? "Audio: OFF" : "Audio: ON", _settings.Muted ? Danger : Cyan))
+            {
+                _settings.Muted = _sfx.ToggleMute();
+                GameSettingsService.Save(_settingsPath, _settings);
+            }
 
             if (hpFrac > 0f && hpFrac <= 0.30f && !_playerDefeated)
             {
@@ -1658,6 +1745,47 @@ namespace TempestOrigins.Runtime
             DrawLabel(new Rect(card.x, card.y + 24, card.width, 40), "YOU FELL IN BATTLE", Danger, 24, FontStyle.Bold, TextAnchor.MiddleCenter);
             DrawLabel(new Rect(card.x, card.y + 72, card.width, 28), "Silver, XP, and equipment are preserved.", Ink, 13, FontStyle.Normal, TextAnchor.MiddleCenter);
             DrawLabel(new Rect(card.x, card.y + 106, card.width, 28), "Press [E] or [Enter] to wake at the Rest Shrine", Gold, 13, FontStyle.Bold, TextAnchor.MiddleCenter);
+        }
+
+        private bool DrawClickablePill(Rect r, string label, Color accent)
+        {
+            bool hover = r.Contains(Event.current.mousePosition);
+            DrawPanel(r, hover ? new Color(0.18f, 0.20f, 0.30f, 0.96f) : new Color(0.06f, 0.07f, 0.11f, 0.88f), hover ? Gold : accent);
+            DrawLabel(r, label, hover ? Gold : accent, 10, FontStyle.Bold, TextAnchor.MiddleCenter);
+            return GUI.Button(r, GUIContent.none, GUIStyle.none);
+        }
+
+        private void DrawSettingsOverlay(float w, float h)
+        {
+            DrawRect(new Rect(0, 0, w, h), new Color(0.01f, 0.02f, 0.04f, 0.78f));
+            Rect panel = new Rect(w * 0.5f - 280, h * 0.5f - 185, 560, 370);
+            DrawPanel(panel, BgObsidian, Violet);
+            DrawRect(new Rect(panel.x, panel.y, 4, panel.height), Cyan);
+            DrawLabel(new Rect(panel.x + 24, panel.y + 18, 360, 28), "SETTINGS", Gold, 20, FontStyle.Bold);
+            if (DrawClickablePill(new Rect(panel.xMax - 96, panel.y + 18, 72, 26), "Close", VioletLight)) { _settingsOpen = false; _sfx.Play("ui_click"); }
+            DrawRect(new Rect(panel.x + 20, panel.y + 54, panel.width - 40, 1), BorderSlate);
+
+            string[] labels = { "Master Volume", "Mute Audio", "Difficulty", "Screen Shake", "Damage Numbers" };
+            string[] values =
+            {
+                $"{Mathf.RoundToInt(_settings.MasterVolume * 100f)}%",
+                _settings.Muted ? "MUTED" : "ON",
+                _settings.Difficulty.ToString().ToUpperInvariant(),
+                _settings.ScreenShake ? "ON" : "OFF",
+                _settings.DamageNumbers ? "ON" : "OFF"
+            };
+
+            for (int i = 0; i < labels.Length; i++)
+            {
+                bool sel = i == _settingsCursor;
+                Rect rr = new Rect(panel.x + 24, panel.y + 72 + i * 48, panel.width - 48, 38);
+                DrawPanel(rr, sel ? new Color(0.14f, 0.16f, 0.25f, 1f) : CardObsidian, sel ? Gold : BorderSlate);
+                DrawLabel(new Rect(rr.x + 16, rr.y, 240, rr.height), labels[i], sel ? Gold : Ink, 14, FontStyle.Bold);
+                if (DrawClickablePill(new Rect(rr.xMax - 190, rr.y + 6, 36, 26), "‹", VioletLight)) { _settingsCursor = i; ApplySettingStep(i, -1); }
+                DrawLabel(new Rect(rr.xMax - 150, rr.y, 102, rr.height), values[i], Cyan, 13, FontStyle.Bold, TextAnchor.MiddleCenter);
+                if (DrawClickablePill(new Rect(rr.xMax - 44, rr.y + 6, 36, 26), "›", VioletLight)) { _settingsCursor = i; ApplySettingStep(i, 1); }
+            }
+            DrawLabel(new Rect(panel.x + 24, panel.yMax - 32, panel.width - 48, 22), "Saved automatically to tempest_settings.json   ·   [O / Esc] Close", VioletLight, 10, FontStyle.Normal, TextAnchor.MiddleCenter);
         }
 
         private void DrawWorldMapStrip(float w)
@@ -1882,8 +2010,25 @@ namespace TempestOrigins.Runtime
                 DrawLabel(new Rect(pr.xMax + 18, pr.y + 30, 270, 20), pInfo.Role, VioletLight, 12);
                 DrawLabel(new Rect(pr.xMax + 18, pr.y + 58, 270, 22), $"Attr pts: {_progression.StatPoints}   Skill pts: {_progression.SkillPoints}", Cyan, 12);
                 DrawLabel(new Rect(pr.xMax + 18, pr.y + 82, 270, 22), $"Potions: {_progression.PotionCharges}/{_progression.MaxPotionCharges}", Ink, 12);
-                DrawLabel(new Rect(panel.x + 416, pr.yMax + 20, 412, 84), pInfo.Description, Ink, 13, FontStyle.Normal, TextAnchor.UpperLeft, true);
-                DrawLabel(new Rect(panel.x + 416, pr.yMax + 108, 412, 70), pInfo.Quote, Gold, 12, FontStyle.Italic, TextAnchor.UpperLeft, true);
+
+                if (_shrinePage == ShrinePage.Equipment && !string.IsNullOrEmpty(_shrineSlot) && rows.Count > 0)
+                {
+                    var diffs = GameSettingsService.CompareGear(_progression, _shrineSlot, rows[_shrineCursor], _form, _stronghold.ToBuffs());
+                    DrawLabel(new Rect(panel.x + 416, pr.yMax + 16, 412, 20), $"STAT DIFF  (Worn: {GoodsCatalog.Label(_progression.Equipped[_shrineSlot])})", Gold, 12, FontStyle.Bold);
+                    int dy = 0;
+                    foreach (var dl in diffs)
+                    {
+                        if (dy >= 7) break;
+                        DrawLabel(new Rect(panel.x + 416, pr.yMax + 40 + dy * 20, 412, 18), dl.ToString(), dl.IsImprovement ? Cyan : Danger, 12, FontStyle.Bold);
+                        dy++;
+                    }
+                    if (dy == 0) DrawLabel(new Rect(panel.x + 416, pr.yMax + 40, 412, 18), "No stat change", VioletLight, 12);
+                }
+                else
+                {
+                    DrawLabel(new Rect(panel.x + 416, pr.yMax + 20, 412, 84), pInfo.Description, Ink, 13, FontStyle.Normal, TextAnchor.UpperLeft, true);
+                    DrawLabel(new Rect(panel.x + 416, pr.yMax + 108, 412, 70), pInfo.Quote, Gold, 12, FontStyle.Italic, TextAnchor.UpperLeft, true);
+                }
             }
             DrawLabel(new Rect(panel.x + 24, panel.yMax - 40, panel.width - 48, 24), "A / D or Left / Right: Pages   ·   W / S: Select   ·   Enter: Confirm   ·   Esc / Tab: Close", VioletLight, 11, FontStyle.Normal, TextAnchor.MiddleCenter);
         }

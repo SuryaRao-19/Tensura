@@ -34,6 +34,7 @@ namespace TempestOrigins.Runtime
             _clips["levelup"] = MakeArpeggio("levelup", new[] { 523.25f, 659.25f, 783.99f, 1046.5f }, 0.08f, 0.30f);
             _clips["hurt"] = MakeSweep("hurt", 0.15f, 160f, 58f, 0.34f, noiseMix: 0.25f);
             _clips["shrine"] = MakeChord("shrine", 0.35f, new[] { 392f, 587.33f, 783.99f }, 0.20f);
+            _clips["ui_click"] = MakeSweep("ui_click", 0.045f, 820f, 1120f, 0.14f, noiseMix: 0.02f);
 
             // Soft looping ambient cave drone (low fifth + gentle shimmer)
             _ambient = gameObject.AddComponent<AudioSource>();
@@ -47,9 +48,26 @@ namespace TempestOrigins.Runtime
         public bool ToggleMute()
         {
             Muted = !Muted;
-            if (_source != null) _source.mute = Muted;
-            if (_ambient != null) _ambient.mute = Muted;
+            ApplyAudioLevels(_masterVolume, Muted);
             return Muted;
+        }
+
+        private float _masterVolume = 0.8f;
+
+        public void ApplyAudioLevels(float masterVolume, bool muted)
+        {
+            _masterVolume = Mathf.Clamp01(masterVolume);
+            Muted = muted;
+            if (_source != null)
+            {
+                _source.volume = 0.45f * _masterVolume;
+                _source.mute = Muted;
+            }
+            if (_ambient != null)
+            {
+                _ambient.volume = 0.08f * _masterVolume;
+                _ambient.mute = Muted;
+            }
         }
 
         public void Play(string id, float pitchJitter = 0.06f)
