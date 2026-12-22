@@ -706,5 +706,160 @@ namespace TempestOrigins.Core.Tests
                 }
             }
         }
+
+        [Fact]
+        public void Chapter1Rooms_PlansMatchDimensionsMarkersAndSlimeGaps()
+        {
+            var expected = new (string Id, int W, int H, int Rows, int Cols)[]
+            {
+                ("cave_entry", 768, 512, 16, 24),
+                ("cave_pool", 768, 512, 16, 24),
+                ("cave_depths", 1024, 640, 20, 32),
+                ("veldora_chamber", 640, 512, 16, 20),
+                ("serpent_pit", 480, 288, 9, 15)
+            };
+
+            foreach (var spec in expected)
+            {
+                Assert.True(Chapter1Data.Rooms.ContainsKey(spec.Id));
+                var room = Chapter1Data.Rooms[spec.Id];
+                Assert.Equal(spec.W, room.PixelWidth);
+                Assert.Equal(spec.H, room.PixelHeight);
+                Assert.Equal(spec.Rows, room.Plan.Length);
+                foreach (var row in room.Plan)
+                    Assert.Equal(spec.Cols, row.Length);
+                Assert.True(room.TryGetMarker('E', out _));
+
+                // Wall tile (0,0) always blocked
+                Assert.False(room.WalkableCell(0, 0, true));
+                Assert.False(room.WalkableCell(0, 0, false));
+
+                // Coordinate round-trip
+                var u = room.ToUnity(176f, 272f);
+                var back = room.FromUnity(u.Ux, u.Uy);
+                Assert.Equal(176f, back.Px, 2);
+                Assert.Equal(272f, back.Py, 2);
+            }
+
+            // Slime-only gap in cave_entry row 4 col 5 ('g') -> sub-cells x=10,11 y=8,9
+            var entry = Chapter1Data.Rooms["cave_entry"];
+            Assert.False(entry.WalkableCell(10, 8, true));
+            Assert.True(entry.WalkableCell(11, 8, true));
+            Assert.False(entry.WalkableCell(11, 8, false));
+
+            // Veldora chamber echo stone moved to south bank (208, 304)
+            Assert.True(Chapter1Data.Rooms["veldora_chamber"].TryGetMarker('*', out var echo));
+            Assert.Equal(208f, echo.X, 1);
+            Assert.Equal(304f, echo.Y, 1);
+        }
+
+        [Fact]
+        public void Chapter1Progression_FollowsExactCanonGateOrder()
+        {
+            var flags = new HashSet<string>();
+            var skills = new HashSet<string> { "water_blade" };
+
+            Assert.Equal("herb", Chapter1Data.Requirement("cave_entry", flags, skills));
+            flags.Add("herb");
+            Assert.Equal("beetle", Chapter1Data.Requirement("cave_entry", flags, skills));
+            skills.Add("body_slam");
+            Assert.Equal("rubble", Chapter1Data.Requirement("cave_entry", flags, skills));
+            flags.Add("rubble");
+            Assert.Equal(string.Empty, Chapter1Data.Requirement("cave_entry", flags, skills));
+
+            Assert.Equal("current", Chapter1Data.Requirement("cave_pool", flags, skills));
+            flags.Add("current");
+            Assert.Equal("spider", Chapter1Data.Requirement("cave_pool", flags, skills));
+            skills.Add("sticky_thread");
+            Assert.Equal(string.Empty, Chapter1Data.Requirement("cave_pool", flags, skills));
+
+            Assert.Equal("keeper", Chapter1Data.Requirement("cave_depths", flags, skills));
+            flags.Add("keeper");
+            Assert.Equal("silk", Chapter1Data.Requirement("cave_depths", flags, skills));
+            flags.Add("silk");
+            Assert.Equal(string.Empty, Chapter1Data.Requirement("cave_depths", flags, skills));
+
+            Assert.Equal("dragon", Chapter1Data.Requirement("veldora_chamber", flags, skills));
+            flags.Add("pact");
+            Assert.Equal(string.Empty, Chapter1Data.Requirement("veldora_chamber", flags, skills));
+
+            var noPearl = Chapter1Data.BuildQuietAfterSeal(false);
+            var withPearl = Chapter1Data.BuildQuietAfterSeal(true);
+            Assert.Equal(noPearl.Length + 1, withPearl.Length);
+            Assert.Contains(withPearl, l => l.Text.Contains("pearl starts to sing"));
+        }
+
+        [Fact]
+        public void Chapter1SaveStore_AtomicRoundTripAndBackupRecovery()
+        {
+            string tempDir = Path.Combine(Path.GetTempPath(), "tempest_ch1_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tempDir);
+            string path = Path.Combine(tempDir, "chapter1_save.json");
+            try
+            {
+                var save = new Chapter1SaveData
+                {
+                    RoomId = "cave_depths",
+                    PrologueComplete = true,
+                    PlaytimeSeconds = 420,
+                    Flags = new List<string> { "awake", "herb", "rubble", "current", "keeper" },
+                    Memories = new List<string> { "umbrella", "dinner" },
+                    Echoes = new List<string> { "cave_entry", "cave_pool", "cave_depths" },
+                    LearnedSkills = new List<string> { "water_blade", "body_slam", "sticky_thread" }
+                };
+
+                Assert.True(Chapter1SaveStore.SaveAtomic(path, save));
+                // Second write populates .bak
+                save.RoomId = "veldora_chamber";
+                Assert.True(Chapter1SaveStore.SaveAtomic(path, save));
+                Assert.True(File.Exists(path + ".bak"));
+
+                // Corrupt main file -> falls back cleanly to .bak
+                File.WriteAllText(path, "{ invalid json");
+                var recovered = Chapter1SaveStore.LoadWithFallback(path);
+                Assert.NotNull(recovered);
+                Assert.Equal("cave_depths", recovered.RoomId);
+                Assert.Contains("body_slam", recovered.LearnedSkills);
+                Assert.Contains("umbrella", recovered.Memories);
+
+                // Recap reflects memory & bond
+                var recap = Chapter1Data.BuildRecapLines(recovered);
+                Assert.Contains("noodle shop", recap[0].Text);
+                Assert.Contains("travelling companions", recap[1].Text);
+            }
+            finally
+            {
+                if (Directory.Exists(tempDir))
+                    Directory.Delete(tempDir, recursive: true);
+            }
+        }
+
+        [Fact]
+        public void Chapter1Assets_AllTerrainSpritesAndPortraitsExist()
+        {
+            string resDir = Path.GetFullPath(
+                Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..",
+                    "TempestOrigins", "Assets", "Resources"));
+
+            foreach (var roomId in Chapter1Data.Rooms.Keys)
+            {
+                Assert.True(File.Exists(Path.Combine(resDir, "Environments", roomId + ".png")),
+                    $"Missing Chapter 1 environment: {roomId}.png");
+            }
+
+            foreach (var sprite in new[] { "rimuru_slime", "amber_beetle", "cave_spider", "black_serpent", "veldora_dragon" })
+            {
+                Assert.True(File.Exists(Path.Combine(resDir, "Sprites", sprite + ".png")),
+                    $"Missing Chapter 1 sprite: {sprite}.png");
+                Assert.True(File.Exists(Path.Combine(resDir, "Sprites", sprite + "_n.png")),
+                    $"Missing Chapter 1 normal map: {sprite}_n.png");
+            }
+
+            foreach (var portrait in new[] { "rimuru_slime", "great_sage", "veldora" })
+            {
+                Assert.True(File.Exists(Path.Combine(resDir, "AnimePortraits", portrait + ".png")),
+                    $"Missing Chapter 1 portrait: {portrait}.png");
+            }
+        }
     }
 }

@@ -24,6 +24,7 @@ namespace TempestOrigins.EditorTools
         private const string PipelinePath = SettingsDir + "/TempestURP2D_Asset.asset";
         private const string VolumePath = SettingsDir + "/TempestBloomProfile.asset";
         private const string ScenePath = "Assets/Scenes/Sanctuary.unity";
+        private const string Chapter1ScenePath = "Assets/Scenes/Chapter1.unity";
         private const string BuildOutputPath = "../../builds/unity/TempestOrigins.exe";
 
         [InitializeOnLoadMethod]
@@ -41,9 +42,71 @@ namespace TempestOrigins.EditorTools
         {
             ConfigureUrp2D();
             BuildSanctuaryScene();
+            BuildChapter1Scene();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[Tempest Origins] URP 2D + Bloom configured and Sanctuary.unity ready. Press Play!");
+            Debug.Log("[Tempest Origins] URP 2D + Bloom configured. Chapter1.unity (default) & Sanctuary.unity ready. Press Play!");
+        }
+
+        [MenuItem("Tempest Origins/Build Chapter 1 Scene (Full Game)", priority = 0)]
+        public static void BuildChapter1Scene()
+        {
+            ConfigureUrp2D();
+            if (!Directory.Exists("Assets/Scenes"))
+                Directory.CreateDirectory("Assets/Scenes");
+            if (!Directory.Exists(SettingsDir))
+                Directory.CreateDirectory(SettingsDir);
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            var camGo = new GameObject("Main Camera");
+            camGo.tag = "MainCamera";
+            camGo.transform.position = new Vector3(0f, 0f, -10f);
+            var cam = camGo.AddComponent<Camera>();
+            cam.orthographic = true;
+            cam.orthographicSize = 5.2f;
+            cam.backgroundColor = new Color(0.03f, 0.04f, 0.08f, 1f);
+            camGo.AddComponent<AudioListener>();
+            var camData = camGo.AddComponent<UniversalAdditionalCameraData>();
+            camData.renderPostProcessing = true;
+
+            var lightGo = new GameObject("Global Light 2D");
+            var globalLight = lightGo.AddComponent<Light2D>();
+            globalLight.lightType = Light2D.LightType.Global;
+            globalLight.color = new Color(0.66f, 0.72f, 0.92f, 1f);
+            globalLight.intensity = 0.62f;
+
+            var volProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(VolumePath);
+            if (volProfile == null)
+            {
+                volProfile = ScriptableObject.CreateInstance<VolumeProfile>();
+                var bloom = volProfile.Add<Bloom>(true);
+                bloom.threshold.value = 0.92f;
+                bloom.intensity.value = 0.45f;
+                bloom.scatter.value = 0.62f;
+                AssetDatabase.CreateAsset(volProfile, VolumePath);
+            }
+            var volGo = new GameObject("Global PostProcess Volume");
+            var vol = volGo.AddComponent<Volume>();
+            vol.isGlobal = true;
+            vol.sharedProfile = volProfile;
+
+            var esGo = new GameObject("EventSystem");
+            esGo.AddComponent<EventSystem>();
+            esGo.AddComponent<InputSystemUIInputModule>();
+
+            var gameGo = new GameObject("Chapter1Game");
+            gameGo.AddComponent<Chapter1GameController>();
+
+            EditorSceneManager.SaveScene(scene, Chapter1ScenePath);
+            EditorBuildSettings.scenes = new[]
+            {
+                new EditorBuildSettingsScene(Chapter1ScenePath, true),
+                new EditorBuildSettingsScene(ScenePath, true)
+            };
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("[Tempest Origins] Chapter1.unity built & set as primary startup scene. Press Play!");
         }
 
         [MenuItem("Tempest Origins/1. Configure URP 2D Pipeline")]
@@ -148,7 +211,7 @@ namespace TempestOrigins.EditorTools
 
             var options = new BuildPlayerOptions
             {
-                scenes = new[] { ScenePath },
+                scenes = File.Exists(Chapter1ScenePath) ? new[] { Chapter1ScenePath, ScenePath } : new[] { ScenePath },
                 locationPathName = fullExe,
                 target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.None
