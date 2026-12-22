@@ -24,6 +24,7 @@ namespace TempestOrigins.Core
             var data = new SaveV3Envelope { SlotId = slot, Difficulty = difficulty };
             data.SkillTreeRanks["water_blade"] = 1;
             data.SkillTreeRanks["predator"] = 1;
+            data.SkillTreeRanks["great_sage"] = 1;
             for (int i = 1; i <= 3; i++)
                 data.Loadouts.Add(new LoadoutPreset { Name = "Preset " + i, ActiveSkills = new List<string> { "water_blade" } });
             return data;
@@ -95,7 +96,7 @@ namespace TempestOrigins.Core
                 PrologueComplete = data.ActId == "c1", PlaytimeSeconds = data.PlaytimeSeconds,
                 Progression = data.Progression.Clone(), Flags = data.StoryFlags.ToList(),
                 Memories = data.CrossingMemories.ToList(), Echoes = data.CollectedEchoes.ToList(),
-                LearnedSkills = data.SkillTreeRanks.Keys.Where(id => id != "predator").ToList(), ClaimedEnemies = data.ClaimedEnemies.ToList(),
+                LearnedSkills = data.SkillTreeRanks.Keys.Where(id => id != "predator" && id != "great_sage").ToList(), ClaimedEnemies = data.ClaimedEnemies.ToList(),
                 VisitedRooms = data.VisitedRooms.ToList()
             };
         }
@@ -127,6 +128,7 @@ namespace TempestOrigins.Core
                     || !ListOk(p.PartyAssists, 2) || !p.ActiveSkills.Concat(p.PassivePerks).All(d.SkillTreeRanks.ContainsKey)
                     || !p.PartyAssists.All(d.PartyUnlocked.Contains)) return false;
             return d.Progression != null && PlayerProgression.Validate(d.Progression, d.SkillTreeRanks.Keys, Zones)
+                && SkillTraining.Valid(d, tree)
                 && d.Progression.SkillRanks.All(k => d.SkillTreeRanks.TryGetValue(k.Key, out int rank) && rank >= k.Value);
         }
     }

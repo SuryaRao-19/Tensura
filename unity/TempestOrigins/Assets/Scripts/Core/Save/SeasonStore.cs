@@ -71,6 +71,9 @@ namespace TempestOrigins.Core
                     if (version != 3 || !Required.All(keys.Contains)) return null;
                     d = SeasonJson.Read<SaveV3Envelope>(json);
                     if (string.IsNullOrEmpty(d?.SavedAtUtc)) return null;
+                    // P1–P4 saves granted Great Sage through dialogue only.
+                    if (!keys.Contains("PurchasedRanks") && d.SkillTreeRanks != null && !d.SkillTreeRanks.ContainsKey("great_sage"))
+                        d.SkillTreeRanks.Add("great_sage", 1);
                 }
                 return SeasonSaves.Valid(d, slot, tree) ? d : null;
             }

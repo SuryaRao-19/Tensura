@@ -17,6 +17,16 @@ namespace TempestOrigins.Core
         public sealed class Node
         {
             public string id { get; set; }
+            public string name { get; set; }
+            public int tier { get; set; }
+            public int[] pos { get; set; }
+            public string requiresFlag { get; set; }
+            public int spCost { get; set; } = -1;
+            public int mp { get; set; }
+            public string element { get; set; }
+            public int breakHits { get; set; }
+            public string[] synergyTags { get; set; }
+            public string summary { get; set; }
             public string branch { get; set; }
             public string type { get; set; }
             public string skillId { get; set; }
@@ -27,6 +37,7 @@ namespace TempestOrigins.Core
         public Branch[] branches { get; set; }
         public Node[] nodes { get; set; }
         private readonly Dictionary<string, Node> index = new Dictionary<string, Node>();
+        public Node Find(string id) => id != null && index.TryGetValue(id, out var node) ? node : null;
         public bool Allows(string id, int rank) =>
             id != null && index.TryGetValue(id, out var node) && rank >= 1 && rank <= node.maxRank;
 
@@ -37,13 +48,19 @@ namespace TempestOrigins.Core
                 || tree.branches == null || tree.branches.Length != 8) throw new InvalidDataException("Invalid tree schema");
             var branches = new HashSet<string>();
             foreach (var b in tree.branches)
-                if (string.IsNullOrWhiteSpace(b?.id) || !branches.Add(b.id)) throw new InvalidDataException("Invalid branch");
+                if (string.IsNullOrWhiteSpace(b?.id) || string.IsNullOrWhiteSpace(b.name)
+                    || b.color?.Length != 7 || b.color[0] != '#' || !b.color.Skip(1).All(Uri.IsHexDigit)
+                    || !branches.Add(b.id)) throw new InvalidDataException("Invalid branch");
             var skills = new HashSet<string>(catalog.All.Select(s => s.Id));
             var mapped = new HashSet<string>();
             var kinds = new HashSet<string> { "active", "passive", "toggle", "unique", "evolution" };
             foreach (var n in tree.nodes)
             {
                 if (string.IsNullOrWhiteSpace(n?.id) || tree.index.ContainsKey(n.id) || !branches.Contains(n.branch)
+                    || string.IsNullOrWhiteSpace(n.name) || string.IsNullOrWhiteSpace(n.summary)
+                    || n.pos?.Length != 2 || n.pos.Any(v => v < -600 || v > 600) || n.tier < 1
+                    || n.spCost < 0 || n.spCost > 49 || n.requiresFlag == null || n.mp < 0 || n.breakHits < 0
+                    || n.synergyTags == null || string.IsNullOrWhiteSpace(n.element)
                     || !kinds.Contains(n.type) || n.maxRank < 1 || n.maxRank > 5 || n.requiresNodes == null)
                     throw new InvalidDataException("Invalid node " + n?.id);
                 tree.index.Add(n.id, n);

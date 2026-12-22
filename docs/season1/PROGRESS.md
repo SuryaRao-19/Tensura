@@ -45,3 +45,7 @@ Implementation `3d6124e69057b8971d650c22966b2bc3abfd70a8` follows `e059e8b` on `
 - Reviewed all 113 exported poses on dark backgrounds, checked alpha and transparent margins with ImageMagick and checked distinct file hashes, metadata, resolution, fallback and debut gates with xUnit. .NET SDK 10.0.405 passed **90/90** on each of System.Text.Json and standalone Newtonsoft, zero skipped, failed or compiler warnings. Roslyn parsed the seven changed Unity scripts as C# 9.
 - **Pending Windows QA** includes Unity 6000.7.1f1 import, compilation, Win64 build and logs. Check texture edges, scale, expression transitions, the Great Sage overlay, gallery focus with mouse and gamepad and badge placement with a missing mood. This Linux host has no Unity Editor.
 - **Next P5** is the branching skill tree, progression gates, ranks, loadouts, respec and constellation UI.
+
+## P5 · Constellation skill tree
+
+- **Checkpoint 1** adds node metadata, prerequisite and sample checks, SP purchases and shrine refund accounting. The JSON price buys the first rank. Each upgrade costs 1 SP up to the node cap. Respec preserves legacy ranks and free grants. Old v3 files gain Great Sage when read. .NET passed 94/94. Next are preset editing, field integration and constellation controls. Windows Unity QA remains pending.

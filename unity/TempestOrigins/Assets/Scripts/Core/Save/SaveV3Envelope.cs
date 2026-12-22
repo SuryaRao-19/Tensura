@@ -33,6 +33,8 @@ namespace TempestOrigins.Core
         public HashSet<string> DiscoveredWeaknesses { get; set; } = new HashSet<string>();
 
         public Dictionary<string, int> SkillTreeRanks { get; set; } = new Dictionary<string, int>();
+        // Number of refundable ranks above the imported or story-granted baseline.
+        public Dictionary<string, int> PurchasedRanks { get; set; } = new Dictionary<string, int>();
         public int ActiveLoadoutIndex { get; set; }
         public List<LoadoutPreset> Loadouts { get; set; } = new List<LoadoutPreset>();
 
