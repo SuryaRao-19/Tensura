@@ -360,5 +360,31 @@ namespace TempestOrigins.Core.Tests
             var stats = PlayerProgression.ComputeStats(p, "slime");
             Assert.Equal(3.6f, waterBlade.EffectiveMpCost(stats), 2);
         }
+
+        [Fact]
+        public void WorldDataCatalog_LoadsChaptersQuestsAndMaps_AndAllQuestRewardsExist()
+        {
+            string dataDir = Path.GetFullPath(
+                Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..",
+                    "TempestOrigins", "Assets", "Resources", "Data"));
+
+            var data = WorldDataCatalog.LoadFromDirectory(dataDir);
+            Assert.Equal(9, data.Chapters.Count);
+            Assert.NotNull(data.GetChapter("c1"));
+            Assert.NotNull(data.GetChapter("c4"));
+            Assert.True(data.Quests.Count >= 12);
+            Assert.True(data.World.Maps.Count >= 10);
+            Assert.NotNull(data.GetMap("cave_pool"));
+            Assert.NotNull(data.GetMap("veldora_chamber"));
+
+            foreach (var q in data.Quests)
+            {
+                Assert.False(string.IsNullOrWhiteSpace(q.Title));
+                Assert.Equal(2, q.Choices.Count);
+                Assert.Equal(2, q.Outcomes.Count);
+                Assert.True(GoodsCatalog.Items.ContainsKey(q.Reward), $"Unknown reward '{q.Reward}' on quest '{q.Id}'");
+                Assert.NotNull(AnimePortraitCatalog.ResolveInfo(q.Speaker));
+            }
+        }
     }
 }
