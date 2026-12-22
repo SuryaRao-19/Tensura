@@ -72,7 +72,7 @@ namespace TempestOrigins.Runtime
                 cam = cg.GetComponent<Camera>();
             }
             cam.orthographic = true;
-            cam.orthographicSize = 5.4f;
+            cam.orthographicSize = 5.0f;
             cam.backgroundColor = new Color(0.05f, 0.09f, 0.07f, 1f);
             cam.GetUniversalAdditionalCameraData().renderPostProcessing = true;
 
@@ -473,7 +473,7 @@ namespace TempestOrigins.Runtime
             var u = room.ToUnity(playerPx.x, playerPx.y);
             heroGo.transform.position = new Vector3(u.Ux, u.Uy, 0f);
             heroAnim.SetSortingOrder(WorldPropFactory.YSort(playerPx.y));
-            cam.transform.position = new Vector3(room.PixelWidth / 64f, room.PixelHeight / 64f, -10f);
+            WorldPropFactory.FollowCamera(cam, u.Ux, u.Uy, room, Time.deltaTime);
         }
 
         private void UpdateHud()

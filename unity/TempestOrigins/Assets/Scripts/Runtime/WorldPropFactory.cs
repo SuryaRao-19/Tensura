@@ -12,6 +12,23 @@ namespace TempestOrigins.Runtime
     {
         public static int YSort(float py) => 100 + Mathf.RoundToInt((520f - py) * 0.5f);
 
+        /// <summary>
+        /// Smooth clamped HD-2D camera follow (Prologue/Ch 1 parity — zero black edge bars!).
+        /// </summary>
+        public static void FollowCamera(Camera cam, float ux, float uy, TempestOrigins.Core.Chapter2Room room, float dt = 0.05f)
+        {
+            if (cam == null || room == null) return;
+            float mapW = room.PixelWidth / TempestOrigins.Core.Chapter2Room.PixelsPerUnit;
+            float mapH = room.PixelHeight / TempestOrigins.Core.Chapter2Room.PixelsPerUnit;
+            float halfH = cam.orthographicSize;
+            float halfW = halfH * cam.aspect;
+            float tx = halfW >= mapW * 0.5f ? mapW * 0.5f : Mathf.Clamp(ux, halfW, mapW - halfW);
+            float ty = halfH >= mapH * 0.5f ? mapH * 0.5f : Mathf.Clamp(uy, halfH, mapH - halfH);
+            Vector3 cur = cam.transform.position;
+            float k = Mathf.Clamp01(dt * 8f);
+            cam.transform.position = new Vector3(Mathf.Lerp(cur.x, tx, k), Mathf.Lerp(cur.y, ty, k), -10f);
+        }
+
         public static GameObject AttachShadow(Transform actor, float width = 1.15f, float yOffset = -0.34f)
         {
             var tex = Resources.Load<Texture2D>("Props/shadow_oval");

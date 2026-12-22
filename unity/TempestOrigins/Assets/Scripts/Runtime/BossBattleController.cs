@@ -276,14 +276,19 @@ namespace TempestOrigins.Runtime
             heroLight.intensity = 0.85f;
             heroLight.pointLightOuterRadius = 4.2f;
 
-            // Boss actor (right — colossal silhouette OR studio-grade anime portrait standee!)
+            // Rimuru grounded shadow
+            WorldPropFactory.AttachShadow(heroGo.transform, 1.35f, -0.45f);
+
+            // Boss actor (right — studio-grade 768x768 transparent anime standee OR colossal sprite!)
             bossGo = new GameObject("Boss_" + bossDef.id);
             bossGo.transform.position = BossHome;
             bossGo.transform.localScale = Vector3.one * bossDef.spriteScale;
             if (bossDef.sprite != null && bossDef.sprite.StartsWith("standee:"))
             {
                 string key = bossDef.sprite.Substring("standee:".Length);
-                var pTex = AnimePortraitLoader.LoadExpression(key, "smug_laugh", out _);
+                string mood = key == "milim" ? "smug_laugh" : (key == "ifrit" || key == "benimaru" || key == "geld_orc" ? "angry" : "neutral");
+                var pTex = AnimePortraitLoader.LoadExpression(key, mood, out _)
+                    ?? AnimePortraitLoader.LoadExpression(key, "neutral", out _);
                 bossSr = bossGo.AddComponent<SpriteRenderer>();
                 if (pTex != null)
                 {
@@ -304,6 +309,7 @@ namespace TempestOrigins.Runtime
                 bossAnim.SetSortingOrder(110);
                 bossSr = bossGo.GetComponent<SpriteRenderer>();
             }
+            WorldPropFactory.AttachShadow(bossGo.transform, bossDef.sprite != null && bossDef.sprite.StartsWith("standee:") ? 3.2f : 1.8f, -1.0f);
 
             var bl = new GameObject("BossLight");
             bl.transform.SetParent(bossGo.transform, false);
