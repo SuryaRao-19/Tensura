@@ -30,10 +30,11 @@ namespace TempestOrigins.EditorTools
         private const string Chapter3ScenePath = "Assets/Scenes/Chapter3.unity";
         private const string Chapter4ScenePath = "Assets/Scenes/Chapter4.unity";
         private const string Chapter5ScenePath = "Assets/Scenes/Chapter5.unity";
+        private const string Chapter6ScenePath = "Assets/Scenes/Chapter6.unity";
         private const string BossBattleScenePath = "Assets/Scenes/BossBattle.unity";
         private const string ActStageScenePath = "Assets/Scenes/ActStage.unity";
         private const string BuildOutputPath = "../../builds/TempestOrigins.exe";
-        private static string[] Routes => new[] { "Assets/Scenes/Boot.unity", "Assets/Scenes/MainMenu.unity", "Assets/Scenes/WorldStage.unity", Chapter2ScenePath, Chapter3ScenePath, Chapter4ScenePath, Chapter5ScenePath, ActStageScenePath, BossBattleScenePath, Chapter1ScenePath, ScenePath };
+        private static string[] Routes => new[] { "Assets/Scenes/Boot.unity", "Assets/Scenes/MainMenu.unity", "Assets/Scenes/WorldStage.unity", Chapter2ScenePath, Chapter3ScenePath, Chapter4ScenePath, Chapter5ScenePath, Chapter6ScenePath, ActStageScenePath, BossBattleScenePath, Chapter1ScenePath, ScenePath };
         private static void RegisterScenes()
         {
             EditorBuildSettings.scenes = Routes.Where(File.Exists).Select(path => new EditorBuildSettingsScene(path, true)).ToArray();
@@ -258,7 +259,24 @@ namespace TempestOrigins.EditorTools
             BuildChapter3Scene();
             BuildChapter4Scene();
             BuildChapter5Scene();
+            BuildChapter6Scene();
             BuildWindows();
+        }
+
+        [MenuItem("Tempest Origins/Build Chapter 6 Scene (Marshland Alliance)")]
+        public static void BuildChapter6Scene()
+        {
+            ConfigureUrp2D();
+            if (!Directory.Exists("Assets/Scenes"))
+                Directory.CreateDirectory("Assets/Scenes");
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var go = new GameObject("Chapter6Game");
+            go.AddComponent<Chapter6GameController>();
+            EditorSceneManager.SaveScene(scene, Chapter6ScenePath);
+            RegisterScenes();
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("[Tempest Origins] Chapter6.unity built & registered!");
         }
 
         [MenuItem("Tempest Origins/Build Chapter 5 Scene (Six Ogre Survivors)")]

@@ -2,7 +2,7 @@
   "id": "gabiru",
   "name": "Gabiru — Captain of the Marsh",
   "act": "c6",
-  "arenaBackdrop": "cave_pool",
+  "arenaBackdrop": "lizard_camp",
   "sprite": "gabiru",
   "frameW": 64,
   "frameH": 64,

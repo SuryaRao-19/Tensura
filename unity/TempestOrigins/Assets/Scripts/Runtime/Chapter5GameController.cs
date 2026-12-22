@@ -274,7 +274,7 @@ namespace TempestOrigins.Runtime
                 {
                     stageUi.Close();
                     inDialogue = false;
-                    if (closingAfterBoss) { closingAfterBoss = false; ActLaunchContext.Launch(6); }
+                    if (closingAfterBoss) { closingAfterBoss = false; if (GameKernel.Instance != null) GameKernel.Instance.Transition.Go("Chapter6"); else SceneManager.LoadScene("Chapter6"); }
                 }
                 return;
             }
@@ -335,7 +335,7 @@ namespace TempestOrigins.Runtime
                     ReturningFromBoss = true;
                     BossLaunchContext.Launch("ogre_vanguard", "Chapter5", showcase: false);
                 }
-                else ActLaunchContext.Launch(6);
+                else { if (GameKernel.Instance != null) GameKernel.Instance.Transition.Go("Chapter6"); else SceneManager.LoadScene("Chapter6"); }
                 return;
             }
             if (room.EastExitPx.X > 0f && Vector2.Distance(playerPx, new Vector2(room.EastExitPx.X, room.EastExitPx.Y)) <= 46f)

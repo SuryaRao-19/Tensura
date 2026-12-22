@@ -146,7 +146,7 @@ namespace TempestOrigins.Runtime
             for (int i = 0; i < SeasonMenu.Titles.Length; i++)
             {
                 int act = i;
-                string tag = act <= 5 ? "   /   Explore" : "   /   Story + Boss";
+                string tag = act <= 6 ? "   /   Explore" : "   /   Story + Boss";
                 Action invoke = act <= 1
                     ? () => status.text = kernel.Play(model.Replay(act, Difficulty), replay: true)
                     : act == 2
@@ -157,8 +157,10 @@ namespace TempestOrigins.Runtime
                                 ? () => { if (GameKernel.Instance != null) GameKernel.Instance.Transition.Go("Chapter4"); else SceneManager.LoadScene("Chapter4"); }
                                 : act == 5
                                     ? () => { if (GameKernel.Instance != null) GameKernel.Instance.Transition.Go("Chapter5"); else SceneManager.LoadScene("Chapter5"); }
-                                    : () => ActLaunchContext.Launch(act);
-                ui.Button($"{act:00}    {SeasonMenu.Titles[i]}{tag}", 70 + 490*(i/6), 266 + 73*(i%6), 468, 62, invoke, primary: act == 0 || act == 5 || act == 11);
+                                    : act == 6
+                                        ? () => { if (GameKernel.Instance != null) GameKernel.Instance.Transition.Go("Chapter6"); else SceneManager.LoadScene("Chapter6"); }
+                                        : () => ActLaunchContext.Launch(act);
+                ui.Button($"{act:00}    {SeasonMenu.Titles[i]}{tag}", 70 + 490*(i/6), 266 + 73*(i%6), 468, 62, invoke, primary: act == 0 || act == 6 || act == 11);
             }
             End();
         }
