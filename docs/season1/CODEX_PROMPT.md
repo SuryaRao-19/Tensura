@@ -55,4 +55,37 @@ Execute strictly in phase order (`docs/season1/ARCHITECTURE.md` Section 7):
 
 ### Starting Point Now
 Start immediately with **P1 (Foundation & Save v3)** and **P2 (Genuine Main Menu)**, keeping the existing playable Chapter 1 build working while you build the new `Boot -> MainMenu -> WorldStage -> BossBattle` architecture cleanly alongside it.
+
+### Token-Efficiency Rules (Zero Quality Compromise)
+Save tokens by eliminating **noise and redundant context** — NEVER cut engineering depth, tests, edge cases, or implementation completeness:
+- **Scoped reads only:** Read only the files required for the active phase. Do NOT scan `game/` (legacy Godot), `builds/`, `unity/builds/`, `Library/`, `Temp/`, `*.meta`, or large `.unity` YAML files unless explicitly needed for the current task.
+- **No redundant reads:** Once you read a file or schema in this session, reuse what you learned instead of re-reading unchanged files. Prefer targeted line-range reads and exact symbol searches over full-file dumps.
+- **Batch tool calls & edits:** Group independent file reads, edits, and checks in parallel; make surgical diffs rather than rewriting unchanged code.
+- **Fast feedback loop:** Validate pure C# logic with `dotnet test unity/TempestOrigins.Core.Tests/TempestOrigins.Core.Tests.csproj --no-restore --verbosity minimal` (`~0.35s`) first. Only invoke Unity CLI batch checks/builds at phase end (when Unity Editor is closed).
+- **Concise output:** Keep responses tight—report changed files, pass/fail counts, key design decisions, and commit SHA. Never paste full file contents or long raw logs unless debugging a failure.
+- **Full quality bar stays mandatory:** Every phase must still include complete implementation, edge-case unit tests, strict schema/DAG checks, zero warnings/errors, and updated `docs/season1/PROGRESS.md`.
+```
+
+---
+
+## Single-Phase Resume Prompt (Best for Fresh Chats & Saving Tokens)
+
+After a phase is pushed, open a **fresh Codex chat** on branch `unity-6` and paste:
+
+```text
+Continue **Tempest Origins** on branch `unity-6` (`origin/unity-6`). Do NOT touch branch `work`.
+First read `docs/season1/PROGRESS.md` and only the relevant sections of `docs/season1/ARCHITECTURE.md` / `docs/season1/DATA_SCHEMAS.md`.
+Execute **Phase P<NUMBER>** completely with full engineering depth, zero stubs, and complete xUnit coverage.
+
+Efficiency rules (no quality compromise):
+- Do NOT scan `game/`, `builds/`, `unity/builds/`, `Library/`, `Temp/`, or `*.meta`.
+- Use targeted reads, surgical diffs, and batched calls; never paste full files or long logs.
+- Run `dotnet test unity/TempestOrigins.Core.Tests/TempestOrigins.Core.Tests.csproj --no-restore --verbosity minimal` (must be 100% green, 0 warnings).
+- Update `docs/season1/PROGRESS.md` with exact commit SHA, test counts, and next phase, then commit and push to `origin/unity-6`.
+```
+
+## Low-Quota Wrap-Up Prompt (~10–15% Remaining)
+
+```text
+Stop starting new features. Finish verifying what is already edited, fix any failing test/warning, run `dotnet test`, update `docs/season1/PROGRESS.md` with exact state, completed items, open files, and next step, then commit and push cleanly to `origin/unity-6`. Report only the final test summary, commit SHA, and next phase to resume.
 ```
