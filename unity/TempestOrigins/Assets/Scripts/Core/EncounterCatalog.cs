@@ -79,8 +79,8 @@ namespace TempestOrigins.Core
     }
 
     /// <summary>
-    /// Pure C# catalog defining the 5 connected playable zones, multi-foe packs,
-    /// room bounds, and deterministic target-lock cycling.
+    /// Pure C# catalog defining the 6 connected playable zones (incl. Tempest Square hub),
+    /// unique NPC/enemy sprite keys, multi-foe packs, room bounds, and lock-on cycling.
     /// </summary>
     public static class EncounterCatalog
     {
@@ -94,6 +94,11 @@ namespace TempestOrigins.Core
                 {
                     new FoeSpawnDef("direwolf", "Star-Fang Wolf", "normal", 110, 80, 64, 1.05f, 4, 2.8f, -0.2f)
                 }),
+            new ZoneCatalogDef(
+                "tempest_square", "Tempest Square", "tempest_square",
+                0.78f, 0.80f, 0.88f, 0.56f, "shuna", hasPoisonPool: false, hasVeldoraSeal: false,
+                -6.8f, 6.8f, -3.4f, 3.2f,
+                Array.Empty<FoeSpawnDef>()),
             new ZoneCatalogDef(
                 "cave_entry", "Storm Cavern Entry", "cave_entry",
                 0.66f, 0.70f, 0.86f, 0.45f, "gobta", hasPoisonPool: false, hasVeldoraSeal: false,
@@ -109,7 +114,7 @@ namespace TempestOrigins.Core
                 -6.6f, 6.6f, -3.4f, 3.1f,
                 new[]
                 {
-                    new FoeSpawnDef("goblin_scout", "Crystal Stalker", "rare", 165, 64, 64, 1.18f, 4, 3.2f, -0.1f)
+                    new FoeSpawnDef("crystal_stalker", "Crystal Stalker", "rare", 165, 64, 64, 1.22f, 4, 3.2f, -0.1f)
                 }),
             new ZoneCatalogDef(
                 "cave_depths", "Crystal Depths", "cave_depths",

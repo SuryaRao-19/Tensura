@@ -445,27 +445,54 @@ namespace TempestOrigins.Core.Tests
         }
 
         [Fact]
-        public void EncounterCatalog_Has5ConnectedZonesAndCyclesAliveTargets()
+        public void EncounterCatalog_Has6ConnectedZonesUniqueSpritesAndCyclesAliveTargets()
         {
-            Assert.Equal(5, EncounterCatalog.Zones.Count);
+            Assert.Equal(6, EncounterCatalog.Zones.Count);
             string envDir = Path.GetFullPath(
                 Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..",
                     "TempestOrigins", "Assets", "Resources", "Environments"));
+            string sprDir = Path.GetFullPath(
+                Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..",
+                    "TempestOrigins", "Assets", "Resources", "Sprites"));
 
             foreach (var z in EncounterCatalog.Zones)
             {
-                Assert.NotEmpty(z.Spawns);
                 Assert.True(File.Exists(Path.Combine(envDir, z.EnvironmentKey + ".png")), $"Missing env PNG: {z.EnvironmentKey}");
                 Assert.True(z.ClampMinX < z.ClampMaxX && z.ClampMinY < z.ClampMaxY);
                 if (!string.IsNullOrEmpty(z.NpcKey))
+                {
                     Assert.NotNull(AnimePortraitCatalog.ResolveInfo(z.NpcKey));
+                    Assert.True(File.Exists(Path.Combine(sprDir, z.NpcKey + ".png")), $"Missing NPC sprite PNG: {z.NpcKey}");
+                }
+                foreach (var sp in z.Spawns)
+                    Assert.True(File.Exists(Path.Combine(sprDir, sp.Key + ".png")), $"Missing foe sprite PNG: {sp.Key}");
             }
+
+            // Verify all 4 Stronghold building PNGs exist
+            string bldDir = Path.GetFullPath(
+                Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..",
+                    "TempestOrigins", "Assets", "Resources", "Buildings"));
+            foreach (var b in StrongholdState.Catalog)
+                Assert.True(File.Exists(Path.Combine(bldDir, b.Id + ".png")), $"Missing building PNG: {b.Id}");
 
             // Lock-on cycling skips dead foes and wraps cleanly
             Assert.Equal(0, EncounterCatalog.CycleLockTarget(-1, new[] { true, false, true }));
             Assert.Equal(2, EncounterCatalog.CycleLockTarget(0, new[] { true, false, true }));
             Assert.Equal(0, EncounterCatalog.CycleLockTarget(2, new[] { true, false, true }));
             Assert.Equal(-1, EncounterCatalog.CycleLockTarget(0, new[] { false, false }));
+        }
+
+        [Fact]
+        public void RoomCollision_SlidesCleanlyAroundObstaclesAndClampsBounds()
+        {
+            var obs = new[] { new AabbObstacle(0f, 0f, 1.0f, 1.0f) };
+            // Approach from left inside obstacle margin -> pushed cleanly left
+            var resolved = RoomCollision.Resolve(new Vec2(-0.8f, 0.0f), 0.45f, obs, -6f, 6f, -3f, 3f);
+            Assert.True(resolved.X <= -1.44f);
+            // Clamp to outer wall bounds
+            var clamped = RoomCollision.Resolve(new Vec2(99f, -99f), 0.45f, obs, -6f, 6f, -3f, 3f);
+            Assert.Equal(6f, clamped.X, 3);
+            Assert.Equal(-3f, clamped.Y, 3);
         }
 
         [Fact]

@@ -5,9 +5,8 @@ using UnityEngine;
 namespace TempestOrigins.EditorTools
 {
     /// <summary>
-    /// Ensures pixel-art sprite sheets under Assets/Resources/Sprites/ always import
-    /// at exact original dimensions (NPOT None, Point filter, uncompressed, no mipmaps)
-    /// so frame slicing never bleeds neighboring frames together.
+    /// Ensures pixel-art sprite sheets, building sprites, and tangent-space normal maps
+    /// always import cleanly (NPOT None, Point filter, uncompressed, no mipmaps).
     /// </summary>
     public sealed class PixelArtImporter : AssetPostprocessor
     {
@@ -16,7 +15,18 @@ namespace TempestOrigins.EditorTools
             string path = assetPath.Replace('\\', '/');
             var importer = (TextureImporter)assetImporter;
 
-            if (path.Contains("/Resources/Sprites/"))
+            if (path.EndsWith("_n.png"))
+            {
+                importer.textureType = TextureImporterType.NormalMap;
+                importer.npotScale = TextureImporterNPOTScale.None;
+                importer.filterMode = FilterMode.Point;
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.mipmapEnabled = false;
+                importer.textureCompression = TextureImporterCompression.Uncompressed;
+                return;
+            }
+
+            if (path.Contains("/Resources/Sprites/") || path.Contains("/Resources/Buildings/"))
             {
                 importer.textureType = TextureImporterType.Sprite;
                 importer.spriteImportMode = SpriteImportMode.Single;
