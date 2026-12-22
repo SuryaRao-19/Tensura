@@ -201,6 +201,13 @@ namespace TempestOrigins.EditorTools
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
         }
 
+        [MenuItem("Tempest Origins/Build Chapter 1 + Windows x64 Desktop App")]
+        public static void BuildChapter1AndWindows()
+        {
+            BuildChapter1Scene();
+            BuildWindows();
+        }
+
         [MenuItem("Tempest Origins/3. Build Windows x64 Standalone")]
         public static void BuildWindows()
         {

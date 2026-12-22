@@ -1655,7 +1655,19 @@ namespace TempestOrigins.Runtime
                         break;
                     }
                 }
-                if (hit || p.Life <= 0f) { _pool.Return(p.Go); _projectiles.RemoveAt(i); }
+                if (hit || p.Life <= 0f)
+                {
+                    if (i < _projectiles.Count && _projectiles[i] == p)
+                    {
+                        _pool.Return(p.Go);
+                        _projectiles.RemoveAt(i);
+                    }
+                    else
+                    {
+                        int idx = _projectiles.IndexOf(p);
+                        if (idx >= 0) { _pool.Return(p.Go); _projectiles.RemoveAt(idx); }
+                    }
+                }
             }
         }
 

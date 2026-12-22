@@ -1593,8 +1593,16 @@ namespace TempestOrigins.Runtime
 
                 if (hit || p.Life <= 0f)
                 {
-                    _vfxPool.Return(p.Go);
-                    _projectiles.RemoveAt(i);
+                    if (i < _projectiles.Count && _projectiles[i] == p)
+                    {
+                        _vfxPool.Return(p.Go);
+                        _projectiles.RemoveAt(i);
+                    }
+                    else
+                    {
+                        int idx = _projectiles.IndexOf(p);
+                        if (idx >= 0) { _vfxPool.Return(p.Go); _projectiles.RemoveAt(idx); }
+                    }
                 }
             }
         }

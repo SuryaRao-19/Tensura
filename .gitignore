@@ -1,5 +1,6 @@
 /.cache/
 /builds/
+/unity/builds/
 /game/.godot/
 /game/addons/
 /game/data/catalog.json
