@@ -110,13 +110,15 @@ namespace TempestOrigins.Core
                 int baseline = pair.Value - paid;
                 // Free ranks cannot be refunded. Legacy saves could only grant mapped skills.
                 if (baseline == 0 && node.spCost == 0) return false;
-                if (baseline > 0 && string.IsNullOrEmpty(node.skillId)) return false;
+                bool earnedEvolution = pair.Key == "gluttony_evolve" && SeasonSaves.Act(save.ActId) >= 7 &&
+                    save.StoryFlags.Contains("c7_orc_disaster_defeated");
+                if (baseline > 0 && string.IsNullOrEmpty(node.skillId) && !earnedEvolution) return false;
                 bool imported = save.Progression.SkillRanks.TryGetValue(pair.Key, out int prior);
                 if (imported ? baseline != prior : baseline > 1) return false;
             }
             int spent = save.Progression.SkillRanks.Values.Sum(rank => rank - 1);
             return spent + Refund(save, tree) + save.Progression.SkillPoints <=
-                (save.Progression.Level - 1) * PlayerProgression.SkillPointsPerLevel;
+                (save.Progression.Level - 1) * PlayerProgression.SkillPointsPerLevel + SeasonCampaignCatalog.AwardedSp(save);
         }
 
         public static void Respec(SaveV3Envelope save, SkillTreeGraph tree)

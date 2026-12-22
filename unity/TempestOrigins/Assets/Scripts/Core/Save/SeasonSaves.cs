@@ -117,7 +117,7 @@ namespace TempestOrigins.Core
             if (d?.SchemaVersion != 3 || d.SlotId != slot || slot < 0 || slot > 3 || d.PlaytimeSeconds < 0
                 || !Difficulties.Contains(d.Difficulty) || Act(d.ActId) < 0 || !Zones.Contains(d.ZoneId) || !Id(d.SpawnMarker)
                 || (d.Form != "slime" && d.Form != "human") || (d.Form == "human" && !d.HumanFormUnlocked)
-                || (d.HumanFormUnlocked && Act(d.ActId) < 4) || d.StrongholdTier < 1 || d.StrongholdTier > 3
+                || (d.HumanFormUnlocked && Act(d.ActId) < 4) || d.StrongholdTier < 1 || d.StrongholdTier > Math.Max(3, SeasonCampaignCatalog.Get(Act(d.ActId)).StrongholdTier)
                 || d.KillsCount < 0 || d.SynergiesTriggered < 0 || d.SavedAtUtc == null
                 || (d.SavedAtUtc != "" && !DateTime.TryParseExact(d.SavedAtUtc, "O", CultureInfo.InvariantCulture,
                     DateTimeStyles.RoundtripKind, out _))) return false;
@@ -136,7 +136,7 @@ namespace TempestOrigins.Core
                     || p.ActiveSkills.Any(id => tree.Find(id).type == "passive" || !SkillTraining.CanSlot(tree.Find(id)))
                     || p.PassivePerks.Any(id => tree.Find(id).type != "passive")
                     || !p.PartyAssists.All(d.PartyUnlocked.Contains)) return false;
-            return d.Progression != null && PlayerProgression.Validate(d.Progression, d.SkillTreeRanks.Keys, Zones)
+            return d.Progression != null && PlayerProgression.Validate(d.Progression, d.SkillTreeRanks.Keys, Zones, SeasonCampaignCatalog.AwardedSp(d))
                 && SkillTraining.Valid(d, tree)
                 && d.Progression.SkillRanks.All(k => d.SkillTreeRanks.TryGetValue(k.Key, out int rank) && rank >= k.Value);
         }

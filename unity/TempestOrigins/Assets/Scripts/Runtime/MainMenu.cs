@@ -142,26 +142,14 @@ namespace TempestOrigins.Runtime
         private void Chapters()
         {
             Begin("Chapter Select  ·  Season 1 (Ep 1–24)", Home, 1110);
-            Text(ui.Page, "Acts 00–01: Full HD-2D Cave Exploration   •   Acts 02–11: Full Story + JRPG Boss Arcs.", 70, 190, 960, 54, 20, Muted);
+            Text(ui.Page, "Chapter replays use separate progress. Training changes last for this run only.", 70, 190, 960, 54, 20, Muted);
             for (int i = 0; i < SeasonMenu.Titles.Length; i++)
             {
                 int act = i;
                 string tag = act <= 7 ? "   /   Explore" : "   /   Story + Boss";
                 Action invoke = act <= 1
                     ? () => status.text = kernel.Play(model.Replay(act, Difficulty), replay: true)
-                    : act == 2
-                        ? () => { if (GameKernel.Instance != null) GameKernel.Instance.Transition.Go("Chapter2"); else SceneManager.LoadScene("Chapter2"); }
-                        : act == 3
-                            ? () => { if (GameKernel.Instance != null) GameKernel.Instance.Transition.Go("Chapter3"); else SceneManager.LoadScene("Chapter3"); }
-                            : act == 4
-                                ? () => { if (GameKernel.Instance != null) GameKernel.Instance.Transition.Go("Chapter4"); else SceneManager.LoadScene("Chapter4"); }
-                                : act == 5
-                                    ? () => { if (GameKernel.Instance != null) GameKernel.Instance.Transition.Go("Chapter5"); else SceneManager.LoadScene("Chapter5"); }
-                                    : act == 6
-                                        ? () => { if (GameKernel.Instance != null) GameKernel.Instance.Transition.Go("Chapter6"); else SceneManager.LoadScene("Chapter6"); }
-                                        : act == 7
-                                            ? () => { if (GameKernel.Instance != null) GameKernel.Instance.Transition.Go("Chapter7"); else SceneManager.LoadScene("Chapter7"); }
-                                            : () => ActLaunchContext.Launch(act);
+                    : () => kernel.StartChapterReplay(act, Difficulty);
                 ui.Button($"{act:00}    {SeasonMenu.Titles[i]}{tag}", 70 + 490*(i/6), 266 + 73*(i%6), 468, 62, invoke, primary: act == 0 || act == 7 || act == 11);
             }
             End();

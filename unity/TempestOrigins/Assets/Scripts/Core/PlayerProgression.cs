@@ -388,7 +388,7 @@ namespace TempestOrigins.Core
             return (levels, coinsToAdd, lootLabel, restore);
         }
 
-        public static bool Validate(ProgressionData p, ICollection<string> knownSkills, ICollection<string> knownPlaces)
+        public static bool Validate(ProgressionData p, ICollection<string> knownSkills, ICollection<string> knownPlaces, int awardedSp = 0)
         {
             if (p == null)
                 return false;
@@ -396,7 +396,7 @@ namespace TempestOrigins.Core
                 return false;
             if (p.Xp < 0 || p.Xp >= Math.Max(1, XpToNext(p.Level)))
                 return false;
-            if (p.StatPoints < 0 || p.StatPoints > 147 || p.SkillPoints < 0 || p.SkillPoints > 49)
+            if (p.StatPoints < 0 || p.StatPoints > 147 || p.SkillPoints < 0 || p.SkillPoints > (LevelCap - 1) * SkillPointsPerLevel + awardedSp)
                 return false;
             if (p.Coins < 0 || p.Coins > GoodsCatalog.WalletCap)
                 return false;
@@ -441,7 +441,7 @@ namespace TempestOrigins.Core
                     return false;
                 spentSkills += kv.Value - 1;
             }
-            if (spentSkills > SkillPointsPerLevel * (p.Level - 1))
+            if (spentSkills > SkillPointsPerLevel * (p.Level - 1) + awardedSp)
                 return false;
 
             if (p.Hotbar == null || p.Hotbar.Count != 5 || !AreUnique(p.Hotbar, knownSkills, allowBlanks: true))

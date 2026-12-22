@@ -72,6 +72,15 @@ namespace TempestOrigins.Runtime
             return "";
         }
 
+        public void StartChapterReplay(int index, string difficulty)
+        {
+            if (Transition.Busy) return;
+            Active = SeasonCampaignCatalog.ChapterReplay(index, difficulty);
+            Replaying = true;
+            if (index <= 7) Transition.Go("Chapter" + index);
+            else ActLaunchContext.Launch(index);
+        }
+
         public string ApplyTraining(SaveV3Envelope draft)
         {
             if (Active == null || draft == null || Active.SlotId != draft.SlotId ||

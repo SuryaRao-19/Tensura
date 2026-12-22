@@ -17,6 +17,73 @@ namespace TempestOrigins.Core.Tests
         public SeasonSaveTests() => store = new SeasonStore(dir, Tree);
         public void Dispose() => Directory.Delete(dir, true);
 
+        [Fact]
+        public void FirstLevelGivesThreeAttributesAndOneSkillPointThatSurviveReload()
+        {
+            var save = SeasonSaves.New(1);
+            var p = save.Progression;
+            Assert.False(PlayerProgression.Spend(p, "strength", save.SkillTreeRanks.Keys));
+            Assert.Equal(1, PlayerProgression.GainXp(p, 73));
+            foreach (string id in new[] { "strength", "strength", "vitality" })
+                Assert.True(PlayerProgression.Spend(p, id, save.SkillTreeRanks.Keys));
+            Assert.False(PlayerProgression.Spend(p, "magicule", save.SkillTreeRanks.Keys));
+            Assert.Empty(SkillTraining.Buy(save, Tree, "water_blade"));
+            Assert.Empty(store.Save(save));
+            var restored = store.Read(1).Data;
+            Assert.Equal(2, restored.Progression.Stats["strength"]);
+            Assert.Equal(1, restored.Progression.Stats["vitality"]);
+            Assert.Equal(0, restored.Progression.StatPoints);
+            Assert.Equal(0, restored.Progression.SkillPoints);
+            Assert.Equal(2, SkillTraining.Rank(restored, "water_blade"));
+        }
+
+        [Fact]
+        public void ReplayTrainingIsIsolatedAndValidBeforeAndAfterEveryBoss()
+        {
+            Assert.Empty(store.Save(SeasonSaves.New(1)));
+            string before = File.ReadAllText(store.FileFor(1));
+            for (int i = 2; i <= 11; i++)
+            {
+                var run = SeasonCampaignCatalog.ChapterReplay(i, "Hard");
+                Assert.Equal("c" + i, run.ActId);
+                Assert.Equal(0, run.SlotId);
+                Assert.True(SeasonSaves.Valid(run, 0, Tree), run.ActId);
+                var act = SeasonCampaignCatalog.Get(i);
+                Assert.DoesNotContain(act.FlagOnComplete, run.StoryFlags);
+                Assert.True(PlayerProgression.Spend(run.Progression, "strength", run.SkillTreeRanks.Keys));
+                Assert.Empty(SkillTraining.Buy(run, Tree, "water_blade"));
+                Assert.True(SeasonSaves.Valid(run, 0, Tree));
+                SeasonCampaignCatalog.ApplyActCompletion(run, act);
+                Assert.True(SeasonSaves.Valid(run, 0, Tree), act.Id);
+                string first = SeasonJson.Write(run);
+                SeasonCampaignCatalog.ApplyActCompletion(run, act);
+                Assert.Equal(first, SeasonJson.Write(run));
+                SkillTraining.Respec(run, Tree);
+                Assert.True(SeasonSaves.Valid(run, 0, Tree));
+                Assert.Equal(i >= 7 ? 1 : 0, SkillTraining.Rank(run, "gluttony_evolve"));
+                run.Progression.SkillPoints++;
+                Assert.False(SeasonSaves.Valid(run, 0, Tree));
+            }
+            Assert.Equal(before, File.ReadAllText(store.FileFor(1)));
+            Assert.False(File.Exists(store.FileFor(0)));
+        }
+
+        [Fact]
+        public void LevelCapAndStoryRewardsShareOneBudgetWithoutChangingLegacyLimits()
+        {
+            var save = SeasonSaves.New(1);
+            save.Progression.Level = 50;
+            save.Progression.SkillPoints = 49;
+            for (int i = 1; i <= 11; i++)
+                SeasonCampaignCatalog.ApplyActCompletion(save, SeasonCampaignCatalog.Get(i));
+            Assert.False(PlayerProgression.Validate(save.Progression, save.SkillTreeRanks.Keys, Array.Empty<string>()));
+            Assert.Empty(store.Save(save));
+            var restored = store.Read(1).Data;
+            Assert.Equal(49 + SeasonCampaignCatalog.Acts.Sum(a => a.RewardSp), restored.Progression.SkillPoints);
+            restored.StoryFlags.Remove("rewarded_c7");
+            Assert.False(SeasonSaves.Valid(restored, 1, Tree));
+        }
+
         [Theory]
         [InlineData(1, 0, "c1")]
         [InlineData(2, 5, "c2")]

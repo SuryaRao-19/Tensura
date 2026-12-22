@@ -82,6 +82,26 @@ namespace TempestOrigins.Core
         public static SeasonActDef GetById(string id) =>
             Acts.FirstOrDefault(a => a.Id == id);
 
+        // A story flag can also come from legacy saves or dialogue. Count only
+        // one-time awards actually issued by the campaign, never the flag alone.
+        public static int AwardedSp(SaveV3Envelope save) =>
+            Acts.Where(a => a.Index <= SeasonSaves.Act(save.ActId) &&
+                save.StoryFlags.Contains(a.FlagOnComplete) && save.StoryFlags.Contains("rewarded_" + a.Id))
+                .Sum(a => a.RewardSp);
+
+        public static SaveV3Envelope ChapterReplay(int index, string difficulty)
+        {
+            if (index < 2 || index >= Acts.Count) throw new ArgumentOutOfRangeException(nameof(index));
+            var run = SeasonMenu.ReplayCopy(1, difficulty, null);
+            // Match the compulsory cave sample rewards. The optional serpent
+            // and all future chapter gates remain locked.
+            run.SkillTreeRanks["body_slam"] = run.SkillTreeRanks["sticky_thread"] = 1;
+            run.Loadouts[0].ActiveSkills.AddRange(new[] { "body_slam", "sticky_thread" });
+            for (int i = 1; i < index; i++) ApplyActCompletion(run, Acts[i]);
+            run.ZoneId = Acts[index].Backdrop;
+            return run;
+        }
+
         public static void ApplyActCompletion(SaveV3Envelope save, SeasonActDef act)
         {
             if (save == null || act == null) return;
@@ -99,9 +119,12 @@ namespace TempestOrigins.Core
             foreach (var ally in act.RecruitsParty)
                 if (!save.PartyUnlocked.Contains(ally)) save.PartyUnlocked.Add(ally);
 
-            PlayerProgression.GainXp(save.Progression, act.RewardXp);
-            save.Progression.Coins += act.RewardCoins;
-            save.Progression.SkillPoints += act.RewardSp;
+            if (save.StoryFlags.Add("rewarded_" + act.Id))
+            {
+                PlayerProgression.GainXp(save.Progression, act.RewardXp);
+                save.Progression.Coins = Math.Min(GoodsCatalog.WalletCap, save.Progression.Coins + act.RewardCoins);
+                save.Progression.SkillPoints += act.RewardSp;
+            }
 
             if (act.Index + 1 < Acts.Count)
             {
