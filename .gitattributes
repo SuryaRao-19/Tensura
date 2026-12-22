@@ -1,3 +1,6 @@
 # Preserve byte hashes of the mixed LF/CRLF V3 planning snapshot on Windows.
 spec/v3/** -text
 spec/v3/data/*.csv whitespace=cr-at-eol
+
+# Windows Command Prompt needs CRLF even with core.autocrlf disabled.
+unity/Build-and-Play.cmd text eol=crlf

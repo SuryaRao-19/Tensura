@@ -1,0 +1,28 @@
+Tempest Origins   /   Windows x64 build and shrine playtest
+SuryaRao-19/Tensura   /   unity-6
+
+Build from your checkout
+1. Install and activate Unity 6000.7.1f1 with Windows build support. The first
+   import may need the Unity package registry to download uncached packages.
+2. Close the project in Unity and quit any running copy of the game.
+3. If unity\builds already exists, move it outside the repository first.
+   The script leaves previous builds and failed build logs untouched.
+4. Double-click unity\Build-and-Play.cmd. For a custom installation, drag
+   Unity.exe onto the script. It builds the project in your working tree.
+5. After a successful build the script opens this checklist and launches
+   unity\builds\TempestOrigins.exe. Keep the entire output folder together.
+   If the build fails, check unity\builds\prepare.log and unity\builds\build.log.
+
+Check the shrine and skill tree
+Use Chapter Select. The replay does not replace story saves.
+1. Choose Act 02, Village of the Weak. Finish the intro with Enter.
+2. Press Tab. On Stats / Level expect level 3, 6 attribute points and 4 SP.
+3. Click Upgrade (+1) next to Strength. Expect Strength 1, 5 points and 4 SP.
+4. Click Skill Tree. Predator starts at rank 1. Click Upgrade Rank (1 SP).
+   Expect rank 2 and 3 SP. Click Apply Changes.
+5. Press Tab to reopen the shrine. Check Strength 1, 5 points and 3 SP.
+   Press T. Check Predator 2/5 and 1 refundable SP.
+6. Upgrade once more, then click Cancel. Reopen via Tab then T.
+   Expect Predator 2/5 and 3 SP. Leaving the replay discards replay changes.
+7. Quit and review unity\builds\player.log for errors. A successful build alone
+   does not verify the controls. Save screenshots and logs for any failed step.
