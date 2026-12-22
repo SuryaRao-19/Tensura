@@ -191,6 +191,16 @@ namespace TempestOrigins.Runtime
                 cam.backgroundColor = BgObsidian;
                 _camBasePos = cam.transform.position;
             }
+
+            // Soften global Light2D so sprites stay vibrant instead of washing out under point lights.
+            foreach (var l in Object.FindObjectsByType<Light2D>(FindObjectsSortMode.None))
+            {
+                if (l.lightType == Light2D.LightType.Global)
+                {
+                    l.color = new Color(0.68f, 0.66f, 0.84f, 1f);
+                    l.intensity = 0.44f;
+                }
+            }
         }
 
         private void BuildArena()
@@ -238,9 +248,9 @@ namespace TempestOrigins.Runtime
                 var light = wgo.AddComponent<Light2D>();
                 light.lightType = Light2D.LightType.Point;
                 light.color = i % 2 == 0 ? new Color(0.45f, 0.92f, 1.0f) : new Color(0.68f, 0.44f, 1.0f);
-                light.intensity = 1.15f;
-                light.pointLightOuterRadius = 5.0f;
-                light.pointLightInnerRadius = 0.6f;
+                light.intensity = 0.68f;
+                light.pointLightOuterRadius = 4.5f;
+                light.pointLightInnerRadius = 0.4f;
                 _wisps.Add(wgo.transform);
             }
         }
@@ -290,8 +300,8 @@ namespace TempestOrigins.Runtime
             _heroLight = go.AddComponent<Light2D>();
             _heroLight.lightType = Light2D.LightType.Point;
             _heroLight.color = new Color(0.45f, 0.88f, 1f);
-            _heroLight.intensity = 1.0f;
-            _heroLight.pointLightOuterRadius = 3.6f;
+            _heroLight.intensity = 0.48f;
+            _heroLight.pointLightOuterRadius = 3.2f;
         }
 
         private void ApplyHeroFormSprite()
@@ -323,29 +333,28 @@ namespace TempestOrigins.Runtime
         private void BuildShrineAndShuna()
         {
             var go = new GameObject("RestShrine");
-            go.transform.position = new Vector3(-5.1f, 1.3f, 0f);
+            go.transform.position = new Vector3(-5.1f, 1.25f, 0f);
             _shrineTf = go.transform;
 
             var baseSr = go.AddComponent<SpriteRenderer>();
-            baseSr.sprite = _squareSprite;
-            baseSr.color = new Color(0.18f, 0.20f, 0.28f, 0.95f);
+            baseSr.sprite = CreateShrinePedestalSprite();
             baseSr.sortingOrder = 2;
-            go.transform.localScale = new Vector3(0.85f, 1.05f, 1f);
+            go.transform.localScale = Vector3.one * 1.45f;
 
             var gem = new GameObject("ShrineCrystal");
             gem.transform.SetParent(go.transform, false);
-            gem.transform.localPosition = new Vector3(0f, 0.38f, -0.1f);
+            gem.transform.localPosition = new Vector3(0f, 0.62f, -0.1f);
             var gsr = gem.AddComponent<SpriteRenderer>();
-            gsr.sprite = _circleSprite;
+            gsr.sprite = CreateDiamondSprite(24);
             gsr.color = Gold;
-            gsr.sortingOrder = 3;
-            gem.transform.localScale = Vector3.one * 0.44f;
+            gsr.sortingOrder = 4;
+            gem.transform.localScale = Vector3.one * 0.42f;
 
             _shrineLight = go.AddComponent<Light2D>();
             _shrineLight.lightType = Light2D.LightType.Point;
             _shrineLight.color = Gold;
-            _shrineLight.intensity = 1.35f;
-            _shrineLight.pointLightOuterRadius = 4.6f;
+            _shrineLight.intensity = 0.72f;
+            _shrineLight.pointLightOuterRadius = 3.9f;
 
             // Shuna standing beside the Shrine
             var shunaGo = new GameObject("Shuna");
@@ -395,8 +404,8 @@ namespace TempestOrigins.Runtime
             _foeLight = go.AddComponent<Light2D>();
             _foeLight.lightType = Light2D.LightType.Point;
             _foeLight.color = new Color(1f, 0.42f, 0.26f);
-            _foeLight.intensity = 0.85f;
-            _foeLight.pointLightOuterRadius = 3.0f;
+            _foeLight.intensity = 0.46f;
+            _foeLight.pointLightOuterRadius = 2.8f;
 
             ApplyFoeWave(_waveIdx);
         }
@@ -1118,7 +1127,14 @@ namespace TempestOrigins.Runtime
                 _shunaAnim.Play(Vector2.Distance(_heroTf.position, _shunaTf.position) < 2.6f ? "wave" : "idle", true);
 
             if (_shrineLight != null)
-                _shrineLight.intensity = 1.25f + Mathf.Sin(_animTime * 2.8f) * 0.16f;
+                _shrineLight.intensity = 0.68f + Mathf.Sin(_animTime * 2.8f) * 0.12f;
+
+            // Gentle float on the Shrine diamond crystal
+            if (_shrineTf != null && _shrineTf.childCount > 0)
+            {
+                var crystal = _shrineTf.GetChild(0);
+                crystal.localPosition = new Vector3(0f, 0.64f + Mathf.Sin(_animTime * 3.1f) * 0.06f, -0.1f);
+            }
 
             for (int i = 0; i < _wisps.Count; i++)
             {
@@ -1201,7 +1217,9 @@ namespace TempestOrigins.Runtime
                 DrawLabel(new Rect(slot.x + 4, slot.y + 36, slot.width - 8, 14), costText, cd ? Danger : VioletLight, 10, FontStyle.Normal, TextAnchor.MiddleCenter);
             }
 
-            DrawLabel(new Rect(w - 470, h - 24, 456, 20), "Tab: Shrine/Codex · T: Story · Q: Form · E: Rest · F: Lock · B: Scene · R: Next Wave", VioletLight, 10, FontStyle.Normal, TextAnchor.MiddleRight);
+            Rect pill = new Rect(w - 506, h - 28, 490, 22);
+            DrawPanel(pill, new Color(0.04f, 0.05f, 0.08f, 0.82f), BorderSlate);
+            DrawLabel(pill, "Tab: Shrine/Codex  ·  T: Story  ·  Q: Form  ·  E: Rest  ·  F: Lock  ·  B: Scene  ·  R: Next Wave", VioletLight, 10, FontStyle.Normal, TextAnchor.MiddleCenter);
         }
 
         private void DrawWorldBars(float guiScale, float vh)
@@ -1234,7 +1252,8 @@ namespace TempestOrigins.Runtime
 
         private void DrawToast(float w)
         {
-            Rect r = new Rect(w * 0.5f - 310, 18, 620, 32);
+            float toastW = Mathf.Min(700f, w - 390f);
+            Rect r = new Rect(354f, 18f, toastW, 32f);
             DrawPanel(r, CardObsidian, Violet);
             DrawLabel(r, _toast, Gold, 12, FontStyle.Bold, TextAnchor.MiddleCenter);
         }
@@ -1412,6 +1431,80 @@ namespace TempestOrigins.Runtime
                 {
                     float d = Mathf.Sqrt(((x - half) / half) * ((x - half) / half) + ((y - half) / half) * ((y - half) / half));
                     tex.SetPixel(x, y, new Color(1f, 1f, 1f, (d <= 1f && d >= inner) ? 1f : 0f));
+                }
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
+        }
+
+        private static Sprite CreateShrinePedestalSprite()
+        {
+            // Crisp 32x40 pixel-art carved obsidian shrine pedestal with violet rune & mossy trim.
+            int w = 32, h = 40;
+            var tex = new Texture2D(w, h) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            var clear = new Color(0f, 0f, 0f, 0f);
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                    tex.SetPixel(x, y, clear);
+
+            Color stoneDark = new Color(0.14f, 0.16f, 0.23f, 1f);
+            Color stoneMid = new Color(0.24f, 0.27f, 0.37f, 1f);
+            Color stoneHi = new Color(0.38f, 0.42f, 0.55f, 1f);
+            Color outline = new Color(0.05f, 0.06f, 0.09f, 1f);
+            Color moss = new Color(0.20f, 0.52f, 0.38f, 1f);
+            Color rune = new Color(0.62f, 0.42f, 1.00f, 1f);
+
+            void Fill(int x0, int y0, int x1, int y1, Color c)
+            {
+                for (int y = y0; y <= y1; y++)
+                    for (int x = x0; x <= x1; x++)
+                        if (x >= 0 && x < w && y >= 0 && y < h) tex.SetPixel(x, y, c);
+            }
+
+            // Two stepped base slabs
+            Fill(2, 1, 29, 7, outline);
+            Fill(3, 2, 28, 6, stoneDark);
+            Fill(3, 5, 28, 6, stoneHi);
+            Fill(5, 7, 26, 12, outline);
+            Fill(6, 8, 25, 11, stoneMid);
+            Fill(6, 10, 25, 11, stoneHi);
+
+            // Pillar body
+            Fill(9, 12, 22, 29, outline);
+            Fill(10, 12, 21, 28, stoneDark);
+            Fill(11, 13, 19, 27, stoneMid);
+            Fill(11, 27, 20, 28, stoneHi);
+
+            // Flared altar cap
+            Fill(6, 28, 25, 34, outline);
+            Fill(7, 29, 24, 33, stoneMid);
+            Fill(7, 32, 24, 33, stoneHi);
+
+            // Glowing violet vertical rune & crossbars
+            Fill(15, 15, 16, 25, rune);
+            Fill(13, 19, 18, 20, rune);
+            Fill(14, 24, 17, 24, new Color(0.45f, 1f, 0.98f, 1f));
+
+            // Subtle forest moss tufts
+            Fill(4, 6, 7, 7, moss);
+            Fill(22, 11, 24, 12, moss);
+            Fill(8, 33, 10, 34, moss);
+
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.1f), 32f);
+        }
+
+        private static Sprite CreateDiamondSprite(int size)
+        {
+            var tex = new Texture2D(size, size) { filterMode = FilterMode.Point };
+            float half = (size - 1) * 0.5f;
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float d = Mathf.Abs(x - half) / half + Mathf.Abs(y - half) / half;
+                    if (d <= 0.92f)
+                        tex.SetPixel(x, y, d < 0.42f ? Color.white : new Color(1f, 0.85f, 0.48f, 1f));
+                    else
+                        tex.SetPixel(x, y, new Color(0f, 0f, 0f, 0f));
                 }
             tex.Apply();
             return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
